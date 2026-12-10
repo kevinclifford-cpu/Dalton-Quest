@@ -9,7 +9,7 @@
     * { box-sizing: border-box; user-select: none; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
-      background: #090b10; color: #f5f5f5;
+      background: #07090f; color: #f5f5f5;
       font-family: 'Press Start 2P', 'Courier New', monospace;
     }
     #stage {
@@ -20,7 +20,7 @@
     #gameCanvas {
       width: 100vw; height: 100vh;
       object-fit: cover;
-      image-rendering: pixelated;
+      image-rendering: auto; /* Smooth 32-bit HD rendering */
       display: block;
     }
 
@@ -28,13 +28,13 @@
     .hud { position: fixed; z-index: 20; pointer-events: none; }
     .hud-box {
       pointer-events: auto;
-      background: rgba(14, 18, 30, 0.88);
+      background: linear-gradient(180deg, rgba(22, 29, 48, 0.92), rgba(11, 15, 26, 0.94));
       border: 3px solid #d4af37;
-      box-shadow: 0 0 0 3px #090b10, 0 8px 20px rgba(0,0,0,0.7);
-      padding: 10px 14px;
-      border-radius: 4px;
+      box-shadow: 0 0 0 3px #090b10, 0 10px 24px rgba(0,0,0,0.75);
+      padding: 11px 15px;
+      border-radius: 6px;
     }
-    #hud-top-left { top: 14px; left: 14px; min-width: 270px; }
+    #hud-top-left { top: 14px; left: 14px; min-width: 280px; }
     #hud-top-right { top: 14px; right: 14px; text-align: right; }
     #hud-bottom-left {
       bottom: 14px; left: 14px;
@@ -43,42 +43,45 @@
     }
     #hud-bottom-right { bottom: 14px; right: 14px; }
 
-    .stat-title { color: #ffd166; font-size: 12px; margin-bottom: 6px; }
+    .stat-title { color: #ffd166; font-size: 12px; margin-bottom: 6px; text-shadow: 1px 1px #000; }
     .stat-row { font-size: 10px; line-height: 1.7; color: #dbe4ff; }
     .xp-bar-bg {
       width: 100%; height: 10px; background: #1c2338; border: 2px solid #4a5578;
-      margin: 6px 0 4px 0; overflow: hidden;
+      border-radius: 4px; margin: 6px 0 4px 0; overflow: hidden;
     }
-    .xp-bar-fill { height: 100%; background: linear-gradient(90deg, #38b000, #9ef01a); width: 0%; transition: width 0.3s; }
+    .xp-bar-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #a3e635); width: 0%; transition: width 0.3s; }
 
     .btn {
       pointer-events: auto;
-      font-family: inherit; font-size: 10px; padding: 10px 12px;
-      background: #233054; color: #fff; border: 2px solid #6c84c9;
+      font-family: inherit; font-size: 10px; padding: 10px 13px;
+      background: linear-gradient(180deg, #2d3e6b, #1d2847);
+      color: #fff; border: 2px solid #6c84c9; border-radius: 4px;
       cursor: pointer; text-shadow: 1px 1px #000;
+      box-shadow: 0 3px 0 #0d1220;
     }
-    .btn:hover { background: #34497a; border-color: #ffd166; color: #ffd166; }
-    .btn-gold { background: #8a5a00; border-color: #ffd166; color: #fff; }
-    .btn-gold:hover { background: #b57800; }
-    .btn-red { background: #7a1f2b; border-color: #ff6b6b; }
-    .btn-red:hover { background: #9e2a3a; }
-    .btn-green { background: #1e6b3a; border-color: #6ede8a; }
-    .btn-green:hover { background: #298a4c; }
-    .btn-purple { background: #4c1d95; border-color: #a78bfa; }
-    .btn-purple:hover { background: #6d28d9; }
+    .btn:hover { background: linear-gradient(180deg, #3b518a, #27365e); border-color: #ffd166; color: #ffd166; }
+    .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #0d1220; }
+    .btn-gold { background: linear-gradient(180deg, #b57800, #7a4e00); border-color: #ffd166; color: #fff; }
+    .btn-gold:hover { background: linear-gradient(180deg, #d18d00, #946000); }
+    .btn-red { background: linear-gradient(180deg, #9e2a3a, #6b1824); border-color: #ff6b6b; }
+    .btn-red:hover { background: linear-gradient(180deg, #bd3346, #851e2c); }
+    .btn-green { background: linear-gradient(180deg, #298a4c, #195930); border-color: #6ede8a; }
+    .btn-green:hover { background: linear-gradient(180deg, #32a85d, #20703d); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     /* TOAST & INTERACT PROMPT */
     #toast {
       position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
-      z-index: 30; background: rgba(18, 24, 40, 0.95); border: 3px solid #ffd166;
-      padding: 10px 18px; font-size: 10px; color: #ffd166; display: none;
-      max-width: 560px; text-align: center; line-height: 1.6;
+      z-index: 30; background: rgba(16, 22, 38, 0.96); border: 3px solid #ffd166;
+      border-radius: 6px; padding: 10px 18px; font-size: 10px; color: #ffd166; display: none;
+      max-width: 580px; text-align: center; line-height: 1.6;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.8);
     }
     #interact-hint {
       position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
-      z-index: 25; background: rgba(0,0,0,0.86); border: 2px solid #4ecdc4;
-      color: #4ecdc4; padding: 10px 16px; font-size: 11px; display: none; cursor: pointer;
+      z-index: 25; background: rgba(10, 14, 24, 0.92); border: 2px solid #4ecdc4;
+      border-radius: 6px; color: #4ecdc4; padding: 10px 18px; font-size: 11px;
+      display: none; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.8);
     }
 
     /* DEAD-CENTERED MODALS */
@@ -91,12 +94,19 @@
       padding: 20px;
     }
     .modal-card {
-      background: #141a2b; border: 4px solid #d4af37;
-      box-shadow: 0 0 0 4px #080a10, 0 20px 50px rgba(0,0,0,0.9);
+      background: linear-gradient(180deg, #192136, #101524);
+      border: 4px solid #d4af37; border-radius: 8px;
+      box-shadow: 0 0 0 4px #080a10, 0 22px 54px rgba(0,0,0,0.92);
       padding: 24px; width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto;
     }
     .modal-card h2 { color: #ffd166; font-size: 15px; margin: 0 0 14px 0; text-shadow: 2px 2px #000; }
     .modal-card p, .modal-card label { font-size: 10px; line-height: 1.7; color: #d5ddf5; }
+
+    /* WIDER LEADERBOARD MODAL */
+    #board-modal .modal-card {
+      max-width: 880px;
+      width: 95%;
+    }
 
     /* LARGER, CENTERED QUIZ MODAL */
     #quiz-modal .modal-card {
@@ -108,7 +118,7 @@
     #quiz-title { font-size: 15px; margin-bottom: 10px; }
     #quiz-progress-wrap {
       width: 100%; height: 14px; background: #0b0f1a; border: 2px solid #4e5d87;
-      margin: 0 auto 14px auto; overflow: hidden;
+      border-radius: 4px; margin: 0 auto 14px auto; overflow: hidden;
     }
     #quiz-progress-fill {
       height: 100%; width: 0%; background: linear-gradient(90deg, #ef4444, #f59e0b);
@@ -121,6 +131,7 @@
       background: #0b0f1a;
       padding: 20px;
       border: 3px solid #4e5d87;
+      border-radius: 6px;
       margin-bottom: 18px;
     }
     .choice-btn {
@@ -136,43 +147,44 @@
     #notice-text {
       font-size: 13px !important; color: #fff !important;
       background: #0b0f1a; padding: 18px; border: 2px solid #4e5d87;
-      margin: 14px 0 20px 0; line-height: 1.8 !important;
+      border-radius: 6px; margin: 14px 0 20px 0; line-height: 1.8 !important;
     }
 
     input, select {
       font-family: inherit; font-size: 11px; padding: 9px 10px;
       background: #0b0f1a; color: #fff; border: 2px solid #4e5d87;
-      width: 100%; margin: 5px 0 10px 0; user-select: text;
+      border-radius: 4px; width: 100%; margin: 5px 0 10px 0; user-select: text;
     }
     input:focus, select:focus { outline: none; border-color: #ffd166; }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .preview-wrap {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      background: #0c111f; border: 2px solid #39466b; padding: 14px; min-height: 138px;
+      background: radial-gradient(circle, #18223d, #0b0f1c);
+      border: 2px solid #39466b; border-radius: 6px; padding: 14px; min-height: 144px;
     }
     .item-row {
       display: flex; justify-content: space-between; align-items: center;
-      background: #0d1220; border: 2px solid #2e3959; padding: 9px 10px; margin: 6px 0;
-      font-size: 9px; gap: 8px; flex-wrap: wrap;
+      background: #0d1220; border: 2px solid #2e3959; border-radius: 5px;
+      padding: 9px 12px; margin: 6px 0; font-size: 9px; gap: 8px; flex-wrap: wrap;
     }
     .item-actions { display: flex; gap: 6px; align-items: center; }
     .equipped-badge {
       background: #1e6b3a; color: #fff; border: 1px solid #6ede8a;
-      padding: 4px 7px; font-size: 8px;
+      border-radius: 3px; padding: 4px 7px; font-size: 8px;
     }
     .tag-Common { color: #cbd5e1; }
     .tag-Uncommon { color: #4ade80; }
     .tag-Rare { color: #60a5fa; }
     .tag-ExtremelyRare { color: #facc15; text-shadow: 0 0 6px #facc15; }
-    table { width: 100%; border-collapse: collapse; font-size: 9px; margin-top: 8px; }
-    th, td { border-bottom: 1px solid #2c3654; padding: 8px 6px; text-align: left; }
-    th { color: #ffd166; }
+    table { width: 100%; border-collapse: collapse; font-size: 10px; margin-top: 10px; }
+    th, td { border-bottom: 1px solid #2c3654; padding: 10px 10px; text-align: left; }
+    th { color: #ffd166; background: rgba(11, 15, 26, 0.7); }
   </style>
 </head>
 <body>
   <div id="stage">
-    <canvas id="gameCanvas" width="960" height="540"></canvas>
+    <canvas id="gameCanvas" width="1280" height="720"></canvas>
   </div>
 
   <!-- TOAST & INTERACT PROMPT -->
@@ -201,20 +213,19 @@
     </div>
   </div>
 
-  <!-- BOTTOM-LEFT HUD: Main Menu -->
+  <!-- BOTTOM-LEFT HUD: Main Menu (Dalton Goods is now an NPC in Hub) -->
   <div id="hud-bottom-left" class="hud" style="display:none;">
-    <button class="btn btn-green" onclick="SFX.click(); manualSave()">💾 Save</button>
-    <button class="btn" onclick="SFX.click(); openBagModal()">🎒 Bag & Style</button>
-    <button class="btn btn-purple" onclick="SFX.click(); openShopModal('buy')">🏪 Dalton Goods</button>
-    <button class="btn btn-gold" onclick="SFX.click(); openLeaderboardModal()">🏆 Ranks</button>
-    <button class="btn" id="btn-hub" onclick="SFX.click(); enterMap('hub')">🔥 Hub</button>
-    <button class="btn" id="btn-sfx" onclick="toggleSFX()">🔊 SFX</button>
-    <button class="btn btn-red" onclick="SFX.click(); quitGame()">🚪 Quit</button>
+    <button class="btn btn-green" onclick="AudioEngine.click(); manualSave()">💾 Save</button>
+    <button class="btn" onclick="AudioEngine.click(); openBagModal()">🎒 Bag & Style</button>
+    <button class="btn btn-gold" onclick="AudioEngine.click(); openLeaderboardModal()">🏆 Ranks</button>
+    <button class="btn" id="btn-hub" onclick="AudioEngine.click(); enterMap('hub')">🔥 Hub</button>
+    <button class="btn" id="btn-sfx" onclick="toggleAudio()">🔊 Music & SFX</button>
+    <button class="btn btn-red" onclick="AudioEngine.click(); quitGame()">🚪 Quit</button>
   </div>
 
   <!-- BOTTOM-RIGHT HUD -->
   <div id="hud-bottom-right" class="hud" style="display:none;">
-    <div class="hud-box" style="padding:7px 10px; font-size:9px; color:#9fb3e6;">
+    <div class="hud-box" style="padding:7px 11px; font-size:9px; color:#9fb3e6;">
       WASD / Arrows: Move | Space: Interact
     </div>
   </div>
@@ -263,14 +274,14 @@
           </select>
 
           <div class="preview-wrap">
-            <canvas id="previewCanvas" width="120" height="110" style="image-rendering:pixelated;"></canvas>
-            <span style="font-size:8px; color:#9fb3e6; margin-top:6px;">8-Bit Hero Preview</span>
+            <canvas id="previewCanvas" width="130" height="120"></canvas>
+            <span style="font-size:8px; color:#9fb3e6; margin-top:6px;">32-Bit Hero Preview</span>
           </div>
         </div>
       </div>
 
       <div id="login-error" style="color:#ff6b6b; font-size:10px; min-height:16px; margin:6px 0;"></div>
-      <button id="btn-start" class="btn btn-gold" style="width:100%; padding:14px;" onclick="SFX.click(); handleLogin()">ENTER DALTON QUEST</button>
+      <button id="btn-start" class="btn btn-gold" style="width:100%; padding:14px;" onclick="AudioEngine.click(); handleLogin()">ENTER DALTON QUEST</button>
     </div>
   </div>
 
@@ -283,8 +294,8 @@
       <div id="quiz-body"></div>
       <div id="quiz-feedback" style="font-size:12px; min-height:24px; margin:14px 0; line-height:1.6;"></div>
       <div id="quiz-footer" style="display:flex; justify-content:center; gap:14px; margin-top:10px;">
-        <button class="btn" id="btn-quiz-hint" onclick="SFX.click(); showQuizHint()">💡 Hint</button>
-        <button class="btn btn-red" onclick="SFX.click(); closeQuizSession()">Leave Trial</button>
+        <button class="btn" id="btn-quiz-hint" onclick="AudioEngine.click(); showQuizHint()">💡 Hint</button>
+        <button class="btn btn-red" onclick="AudioEngine.click(); closeQuizSession()">Leave Trial</button>
       </div>
     </div>
   </div>
@@ -294,7 +305,7 @@
     <div class="modal-card">
       <h2 id="notice-title">✨ MESSAGE FROM TEACHER K</h2>
       <p id="notice-text"></p>
-      <button class="btn btn-gold" style="padding:12px 28px;" onclick="SFX.click(); closeModal('notice-modal')">OK!</button>
+      <button class="btn btn-gold" style="padding:12px 28px;" onclick="AudioEngine.click(); closeModal('notice-modal')">OK!</button>
     </div>
   </div>
 
@@ -306,8 +317,8 @@
       <input id="chest-code-input" placeholder="e.g. DALTON-C1" style="text-align:center;" />
       <div id="chest-feedback" style="font-size:10px; min-height:24px; margin:8px 0; line-height:1.6;"></div>
       <div style="display:flex; gap:10px; justify-content:center;">
-        <button id="btn-open-chest" class="btn btn-gold" style="flex:1;" onclick="SFX.click(); redeemTreasureCode()">Open Chest</button>
-        <button class="btn btn-red" onclick="SFX.click(); closeModal('chest-modal')">Close</button>
+        <button id="btn-open-chest" class="btn btn-gold" style="flex:1;" onclick="AudioEngine.click(); redeemTreasureCode()">Open Chest</button>
+        <button class="btn btn-red" onclick="AudioEngine.click(); closeModal('chest-modal')">Close</button>
       </div>
     </div>
   </div>
@@ -324,42 +335,43 @@
           <div class="stat-row">Weapon: <span id="eq-weapon" style="color:#ffd166;">Starter</span></div>
           <div class="stat-row">Clothing: <span id="eq-armor" style="color:#4ecdc4;">Basic</span></div>
           <div class="stat-row">Hairstyle: <span id="eq-hair" style="color:#f472b6;">Classic</span></div>
-          <button class="btn" style="margin-top:8px; padding:6px 8px; font-size:8px;" onclick="SFX.click(); resetStarterGear()">Reset to Starter</button>
+          <button class="btn" style="margin-top:8px; padding:6px 8px; font-size:8px;" onclick="AudioEngine.click(); resetStarterGear()">Reset to Starter</button>
         </div>
-        <div style="display:flex; align-items:center; justify-content:center; background:#0b0f1a; border:2px solid #39466b;">
-          <canvas id="bagPreviewCanvas" width="120" height="100" style="image-rendering:pixelated;"></canvas>
+        <div class="preview-wrap" style="min-height:110px;">
+          <canvas id="bagPreviewCanvas" width="130" height="115"></canvas>
         </div>
       </div>
       <p style="margin:6px 0;">Your Items (Switch gear or sell for Gold):</p>
       <div id="bag-list"></div>
-      <button class="btn btn-red" style="margin-top:12px;" onclick="SFX.click(); closeModal('bag-modal')">Close</button>
+      <button class="btn btn-red" style="margin-top:12px;" onclick="AudioEngine.click(); closeModal('bag-modal')">Close</button>
     </div>
   </div>
 
-  <!-- DALTON GOODS SHOP MODAL -->
+  <!-- DALTON GOODS NPC SHOP MODAL -->
   <div id="shop-modal" class="modal-bg">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h2 style="margin:0;">🏪 DALTON GOODS</h2>
+        <h2 style="margin:0;">🏪 DALTON GOODS MERCHANT</h2>
         <span style="color:#ffd166; font-size:12px;" id="shop-gold-display">0 G</span>
       </div>
+      <p style="margin-top:-4px;">"Welcome traveler! Spend your hard-earned Gold or trade in loot!"</p>
       <div style="display:flex; gap:8px; margin-bottom:12px;">
-        <button class="btn btn-gold" id="tab-shop-buy" onclick="SFX.click(); renderShop('buy')">Buy Gear & Style</button>
-        <button class="btn btn-green" id="tab-shop-sell" onclick="SFX.click(); renderShop('sell')">Sell My Items</button>
-        <button class="btn btn-red" style="margin-left:auto;" onclick="SFX.click(); closeModal('shop-modal')">Close</button>
+        <button class="btn btn-gold" onclick="AudioEngine.click(); renderShop('buy')">Buy Gear & Style</button>
+        <button class="btn btn-green" onclick="AudioEngine.click(); renderShop('sell')">Sell My Items</button>
+        <button class="btn btn-red" style="margin-left:auto;" onclick="AudioEngine.click(); closeModal('shop-modal')">Leave Stall</button>
       </div>
       <div id="shop-list"></div>
     </div>
   </div>
 
-  <!-- LEADERBOARD MODAL -->
+  <!-- WIDER LEADERBOARD MODAL -->
   <div id="board-modal" class="modal-bg">
     <div class="modal-card">
       <h2>🏆 DALTON QUEST LEADERBOARD</h2>
       <div style="display:flex; gap:8px; margin-bottom:10px;">
-        <button class="btn btn-gold" onclick="SFX.click(); loadBoard('')">All Periods</button>
-        <button class="btn" onclick="SFX.click(); loadBoard(state.period)">My Period</button>
-        <button class="btn btn-red" style="margin-left:auto;" onclick="SFX.click(); closeModal('board-modal')">Close</button>
+        <button class="btn btn-gold" onclick="AudioEngine.click(); loadBoard('')">All Periods</button>
+        <button class="btn" onclick="AudioEngine.click(); loadBoard(state.period)">My Period</button>
+        <button class="btn btn-red" style="margin-left:auto;" onclick="AudioEngine.click(); closeModal('board-modal')">Close</button>
       </div>
       <div id="board-content">Loading...</div>
     </div>
@@ -368,63 +380,123 @@
   <script src="saveSystem.js"></script>
   <script>
     // =========================================================================
-    // 1. 8-BIT WEB AUDIO SFX ENGINE (No external files needed)
+    // 1. 32-BIT WEB AUDIO ENGINE (Dynamic BGM per Map + Retro RPG SFX)
     // =========================================================================
-    const SFX = (() => {
-      let audioCtx = null;
+    const AudioEngine = (() => {
+      let ctx = null;
       let enabled = true;
+      let bgmTimer = null;
+      let stepIdx = 0;
+      let currentTrack = "hub";
+
+      // Note frequencies (Hz)
+      const N = {
+        C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, Bb3: 233.08, B3: 246.94,
+        C4: 261.63, D4: 293.66, Eb4: 311.13, E4: 329.63, F4: 349.23, Fs4: 369.99, G4: 392.00, Ab4: 415.30, A4: 440.00, Bb4: 466.16, B4: 493.88,
+        C5: 523.25, D5: 587.33, Eb5: 622.25, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, _: 0
+      };
+
+      // Distinct RPG melodies for each map
+      const TRACKS = {
+        hub: {
+          tempo: 185,
+          lead: [N.C4, N.E4, N.G4, N.C5, N.B4, N.G4, N.E4, N.G4, N.A4, N.F4, N.D4, N.F4, N.G4, N.E4, N.D4, N._],
+          bass: [N.C3, N._, N.G3, N._, N.E3, N._, N.C3, N._, N.F3, N._, N.D3, N._, N.G3, N._, N.G3, N._]
+        },
+        word: {
+          tempo: 200,
+          lead: [N.E4, N.G4, N.B4, N.E5, N.D5, N.B4, N.G4, N.A4, N.B4, N.G4, N.Fs4, N.D4, N.E4, N.G4, N.B4, N._],
+          bass: [N.E3, N._, N.B3, N._, N.G3, N._, N.E3, N._, N.D3, N._, N.A3, N._, N.E3, N._, N.B3, N._]
+        },
+        grammar: {
+          tempo: 215,
+          lead: [N.A3, N.C4, N.E4, N.A4, N.Ab4, N.E4, N.C4, N.E4, N.F4, N.D4, N.B3, N.D4, N.E4, N._, N.A3, N._],
+          bass: [N.A3, N._, N._, N.E3, N.Ab3, N._, N._, N.E3, N.D3, N._, N._, N.F3, N.E3, N._, N.A3, N._]
+        },
+        boss: {
+          tempo: 135,
+          lead: [N.D4, N.D4, N.F4, N.D4, N.G4, N.D4, N.Ab4, N.G4, N.F4, N.D4, N.C4, N.D4, N.F4, N.G4, N.A4, N.D5],
+          bass: [N.D3, N.D3, N.A3, N.D3, N.D3, N.D3, N.Bb3, N.A3, N.G3, N.G3, N.F3, N.G3, N.A3, N.A3, N.D3, N._]
+        }
+      };
 
       function getCtx() {
         if (!enabled) return null;
-        if (!audioCtx) {
+        if (!ctx) {
           const AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) audioCtx = new AC();
+          if (AC) ctx = new AC();
         }
-        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-        return audioCtx;
+        if (ctx && ctx.state === "suspended") ctx.resume();
+        return ctx;
       }
 
-      function tone(freq, dur, type = "square", vol = 0.08, delay = 0) {
+      function playTone(freq, dur, type = "triangle", vol = 0.06, delay = 0) {
         const c = getCtx();
-        if (!c) return;
+        if (!c || !freq) return;
         const osc = c.createOscillator();
         const gain = c.createGain();
         osc.type = type;
         osc.frequency.setValueAtTime(freq, c.currentTime + delay);
         gain.gain.setValueAtTime(vol, c.currentTime + delay);
-        gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + delay + dur);
+        gain.gain.exponentialRampToValueAtTime(0.0008, c.currentTime + delay + dur);
         osc.connect(gain);
         gain.connect(c.destination);
         osc.start(c.currentTime + delay);
         osc.stop(c.currentTime + delay + dur);
       }
 
+      function startBGM(trackName) {
+        if (trackName) currentTrack = trackName;
+        stopBGM();
+        if (!enabled) return;
+        const trk = TRACKS[currentTrack] || TRACKS.hub;
+        stepIdx = 0;
+        bgmTimer = setInterval(() => {
+          if (!enabled || document.hidden || !state.loggedIn) return;
+          const idx = stepIdx % trk.lead.length;
+          playTone(trk.lead[idx], (trk.tempo / 1000) * 0.9, "triangle", 0.032, 0);
+          playTone(trk.bass[idx], (trk.tempo / 1000) * 1.1, "sine", 0.042, 0);
+          stepIdx++;
+        }, trk.tempo);
+      }
+
+      function stopBGM() {
+        if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+      }
+
       return {
         isEnabled: () => enabled,
-        toggle: () => { enabled = !enabled; return enabled; },
-        click: () => tone(660, 0.05, "square", 0.05),
-        step: () => tone(135 + Math.random() * 25, 0.035, "triangle", 0.04),
-        equip: () => { tone(523, 0.06, "square", 0.07, 0); tone(784, 0.09, "square", 0.07, 0.06); },
-        coin: () => { tone(987, 0.07, "square", 0.08, 0); tone(1318, 0.16, "square", 0.08, 0.07); },
-        portal: () => { tone(330, 0.07, "sine", 0.08, 0); tone(494, 0.07, "sine", 0.08, 0.06); tone(659, 0.12, "sine", 0.08, 0.12); },
-        correct: () => { tone(523, 0.08, "square", 0.08, 0); tone(659, 0.08, "square", 0.08, 0.08); tone(784, 0.14, "square", 0.08, 0.16); },
-        wrong: () => { tone(220, 0.12, "sawtooth", 0.09, 0); tone(165, 0.22, "sawtooth", 0.09, 0.12); },
-        chest: () => {
-          [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.11, "square", 0.08, i * 0.08));
+        toggle: () => {
+          enabled = !enabled;
+          if (enabled && state.loggedIn) startBGM(currentTrack);
+          else stopBGM();
+          return enabled;
         },
+        setTrack: (trackName) => {
+          if (currentTrack !== trackName || !bgmTimer) startBGM(trackName);
+        },
+        stopBGM,
+        click: () => playTone(680, 0.05, "square", 0.045),
+        step: () => playTone(140 + Math.random() * 25, 0.035, "sine", 0.035),
+        equip: () => { playTone(523, 0.06, "triangle", 0.07, 0); playTone(784, 0.1, "triangle", 0.07, 0.06); },
+        coin: () => { playTone(987, 0.07, "square", 0.06, 0); playTone(1318, 0.16, "square", 0.06, 0.07); },
+        portal: () => { playTone(330, 0.07, "sine", 0.07, 0); playTone(494, 0.07, "sine", 0.07, 0.06); playTone(659, 0.13, "sine", 0.07, 0.12); },
+        correct: () => { playTone(523, 0.08, "triangle", 0.08, 0); playTone(659, 0.08, "triangle", 0.08, 0.08); playTone(784, 0.15, "triangle", 0.08, 0.16); },
+        wrong: () => { playTone(210, 0.12, "sawtooth", 0.07, 0); playTone(155, 0.22, "sawtooth", 0.07, 0.12); },
+        chest: () => { [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.12, "triangle", 0.08, i * 0.08)); },
         victory: () => {
           [[523,0],[659,0.1],[784,0.2],[1046,0.3],[784,0.42],[1046,0.52]].forEach(([f, d]) =>
-            tone(f, 0.14, "square", 0.09, d)
+            playTone(f, 0.15, "triangle", 0.09, d)
           );
         },
-        notice: () => { tone(587, 0.09, "triangle", 0.1, 0); tone(880, 0.18, "triangle", 0.1, 0.1); }
+        notice: () => { playTone(587, 0.09, "triangle", 0.09, 0); playTone(880, 0.18, "triangle", 0.09, 0.1); }
       };
     })();
 
-    function toggleSFX() {
-      const on = SFX.toggle();
-      document.getElementById("btn-sfx").textContent = on ? "🔊 SFX" : "🔇 Muted";
-      if (on) SFX.click();
+    function toggleAudio() {
+      const on = AudioEngine.toggle();
+      document.getElementById("btn-sfx").textContent = on ? "🔊 Music & SFX" : "🔇 Muted";
+      if (on) AudioEngine.click();
     }
 
     // =========================================================================
@@ -495,17 +567,17 @@
     ];
 
     // =========================================================================
-    // 3. GAME STATE & MAPS
+    // 3. GAME STATE & 1280x720 MAP DEFINITIONS
     // =========================================================================
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
-    const W = 960, H = 540;
+    const W = 1280, H = 720;
 
     let quizzes = [...FALLBACK_QUIZZES];
     let keys = {};
     let frame = 0;
     let noticePollTimer = null;
-    let quizSession = null; // Holds multi-question queue
+    let quizSession = null;
 
     function createDefaultGameState() {
       return {
@@ -523,47 +595,48 @@
       level: 1, xp: 0, gold: 0,
       pendingXp: 0, pendingGold: 0,
       map: "hub",
-      x: 480, y: 390, moving: false,
+      x: 640, y: 525, moving: false,
       gameState: createDefaultGameState()
     };
 
     const MAPS = {
       hub: {
         name: "Bonfire Field (Hub)",
-        spawn: { x: 480, y: 395 },
+        spawn: { x: 640, y: 525 },
         portals: [
-          { x: 38, y: 270, w: 60, h: 110, target: "word" },
-          { x: 480, y: 36, w: 120, h: 55, target: "grammar" },
-          { x: 922, y: 270, w: 60, h: 110, target: "boss" }
+          { x: 48, y: 360, w: 80, h: 145, target: "word" },
+          { x: 640, y: 45, w: 160, h: 70, target: "grammar" },
+          { x: 1232, y: 360, w: 80, h: 145, target: "boss" }
         ],
         npcs: [
-          { id: "guide", x: 335, y: 355, name: "Camp Herald", role: "guide", msg: "West: Word Quest (Easy) | North: Grammar Dungeon (Medium) | East: Principal Yasui (Hard)!" }
+          { id: "guide", x: 420, y: 470, name: "Camp Herald", role: "guide", msg: "West: Word Quest (Easy) | North: Grammar Dungeon (Medium) | East: Principal Yasui (Hard) | East Plaza: Dalton Goods!" },
+          { id: "merchant", x: 865, y: 465, name: "Dalton Goods", role: "shop" }
         ],
         chest: null
       },
       word: {
         name: "Wizard's Grand Hall (Word Quest)",
         difficulty: "Easy", pathKey: "Word", xpReward: 15, goldReward: 10, goal: 3,
-        spawn: { x: 860, y: 270 },
-        portals: [{ x: 925, y: 270, w: 50, h: 120, target: "hub" }],
-        npcs: [{ id: "archmage", x: 480, y: 245, name: "Archmage Lexis", role: "quiz" }],
-        chest: { x: 165, y: 270, mapKey: "word" }
+        spawn: { x: 1140, y: 360 },
+        portals: [{ x: 1235, y: 360, w: 70, h: 150, target: "hub" }],
+        npcs: [{ id: "archmage", x: 640, y: 330, name: "Archmage Lexis", role: "quiz" }],
+        chest: { x: 215, y: 360, mapKey: "word" }
       },
       grammar: {
         name: "Torch Dungeon (Grammar Quest)",
         difficulty: "Medium", pathKey: "Grammar", xpReward: 30, goldReward: 20, goal: 3,
-        spawn: { x: 480, y: 468 },
-        portals: [{ x: 480, y: 515, w: 120, h: 45, target: "hub" }],
-        npcs: [{ id: "sentinel", x: 480, y: 268, name: "Dungeon Rune Guardian", role: "quiz" }],
-        chest: { x: 480, y: 115, mapKey: "grammar" }
+        spawn: { x: 640, y: 620 },
+        portals: [{ x: 640, y: 685, w: 160, h: 60, target: "hub" }],
+        npcs: [{ id: "sentinel", x: 640, y: 358, name: "Dungeon Rune Guardian", role: "quiz" }],
+        chest: { x: 640, y: 155, mapKey: "grammar" }
       },
       boss: {
         name: "Volcano Summit (Boss Quest)",
         difficulty: "Hard", pathKey: "Boss", xpReward: 50, goldReward: 40, goal: 3,
-        spawn: { x: 105, y: 280 },
-        portals: [{ x: 35, y: 280, w: 50, h: 120, target: "hub" }],
-        npcs: [{ id: "yasui", x: 565, y: 260, name: "Principal Yasui", role: "boss" }],
-        chest: { x: 825, y: 265, mapKey: "boss" }
+        spawn: { x: 140, y: 375 },
+        portals: [{ x: 45, y: 375, w: 70, h: 150, target: "hub" }],
+        npcs: [{ id: "yasui", x: 755, y: 345, name: "Principal Yasui", role: "boss" }],
+        chest: { x: 1100, y: 355, mapKey: "boss" }
       }
     };
 
@@ -582,7 +655,7 @@
 
     function showTeacherNoticePopup(msg) {
       if (!msg || !msg.trim()) return;
-      SFX.notice();
+      AudioEngine.notice();
       const isReprimand = msg.includes("⚠️") || msg.toLowerCase().includes("deduct");
       const card = document.querySelector("#notice-modal .modal-card");
       card.style.borderColor = isReprimand ? "#ff6b6b" : "#4ade80";
@@ -683,6 +756,7 @@
     async function quitGame() {
       showToast("Saving before quitting...", 2000);
       await syncNow(false);
+      AudioEngine.stopBGM();
       clearInterval(noticePollTimer);
       state.loggedIn = false;
       keys = {};
@@ -755,7 +829,7 @@
       const m = MAPS[state.map];
       document.getElementById("hud-map-name").textContent = m.name;
       if (state.map === "hub") {
-        document.getElementById("hud-objective").textContent = "Walk to a path to start a Quest!";
+        document.getElementById("hud-objective").textContent = "Walk to a path or Dalton Goods!";
       } else {
         const prog = state.gameState.mapProgress[state.map] || 0;
         const done = prog >= m.goal;
@@ -767,7 +841,8 @@
     }
 
     function enterMap(mapKey) {
-      SFX.portal();
+      AudioEngine.portal();
+      AudioEngine.setTrack(mapKey);
       state.map = mapKey;
       state.x = MAPS[mapKey].spawn.x;
       state.y = MAPS[mapKey].spawn.y;
@@ -776,14 +851,14 @@
     }
 
     // =========================================================================
-    // 5. MULTI-QUESTION QUIZ SESSION & TREASURE CHESTS
+    // 5. MULTI-QUESTION QUIZ SESSION, MERCHANT NPC & TREASURE CHESTS
     // =========================================================================
     function getNearbyTarget() {
       const m = MAPS[state.map];
       for (const npc of m.npcs) {
-        if (Math.hypot(state.x - npc.x, state.y - npc.y) < 88) return { type: "npc", data: npc };
+        if (Math.hypot(state.x - npc.x, state.y - npc.y) < 105) return { type: "npc", data: npc };
       }
-      if (m.chest && Math.hypot(state.x - m.chest.x, state.y - m.chest.y) < 75) {
+      if (m.chest && Math.hypot(state.x - m.chest.x, state.y - m.chest.y) < 92) {
         return { type: "chest", data: m.chest };
       }
       return null;
@@ -797,20 +872,23 @@
       if (target.type === "npc") {
         const npc = target.data;
         if (npc.role === "guide") {
-          SFX.click();
-          showToast(npc.msg, 6000);
+          AudioEngine.click();
+          showToast(npc.msg, 6500);
+        } else if (npc.role === "shop") {
+          AudioEngine.coin();
+          openShopModal("buy");
         } else {
-          SFX.click();
+          AudioEngine.click();
           startQuizSession(MAPS[state.map], npc);
         }
       } else if (target.type === "chest") {
         const m = MAPS[state.map];
         const prog = state.gameState.mapProgress[state.map] || 0;
         if (prog < m.goal && state.role !== "Teacher") {
-          SFX.wrong();
+          AudioEngine.wrong();
           showToast(`Locked! Defeat ${m.goal - prog} more trial(s) to unlock this chest.`, 3500);
         } else {
-          SFX.click();
+          AudioEngine.click();
           document.getElementById("chest-code-input").value = "";
           document.getElementById("chest-feedback").textContent = "";
           document.getElementById("chest-modal").style.display = "flex";
@@ -823,7 +901,6 @@
       if (mapDef.pathKey === "Boss" && pool.length === 0) pool = [...quizzes];
       if (pool.length === 0) pool = [...FALLBACK_QUIZZES];
 
-      // Shuffle questions so they don't repeat back-to-back
       const shuffled = [...pool].sort(() => Math.random() - 0.5);
       const currentProg = state.gameState.mapProgress[state.map] || 0;
       const needed = currentProg < mapDef.goal ? (mapDef.goal - currentProg) : mapDef.goal;
@@ -834,13 +911,7 @@
       }
 
       quizSession = {
-        mapDef,
-        npc,
-        queue,
-        index: 0,
-        earnedXp: 0,
-        earnedGold: 0,
-        locked: false
+        mapDef, npc, queue, index: 0, earnedXp: 0, earnedGold: 0, locked: false
       };
 
       document.getElementById("btn-quiz-hint").style.display = "inline-block";
@@ -929,7 +1000,7 @@
         const done = quizSession.index >= quizSession.queue.length;
 
         if (!done) {
-          SFX.correct();
+          AudioEngine.correct();
           fb.style.color = "#4ade80";
           fb.textContent = `CORRECT! +${m.xpReward} XP & +${m.goldReward}G — Next question...`;
           setTimeout(() => {
@@ -938,7 +1009,7 @@
             renderCurrentQuestion();
           }, 850);
         } else {
-          SFX.victory();
+          AudioEngine.victory();
           document.getElementById("quiz-progress-fill").style.width = "100%";
           document.getElementById("quiz-prompt").textContent = state.map === "boss"
             ? "🏆 YOU DEFEATED PRINCIPAL YASUI! The Volcano Treasure Chest is now UNLOCKED!"
@@ -951,7 +1022,7 @@
           fb.textContent = `Total Earned: +${quizSession.earnedXp} XP & +${quizSession.earnedGold} Gold! (Saved!)`;
         }
       } else {
-        SFX.wrong();
+        AudioEngine.wrong();
         fb.style.color = "#ff6b6b";
         fb.textContent = `Not quite! Hint: ${q.hint || "Try again!"}`;
         logMistake({
@@ -980,7 +1051,7 @@
       if (!code) return;
 
       if (state.gameState.usedCodes.includes(code)) {
-        SFX.wrong();
+        AudioEngine.wrong();
         fb.style.color = "#ff6b6b";
         fb.textContent = "You have already used this treasure code!";
         return;
@@ -993,7 +1064,7 @@
       try {
         const res = await checkTreasureCode(code);
         if (res.status !== "ok") {
-          SFX.wrong();
+          AudioEngine.wrong();
           fb.style.color = "#ff6b6b";
           fb.textContent = res.message || "Invalid code.";
           document.getElementById("btn-open-chest").disabled = false;
@@ -1005,7 +1076,7 @@
         const reward = Object.assign({}, pool[Math.floor(Math.random() * pool.length)]);
 
         state.gameState.usedCodes.push(code);
-        SFX.chest();
+        AudioEngine.chest();
         if (reward.type === "gold") {
           state.pendingGold += reward.amount;
           fb.style.color = "#ffd166";
@@ -1013,7 +1084,7 @@
         } else {
           state.gameState.inventory.push(reward);
           fb.style.color = "#4ade80";
-          fb.textContent = `[${rarity}] Obtained: ${reward.name}! Equip or sell it in your Bag.`;
+          fb.textContent = `[${rarity}] Obtained: ${reward.name}! Equip in Bag or sell at Dalton Goods.`;
         }
         await syncNow(false);
       } catch (e) {
@@ -1024,7 +1095,7 @@
     }
 
     // =========================================================================
-    // 6. BAG & DALTON GOODS SHOP
+    // 6. BAG & DALTON GOODS MERCHANT SHOP
     // =========================================================================
     function openBagModal() {
       renderBag();
@@ -1049,14 +1120,14 @@
       const bCanvas = document.getElementById("bagPreviewCanvas");
       const bCtx = bCanvas.getContext("2d");
       bCtx.clearRect(0, 0, bCanvas.width, bCanvas.height);
-      drawCharacterSprite(bCtx, 60, 62, state.charClass, state.gender, state.role === "Teacher", eq, 0);
+      drawCharacterSprite32(bCtx, 65, 70, state.charClass, state.gender, state.role === "Teacher", eq, 0, 1.05);
 
       const list = document.getElementById("bag-list");
       const inv = state.gameState.inventory || [];
       list.innerHTML = "";
 
       if (!inv.length) {
-        list.innerHTML = `<p style="color:#8899bb;">Your bag is empty! Visit <strong>Dalton Goods</strong> or open a Treasure Chest.</p>`;
+        list.innerHTML = `<p style="color:#8899bb;">Your bag is empty! Walk up to <strong>Dalton Goods</strong> in the Hub or open a Treasure Chest.</p>`;
         return;
       }
 
@@ -1106,7 +1177,7 @@
       if (item.type === "weapon") { eq.weapon = item.name; eq.weaponTier = item.tier || 1; }
       if (item.type === "armor") { eq.armor = item.name; eq.armorStyle = item.style || "basic"; }
       if (item.type === "hair") { eq.hair = item.name; eq.hairColor = item.color || "#4a2c2a"; }
-      SFX.equip();
+      AudioEngine.equip();
       renderBag();
       showToast(`Equipped ${item.name}!`, 2000);
       syncNow(false);
@@ -1118,7 +1189,7 @@
         armor: "Basic", armorStyle: "basic",
         hair: "Classic", hairColor: "#4a2c2a"
       };
-      SFX.equip();
+      AudioEngine.equip();
       renderBag();
       showToast("Switched back to Starter appearance.", 2000);
       syncNow(false);
@@ -1129,7 +1200,6 @@
       if (!item) return;
       const sellVal = getSellValue(item);
 
-      // If selling an equipped item, reset that slot to Starter
       const eq = state.gameState.equipped;
       if (item.type === "weapon" && eq.weapon === item.name) { eq.weapon = "Starter"; eq.weaponTier = 0; }
       if (item.type === "armor" && eq.armor === item.name) { eq.armor = "Basic"; eq.armorStyle = "basic"; }
@@ -1137,7 +1207,7 @@
 
       state.gameState.inventory.splice(idx, 1);
       state.pendingGold += sellVal;
-      SFX.coin();
+      AudioEngine.coin();
       updateHUD();
       if (sourceView === "bag") renderBag();
       if (sourceView === "shop") renderShop("sell");
@@ -1181,7 +1251,7 @@
       } else {
         const inv = state.gameState.inventory || [];
         if (!inv.length) {
-          list.innerHTML = `<p style="color:#8899bb;">You have no items to sell.</p>`;
+          list.innerHTML = `<p style="color:#8899bb;">You have no items in your bag to sell.</p>`;
           return;
         }
         inv.forEach((item, idx) => {
@@ -1207,14 +1277,14 @@
 
     async function buyShopItem(goods) {
       if (getTotalGold() < goods.price) {
-        SFX.wrong();
+        AudioEngine.wrong();
         showToast("Not enough Gold!", 2000);
         return;
       }
       state.pendingGold -= goods.price;
       const newItem = Object.assign({}, goods);
       state.gameState.inventory.push(newItem);
-      SFX.coin();
+      AudioEngine.coin();
       updateHUD();
       renderShop("buy");
       showToast(`Bought ${goods.name}! Equip it in Bag & Style.`, 3000);
@@ -1234,14 +1304,24 @@
         if (!rows.length) { box.innerHTML = "<p>No heroes ranked yet!</p>"; return; }
         box.innerHTML = `
           <table>
-            <thead><tr><th>#</th><th>Hero</th><th>Class</th><th>Per</th><th>Rank</th><th>XP</th><th>Gold</th></tr></thead>
+            <thead>
+              <tr>
+                <th style="width:55px;">#</th>
+                <th>Hero Name</th>
+                <th>Class</th>
+                <th style="width:85px;">Period</th>
+                <th style="width:95px;">Rank</th>
+                <th style="width:105px;">XP</th>
+                <th style="width:105px;">Gold</th>
+              </tr>
+            </thead>
             <tbody>
               ${rows.map((r, i) => `
                 <tr>
                   <td>${i + 1}</td>
                   <td style="color:#ffd166;">${r.heroName}</td>
                   <td>${r.charClass}</td>
-                  <td>${r.period}</td>
+                  <td>Per ${r.period}</td>
                   <td>Lv.${r.level}</td>
                   <td>${r.xp}</td>
                   <td style="color:#ffd166;">${r.gold}G</td>
@@ -1261,223 +1341,290 @@
     }
 
     // =========================================================================
-    // 7. DETAILED 16-BIT BACKGROUNDS & 8-BIT SPRITE RENDERING
+    // 7. 32-BIT HD JRPG MAPS & SHADED CHARACTER SPRITES (1280x720)
     // =========================================================================
-    function draw16BitHub() {
-      const g = ctx.createRadialGradient(480, 270, 50, 480, 270, 580);
-      g.addColorStop(0, "#438a3e");
-      g.addColorStop(0.55, "#2b612e");
-      g.addColorStop(1, "#143319");
+    function draw32BitHub() {
+      // Rich sunlit meadow gradient
+      const g = ctx.createRadialGradient(640, 360, 70, 640, 360, 780);
+      g.addColorStop(0, "#4ea346");
+      g.addColorStop(0.5, "#2f6b32");
+      g.addColorStop(1, "#133018");
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
 
+      // Soft grass blades & wildflowers
       const flowers = [
-        [150,150,"#fde047"],[210,185,"#f472b6"],[310,145,"#fff"],[640,150,"#60a5fa"],
-        [750,180,"#fde047"],[820,140,"#f472b6"],[190,390,"#fff"],[285,435,"#fde047"],
-        [635,410,"#f472b6"],[770,385,"#60a5fa"],[860,460,"#fde047"]
+        [200,200,"#fde047"],[280,245,"#f472b6"],[415,195,"#fff"],[855,200,"#60a5fa"],
+        [1000,240,"#fde047"],[1095,185,"#f472b6"],[255,520,"#fff"],[380,580,"#fde047"],
+        [850,550,"#f472b6"],[1030,515,"#60a5fa"],[1145,610,"#fde047"],[160,620,"#60a5fa"]
       ];
       flowers.forEach(([fx, fy, col]) => {
-        ctx.fillStyle = "#1f4d23"; ctx.fillRect(fx - 3, fy + 2, 8, 3);
-        ctx.fillStyle = col; ctx.fillRect(fx, fy, 4, 4);
+        ctx.fillStyle = "rgba(0,0,0,0.25)";
+        ctx.beginPath(); ctx.ellipse(fx, fy + 4, 7, 3, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#1f4d23"; ctx.fillRect(fx - 4, fy + 1, 9, 4);
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(fx, fy, 4, 0, Math.PI * 2); ctx.fill();
       });
 
-      ctx.fillStyle = "#6e5638";
-      ctx.fillRect(0, 228, W, 84);
-      ctx.fillRect(434, 0, 92, 305);
-      ctx.fillStyle = "#a38357";
-      ctx.fillRect(0, 238, W, 64);
-      ctx.fillRect(444, 0, 72, 295);
+      // 32-bit shaded cobblestone roads
+      const hRoad = ctx.createLinearGradient(0, 304, 0, 416);
+      hRoad.addColorStop(0, "#634c30");
+      hRoad.addColorStop(0.2, "#b59264");
+      hRoad.addColorStop(0.8, "#9c7b50");
+      hRoad.addColorStop(1, "#5c462b");
+      ctx.fillStyle = hRoad;
+      ctx.fillRect(0, 304, W, 112);
 
-      ctx.fillStyle = "#8a6d45";
-      for (let x = 20; x < W; x += 48) {
-        ctx.fillRect(x, 246, 22, 12);
-        ctx.fillRect(x + 18, 276, 20, 12);
-      }
-      for (let y = 18; y < 230; y += 38) {
-        ctx.fillRect(454, y, 22, 14);
-        ctx.fillRect(486, y + 16, 20, 14);
+      const vRoad = ctx.createLinearGradient(580, 0, 700, 0);
+      vRoad.addColorStop(0, "#634c30");
+      vRoad.addColorStop(0.2, "#b59264");
+      vRoad.addColorStop(0.8, "#9c7b50");
+      vRoad.addColorStop(1, "#5c462b");
+      ctx.fillStyle = vRoad;
+      ctx.fillRect(580, 0, 120, 405);
+
+      // Beveled paving stones
+      for (let x = 24; x < W; x += 62) {
+        ctx.fillStyle = "rgba(255,245,220,0.14)";
+        ctx.beginPath(); ctx.roundRect(x, 322, 34, 18, 6); ctx.fill();
+        ctx.fillStyle = "rgba(40,25,10,0.18)";
+        ctx.beginPath(); ctx.roundRect(x + 24, 366, 32, 18, 6); ctx.fill();
       }
 
-      [[385, 115], [575, 115]].forEach(([px, py]) => {
-        ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fillRect(px - 14, py + 24, 34, 10);
-        ctx.fillStyle = "#64748b"; ctx.fillRect(px - 12, py - 24, 24, 52);
-        ctx.fillStyle = "#94a3b8"; ctx.fillRect(px - 16, py - 30, 32, 8);
-        ctx.fillStyle = "#475569"; ctx.fillRect(px - 16, py + 22, 32, 8);
+      // Ancient stone pillars flanking northern path
+      [[515, 155], [765, 155]].forEach(([px, py]) => {
+        ctx.fillStyle = "rgba(0,0,0,0.38)";
+        ctx.beginPath(); ctx.ellipse(px + 4, py + 36, 26, 10, 0, 0, Math.PI * 2); ctx.fill();
+        const pg = ctx.createLinearGradient(px - 16, 0, px + 16, 0);
+        pg.addColorStop(0, "#475569"); pg.addColorStop(0.4, "#cbd5e1"); pg.addColorStop(1, "#334155");
+        ctx.fillStyle = pg;
+        ctx.fillRect(px - 16, py - 32, 32, 68);
+        ctx.fillStyle = "#94a3b8"; ctx.fillRect(px - 22, py - 40, 44, 10);
+        ctx.fillStyle = "#475569"; ctx.fillRect(px - 22, py + 30, 44, 10);
       });
 
-      ctx.fillStyle = "#5c3317";
-      ctx.fillRect(365, 295, 42, 12);
-      ctx.fillRect(555, 295, 42, 12);
-      ctx.fillStyle = "#7c4722";
-      ctx.fillRect(367, 297, 38, 5);
-      ctx.fillRect(557, 297, 38, 5);
+      // Dalton Goods Wooden Merchant Stall (East Plaza)
+      drawMerchantStall(865, 430);
 
-      const trees = [[85,85],[175,68],[265,102],[695,82],[795,72],[875,112],[110,435],[230,470],[720,458],[845,430],[50,360],[910,375]];
+      // Sitting logs near bonfire
+      [[485, 395], [745, 395]].forEach(([lx, ly]) => {
+        ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fillRect(lx, ly + 12, 56, 8);
+        const lg = ctx.createLinearGradient(0, ly, 0, ly + 16);
+        lg.addColorStop(0, "#9a5b2e"); lg.addColorStop(1, "#4a2810");
+        ctx.fillStyle = lg;
+        ctx.beginPath(); ctx.roundRect(lx, ly, 56, 16, 6); ctx.fill();
+      });
+
+      // 32-bit shaded layered pine trees
+      const trees = [[115,115],[235,92],[355,135],[925,110],[1060,96],[1165,150],[145,580],[305,625],[985,610],[1135,575],[70,480],[1210,495]];
       trees.forEach(([tx, ty]) => {
-        ctx.fillStyle = "rgba(0,0,0,0.3)";
-        ctx.beginPath(); ctx.ellipse(tx, ty + 28, 26, 9, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#3d2616"; ctx.fillRect(tx - 6, ty + 10, 12, 20);
-        ctx.fillStyle = "#0f3320";
-        ctx.beginPath(); ctx.moveTo(tx, ty - 34); ctx.lineTo(tx - 30, ty + 14); ctx.lineTo(tx + 30, ty + 14); ctx.fill();
-        ctx.fillStyle = "#194d30";
-        ctx.beginPath(); ctx.moveTo(tx, ty - 48); ctx.lineTo(tx - 24, ty - 2); ctx.lineTo(tx + 24, ty - 2); ctx.fill();
-        ctx.fillStyle = "#266b43";
-        ctx.beginPath(); ctx.moveTo(tx, ty - 56); ctx.lineTo(tx - 15, ty - 22); ctx.lineTo(tx + 15, ty - 22); ctx.fill();
-      });
-
-      const flicker = Math.sin(frame * 0.25) * 6;
-      const fireGlow = ctx.createRadialGradient(480, 265, 10, 480, 265, 165 + flicker);
-      fireGlow.addColorStop(0, "rgba(255, 185, 45, 0.58)");
-      fireGlow.addColorStop(0.5, "rgba(255, 90, 20, 0.22)");
-      fireGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = fireGlow;
-      ctx.beginPath(); ctx.arc(480, 265, 170, 0, Math.PI * 2); ctx.fill();
-
-      ctx.fillStyle = "#4b5563";
-      for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * Math.PI * 2;
-        ctx.beginPath(); ctx.arc(480 + Math.cos(a) * 36, 272 + Math.sin(a) * 23, 9, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.fillStyle = "#5c3317";
-      ctx.fillRect(456, 266, 48, 10);
-      ctx.fillRect(466, 259, 28, 17);
-
-      ctx.fillStyle = "#ff4d00";
-      ctx.beginPath(); ctx.moveTo(452, 270); ctx.quadraticCurveTo(480, 190 + flicker, 508, 270); ctx.fill();
-      ctx.fillStyle = "#ff9e00";
-      ctx.beginPath(); ctx.moveTo(462, 270); ctx.quadraticCurveTo(480, 208 - flicker, 498, 270); ctx.fill();
-      ctx.fillStyle = "#fff3b0";
-      ctx.beginPath(); ctx.moveTo(471, 270); ctx.quadraticCurveTo(480, 228 + flicker * 0.5, 489, 270); ctx.fill();
-
-      for (let i = 0; i < 8; i++) {
-        const ey = 250 - ((frame * 1.4 + i * 22) % 90);
-        const ex = 480 + Math.sin(frame * 0.08 + i * 2) * 24;
-        ctx.fillStyle = i % 2 === 0 ? "#fde047" : "#fb923c";
-        ctx.fillRect(ex, ey, 3, 3);
-      }
-
-      drawSign(92, 205, "← WORD QUEST", "#60a5fa");
-      drawSign(480, 68, "↑ GRAMMAR DUNGEON", "#f59e0b");
-      drawSign(862, 205, "BOSS: YASUI →", "#ef4444");
-    }
-
-    function draw16BitWizardHall() {
-      const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, "#191636");
-      g.addColorStop(1, "#2c2454");
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, W, H);
-
-      for (let y = 84; y < H - 30; y += 40) {
-        for (let x = 40; x < W - 40; x += 40) {
-          ctx.fillStyle = ((x + y) / 40) % 2 === 0 ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.14)";
-          ctx.fillRect(x, y, 40, 40);
-        }
-      }
-
-      [210, 480, 750].forEach((wx, idx) => {
-        ctx.fillStyle = idx === 1 ? "rgba(250,204,21,0.11)" : "rgba(96,165,250,0.11)";
-        ctx.beginPath(); ctx.moveTo(wx - 28, 80); ctx.lineTo(wx + 28, 80); ctx.lineTo(wx + 75, 225); ctx.lineTo(wx - 75, 225); ctx.fill();
-        ctx.fillStyle = idx === 1 ? "#eab308" : "#3b82f6";
-        ctx.beginPath(); ctx.arc(wx, 42, 26, Math.PI, 0); ctx.lineTo(wx + 26, 78); ctx.lineTo(wx - 26, 78); ctx.fill();
-        ctx.strokeStyle = "#d4af37"; ctx.lineWidth = 3; ctx.stroke();
-      });
-
-      [75, 315, 585, 815].forEach(bx => {
-        ctx.fillStyle = "#4a2e1b"; ctx.fillRect(bx, 12, 82, 68);
-        ctx.fillStyle = "#2b190e"; ctx.fillRect(bx + 4, 20, 74, 22); ctx.fillRect(bx + 4, 48, 74, 24);
-        ["#e63946","#457b9d","#e9c46a","#2a9d8f","#a855f7"].forEach((c, i) => {
-          ctx.fillStyle = c;
-          ctx.fillRect(bx + 7 + i * 14, 23, 11, 18);
-          ctx.fillRect(bx + 7 + i * 14, 51, 11, 20);
+        ctx.fillStyle = "rgba(0,0,0,0.32)";
+        ctx.beginPath(); ctx.ellipse(tx, ty + 36, 34, 12, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#3d2616"; ctx.fillRect(tx - 8, ty + 14, 16, 24);
+        const tiers = [
+          { top: -46, bot: 18, w: 38, c1: "#1b5e38", c2: "#0c2e1b" },
+          { top: -64, bot: -4, w: 30, c1: "#277a4a", c2: "#134227" },
+          { top: -76, bot: -28, w: 20, c1: "#36995f", c2: "#1a5734" }
+        ];
+        tiers.forEach(t => {
+          const tg = ctx.createLinearGradient(tx - t.w, ty, tx + t.w, ty);
+          tg.addColorStop(0, t.c1); tg.addColorStop(1, t.c2);
+          ctx.fillStyle = tg;
+          ctx.beginPath(); ctx.moveTo(tx, ty + t.top); ctx.lineTo(tx - t.w, ty + t.bot); ctx.lineTo(tx + t.w, ty + t.bot); ctx.fill();
         });
       });
 
-      ctx.fillStyle = "#6b1d36"; ctx.fillRect(130, 226, 800, 88);
-      ctx.strokeStyle = "#d4af37"; ctx.lineWidth = 4; ctx.strokeRect(130, 226, 800, 88);
+      // Giant Volumetric Bonfire in center
+      const flicker = Math.sin(frame * 0.25) * 8;
+      const fireGlow = ctx.createRadialGradient(640, 355, 14, 640, 355, 220 + flicker);
+      fireGlow.addColorStop(0, "rgba(255, 195, 60, 0.62)");
+      fireGlow.addColorStop(0.5, "rgba(255, 95, 20, 0.24)");
+      fireGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = fireGlow;
+      ctx.beginPath(); ctx.arc(640, 355, 225, 0, Math.PI * 2); ctx.fill();
 
-      ctx.strokeStyle = "rgba(96, 165, 250, 0.45)";
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(480, 270, 74, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(480, 270, 56, 0, Math.PI * 2); ctx.stroke();
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        const sx = 640 + Math.cos(a) * 48, sy = 364 + Math.sin(a) * 30;
+        const sg = ctx.createRadialGradient(sx - 3, sy - 3, 2, sx, sy, 12);
+        sg.addColorStop(0, "#9ca3af"); sg.addColorStop(1, "#374151");
+        ctx.fillStyle = sg;
+        ctx.beginPath(); ctx.arc(sx, sy, 12, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = "#5c3317";
+      ctx.beginPath(); ctx.roundRect(608, 356, 64, 13, 4); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(622, 347, 36, 22, 4); ctx.fill();
 
-      [[150, 120], [810, 120], [150, 420], [810, 420]].forEach(([px, py]) => {
-        ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fillRect(px - 18, py + 24, 40, 12);
-        ctx.fillStyle = "#cbd5e1"; ctx.fillRect(px - 14, py - 24, 28, 52);
-        ctx.fillStyle = "#d4af37"; ctx.fillRect(px - 18, py - 30, 36, 8); ctx.fillRect(px - 18, py + 22, 36, 8);
-      });
+      ctx.fillStyle = "#ff4d00";
+      ctx.beginPath(); ctx.moveTo(604, 362); ctx.quadraticCurveTo(640, 255 + flicker, 676, 362); ctx.fill();
+      ctx.fillStyle = "#ff9e00";
+      ctx.beginPath(); ctx.moveTo(616, 362); ctx.quadraticCurveTo(640, 278 - flicker, 664, 362); ctx.fill();
+      ctx.fillStyle = "#fff3b0";
+      ctx.beginPath(); ctx.moveTo(628, 362); ctx.quadraticCurveTo(640, 305 + flicker * 0.5, 652, 362); ctx.fill();
 
-      [[290, 180], [670, 180], [290, 365], [670, 365]].forEach(([cx, cy], i) => {
-        const fy = cy + Math.sin(frame * 0.08 + i) * 5;
-        ctx.fillStyle = "#f8fafc"; ctx.fillRect(cx - 3, fy, 6, 14);
-        ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(cx, fy - 4, 4, 0, Math.PI * 2); ctx.fill();
-      });
+      for (let i = 0; i < 10; i++) {
+        const ey = 335 - ((frame * 1.6 + i * 24) % 120);
+        const ex = 640 + Math.sin(frame * 0.08 + i * 2) * 32;
+        ctx.fillStyle = i % 2 === 0 ? "#fde047" : "#fb923c";
+        ctx.beginPath(); ctx.arc(ex, ey, 2.5, 0, Math.PI * 2); ctx.fill();
+      }
 
-      drawSign(870, 198, "HUB →", "#ffd166");
+      drawSign(120, 275, "← WORD QUEST", "#60a5fa");
+      drawSign(640, 88, "↑ GRAMMAR DUNGEON", "#f59e0b");
+      drawSign(1152, 275, "BOSS: YASUI →", "#ef4444");
     }
 
-    function draw16BitDungeon() {
-      ctx.fillStyle = "#191c24";
+    function drawMerchantStall(x, y) {
+      ctx.fillStyle = "rgba(0,0,0,0.38)";
+      ctx.beginPath(); ctx.ellipse(x, y + 48, 62, 16, 0, 0, Math.PI * 2); ctx.fill();
+      // Wooden posts & counter
+      ctx.fillStyle = "#5c3317";
+      ctx.fillRect(x - 46, y - 34, 8, 76);
+      ctx.fillRect(x + 38, y - 34, 8, 76);
+      const cg = ctx.createLinearGradient(0, y + 10, 0, y + 44);
+      cg.addColorStop(0, "#9a5b2e"); cg.addColorStop(1, "#4a2810");
+      ctx.fillStyle = cg;
+      ctx.beginPath(); ctx.roundRect(x - 50, y + 10, 100, 34, 5); ctx.fill();
+      ctx.strokeStyle = "#d4af37"; ctx.lineWidth = 2; ctx.stroke();
+
+      // Striped Red & Gold Canopy Awning
+      for (let i = 0; i < 5; i++) {
+        ctx.fillStyle = i % 2 === 0 ? "#b91c1c" : "#f59e0b";
+        ctx.beginPath();
+        ctx.roundRect(x - 54 + i * 21.6, y - 44, 22, 22, [4, 4, 8, 8]);
+        ctx.fill();
+      }
+      // Display items on counter
+      ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(x - 24, y + 6, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#facc15"; ctx.fillRect(x + 14, y + 1, 14, 9);
+    }
+
+    function draw32BitWizardHall() {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, "#171433");
+      g.addColorStop(1, "#2d2459");
+      ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
-      for (let y = 0; y < H; y += 36) {
-        for (let x = 0; x < W; x += 48) {
-          ctx.strokeStyle = "#292f3b"; ctx.lineWidth = 2;
-          ctx.strokeRect(x + (y % 72 === 0 ? 0 : 24), y, 48, 36);
+
+      for (let y = 110; y < H - 40; y += 54) {
+        for (let x = 50; x < W - 50; x += 54) {
+          ctx.fillStyle = ((x + y) / 54) % 2 === 0 ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.15)";
+          ctx.fillRect(x, y, 54, 54);
         }
       }
 
-      [[220, 210], [720, 190], [310, 390], [660, 410]].forEach(([mx, my]) => {
-        ctx.fillStyle = "rgba(34, 197, 94, 0.14)";
-        ctx.beginPath(); ctx.ellipse(mx, my, 32, 16, 0, 0, Math.PI * 2); ctx.fill();
-      });
-      ctx.strokeStyle = "rgba(245, 158, 11, 0.3)";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(410, 215, 140, 110);
+      // Stained-glass windows & volumetric sunbeams
+      [280, 640, 1000].forEach((wx, idx) => {
+        const beam = ctx.createLinearGradient(wx, 105, wx, 310);
+        beam.addColorStop(0, idx === 1 ? "rgba(250,204,21,0.22)" : "rgba(96,165,250,0.2)");
+        beam.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = beam;
+        ctx.beginPath(); ctx.moveTo(wx - 36, 105); ctx.lineTo(wx + 36, 105); ctx.lineTo(wx + 100, 310); ctx.lineTo(wx - 100, 310); ctx.fill();
 
-      ctx.fillStyle = "#0e1016";
-      ctx.fillRect(0, 0, W, 62);
-      ctx.fillRect(0, 0, 58, H);
-      ctx.fillRect(W - 58, 0, 58, H);
-
-      [280, 620].forEach(bx => {
-        ctx.fillStyle = "#050608"; ctx.fillRect(bx, 12, 64, 48);
-        ctx.fillStyle = "#475569";
-        for (let i = 0; i < 6; i++) ctx.fillRect(bx + 6 + i * 10, 12, 3, 48);
+        ctx.fillStyle = idx === 1 ? "#eab308" : "#3b82f6";
+        ctx.beginPath(); ctx.arc(wx, 55, 34, Math.PI, 0); ctx.lineTo(wx + 34, 104); ctx.lineTo(wx - 34, 104); ctx.fill();
+        ctx.strokeStyle = "#d4af37"; ctx.lineWidth = 4; ctx.stroke();
       });
 
-      [[120, 140], [835, 165], [140, 445], [815, 430]].forEach(([sx, sy]) => {
-        ctx.fillStyle = "#cbd5e1"; ctx.fillRect(sx, sy, 10, 9);
-        ctx.fillStyle = "#0f172a"; ctx.fillRect(sx + 2, sy + 3, 2, 2); ctx.fillRect(sx + 6, sy + 3, 2, 2);
+      // Ornate Bookshelves
+      [95, 420, 780, 1090].forEach(bx => {
+        ctx.fillStyle = "#4a2e1b"; ctx.beginPath(); ctx.roundRect(bx, 16, 110, 90, 4); ctx.fill();
+        ctx.fillStyle = "#24140a"; ctx.fillRect(bx + 6, 26, 98, 30); ctx.fillRect(bx + 6, 64, 98, 32);
+        ["#e63946","#457b9d","#e9c46a","#2a9d8f","#a855f7"].forEach((c, i) => {
+          ctx.fillStyle = c;
+          ctx.fillRect(bx + 10 + i * 18, 30, 14, 24);
+          ctx.fillRect(bx + 10 + i * 18, 68, 14, 26);
+        });
       });
 
-      const torches = [[180, 66], [480, 66], [780, 66], [180, 360], [780, 360]];
+      // Royal Crimson Carpet
+      const rg = ctx.createLinearGradient(0, 300, 0, 420);
+      rg.addColorStop(0, "#59162b"); rg.addColorStop(0.5, "#831843"); rg.addColorStop(1, "#59162b");
+      ctx.fillStyle = rg;
+      ctx.fillRect(170, 300, 1060, 120);
+      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 4; ctx.strokeRect(170, 300, 1060, 120);
+
+      // Glowing Arcane Circle
+      ctx.strokeStyle = "rgba(96, 165, 250, 0.5)"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(640, 360, 96, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(640, 360, 72, 0, Math.PI * 2); ctx.stroke();
+
+      // Shaded Marble Pillars
+      [[200, 165], [1080, 165], [200, 560], [1080, 560]].forEach(([px, py]) => {
+        ctx.fillStyle = "rgba(0,0,0,0.38)";
+        ctx.beginPath(); ctx.ellipse(px + 4, py + 38, 28, 11, 0, 0, Math.PI * 2); ctx.fill();
+        const pg = ctx.createLinearGradient(px - 18, 0, px + 18, 0);
+        pg.addColorStop(0, "#94a3b8"); pg.addColorStop(0.4, "#f8fafc"); pg.addColorStop(1, "#64748b");
+        ctx.fillStyle = pg; ctx.fillRect(px - 18, py - 32, 36, 68);
+        ctx.fillStyle = "#d4af37"; ctx.fillRect(px - 24, py - 40, 48, 10); ctx.fillRect(px - 24, py + 30, 48, 10);
+      });
+
+      // Floating Candles
+      [[385, 240], [895, 240], [385, 485], [895, 485]].forEach(([cx, cy], i) => {
+        const fy = cy + Math.sin(frame * 0.08 + i) * 6;
+        ctx.fillStyle = "#f8fafc"; ctx.beginPath(); ctx.roundRect(cx - 4, fy, 8, 18, 2); ctx.fill();
+        ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(cx, fy - 5, 5, 0, Math.PI * 2); ctx.fill();
+      });
+
+      drawSign(1160, 265, "HUB →", "#ffd166");
+    }
+
+    function draw32BitDungeon() {
+      ctx.fillStyle = "#181b24";
+      ctx.fillRect(0, 0, W, H);
+      for (let y = 0; y < H; y += 48) {
+        for (let x = 0; x < W; x += 64) {
+          ctx.strokeStyle = "#282e3b"; ctx.lineWidth = 2;
+          ctx.strokeRect(x + (y % 96 === 0 ? 0 : 32), y, 64, 48);
+        }
+      }
+
+      [[290, 280], [960, 255], [415, 520], [880, 545]].forEach(([mx, my]) => {
+        ctx.fillStyle = "rgba(34, 197, 94, 0.15)";
+        ctx.beginPath(); ctx.ellipse(mx, my, 42, 20, 0, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.strokeStyle = "rgba(245, 158, 11, 0.35)"; ctx.lineWidth = 3;
+      ctx.strokeRect(545, 285, 190, 150);
+
+      ctx.fillStyle = "#0d0f14";
+      ctx.fillRect(0, 0, W, 82);
+      ctx.fillRect(0, 0, 76, H);
+      ctx.fillRect(W - 76, 0, 76, H);
+
+      [370, 825].forEach(bx => {
+        ctx.fillStyle = "#050608"; ctx.fillRect(bx, 16, 86, 64);
+        ctx.fillStyle = "#64748b";
+        for (let i = 0; i < 6; i++) ctx.fillRect(bx + 8 + i * 13, 16, 4, 64);
+      });
+
+      const torches = [[240, 88], [640, 88], [1040, 88], [240, 480], [1040, 480]];
       torches.forEach(([tx, ty]) => {
-        ctx.fillStyle = "#5c3a21"; ctx.fillRect(tx - 4, ty, 8, 22);
-        const f = Math.sin(frame * 0.3 + tx) * 3;
+        ctx.fillStyle = "#5c3a21"; ctx.fillRect(tx - 5, ty, 10, 28);
+        const f = Math.sin(frame * 0.3 + tx) * 4;
         ctx.fillStyle = "#ff7b00";
-        ctx.beginPath(); ctx.arc(tx, ty - 4 + f * 0.4, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(tx, ty - 5 + f * 0.4, 12, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#fff3b0";
-        ctx.beginPath(); ctx.arc(tx, ty - 4, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(tx, ty - 5, 5, 0, Math.PI * 2); ctx.fill();
       });
-      drawSign(480, 495, "↓ HUB", "#ffd166");
+      drawSign(640, 660, "↓ HUB", "#ffd166");
     }
 
     function drawDungeonLightingOverlay() {
       const dark = document.createElement("canvas");
       dark.width = W; dark.height = H;
       const dctx = dark.getContext("2d");
-      dctx.fillStyle = "rgba(4, 5, 10, 0.83)";
+      dctx.fillStyle = "rgba(4, 5, 10, 0.82)";
       dctx.fillRect(0, 0, W, H);
       dctx.globalCompositeOperation = "destination-out";
 
       const lights = [
-        [state.x, state.y, 185],
-        [180, 66, 155], [480, 66, 180], [780, 66, 155],
-        [180, 360, 150], [780, 360, 150], [480, 268, 140]
+        [state.x, state.y, 240],
+        [240, 88, 200], [640, 88, 235], [1040, 88, 200],
+        [240, 480, 195], [1040, 480, 195], [640, 358, 185]
       ];
       lights.forEach(([lx, ly, r]) => {
-        const rad = r + Math.sin(frame * 0.2 + lx) * 8;
-        const grad = dctx.createRadialGradient(lx, ly, 12, lx, ly, rad);
+        const rad = r + Math.sin(frame * 0.2 + lx) * 10;
+        const grad = dctx.createRadialGradient(lx, ly, 16, lx, ly, rad);
         grad.addColorStop(0, "rgba(0,0,0,1)");
         grad.addColorStop(1, "rgba(0,0,0,0)");
         dctx.fillStyle = grad;
@@ -1486,7 +1633,7 @@
       ctx.drawImage(dark, 0, 0);
     }
 
-    function draw16BitVolcano() {
+    function draw32BitVolcano() {
       const lava = ctx.createLinearGradient(0, 0, W, H);
       lava.addColorStop(0, "#7f1d1d");
       lava.addColorStop(0.5, "#ea580c");
@@ -1494,234 +1641,381 @@
       ctx.fillStyle = lava;
       ctx.fillRect(0, 0, W, H);
 
-      ctx.fillStyle = "rgba(254, 240, 138, 0.38)";
-      for (let i = 0; i < 14; i++) {
-        ctx.fillRect((i * 90 + frame * 0.9) % W, (i * 41) % H, 54, 7);
+      ctx.fillStyle = "rgba(254, 240, 138, 0.35)";
+      for (let i = 0; i < 16; i++) {
+        ctx.beginPath();
+        ctx.roundRect((i * 110 + frame * 1.1) % W, (i * 53) % H, 72, 9, 4);
+        ctx.fill();
       }
 
-      ctx.fillStyle = "#232027";
+      const arenaG = ctx.createRadialGradient(640, 360, 80, 640, 360, 560);
+      arenaG.addColorStop(0, "#322e38");
+      arenaG.addColorStop(1, "#19171c");
+      ctx.fillStyle = arenaG;
       ctx.beginPath();
-      ctx.roundRect(52, 82, W - 104, H - 164, 44);
+      ctx.roundRect(70, 110, W - 140, H - 220, 54);
       ctx.fill();
       ctx.strokeStyle = "#f97316";
-      ctx.lineWidth = 6;
+      ctx.lineWidth = 7;
       ctx.stroke();
 
-      ctx.strokeStyle = "#ea580c"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(190, 120); ctx.lineTo(260, 195); ctx.lineTo(235, 280); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(670, 415); ctx.lineTo(735, 345); ctx.lineTo(775, 365); ctx.stroke();
-      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(190, 120); ctx.lineTo(260, 195); ctx.lineTo(235, 280); ctx.stroke();
+      // Glowing magma fissures
+      ctx.strokeStyle = "#ea580c"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(255, 160); ctx.lineTo(345, 260); ctx.lineTo(310, 375); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(895, 550); ctx.lineTo(980, 460); ctx.lineTo(1035, 485); ctx.stroke();
+      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(255, 160); ctx.lineTo(345, 260); ctx.lineTo(310, 375); ctx.stroke();
 
-      [[140, 118], [820, 118], [140, 425], [820, 425]].forEach(([rx, ry]) => {
+      // Obsidian Spires
+      [[185, 155], [1095, 155], [185, 565], [1095, 565]].forEach(([rx, ry]) => {
         ctx.fillStyle = "#110f14";
-        ctx.beginPath(); ctx.moveTo(rx, ry - 32); ctx.lineTo(rx - 22, ry + 14); ctx.lineTo(rx + 22, ry + 14); ctx.fill();
-        ctx.fillStyle = "#3f3a47";
-        ctx.beginPath(); ctx.moveTo(rx, ry - 32); ctx.lineTo(rx - 6, ry + 14); ctx.lineTo(rx + 22, ry + 14); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(rx, ry - 42); ctx.lineTo(rx - 28, ry + 18); ctx.lineTo(rx + 28, ry + 18); ctx.fill();
+        ctx.fillStyle = "#474152";
+        ctx.beginPath(); ctx.moveTo(rx, ry - 42); ctx.lineTo(rx - 6, ry + 18); ctx.lineTo(rx + 28, ry + 18); ctx.fill();
       });
 
-      [485, 645].forEach(bx => {
-        ctx.fillStyle = "#7f1d1d"; ctx.fillRect(bx - 16, 102, 32, 54);
-        ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 2; ctx.strokeRect(bx - 16, 102, 32, 54);
-        ctx.fillStyle = "#ffd166"; ctx.font = "12px monospace"; ctx.textAlign = "center";
-        ctx.fillText("校", bx, 134); ctx.textAlign = "left";
+      // Principal Banners
+      [645, 865].forEach(bx => {
+        ctx.fillStyle = "#7f1d1d"; ctx.beginPath(); ctx.roundRect(bx - 20, 136, 40, 70, 4); ctx.fill();
+        ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.fillStyle = "#ffd166"; ctx.font = "16px monospace"; ctx.textAlign = "center";
+        ctx.fillText("校", bx, 178); ctx.textAlign = "left";
       });
 
-      for (let i = 0; i < 12; i++) {
-        const ey = H - ((frame * 1.2 + i * 55) % H);
-        const ex = (i * 83 + Math.sin(frame * 0.05 + i) * 30) % W;
-        ctx.fillStyle = "#fb923c"; ctx.fillRect(ex, ey, 3, 3);
+      for (let i = 0; i < 14; i++) {
+        const ey = H - ((frame * 1.4 + i * 65) % H);
+        const ex = (i * 97 + Math.sin(frame * 0.05 + i) * 35) % W;
+        ctx.fillStyle = "#fb923c"; ctx.beginPath(); ctx.arc(ex, ey, 2.5, 0, Math.PI * 2); ctx.fill();
       }
 
-      drawSign(105, 222, "← HUB", "#ffd166");
+      drawSign(140, 295, "← HUB", "#ffd166");
     }
 
     function drawSign(x, y, text, color) {
       ctx.font = "10px 'Press Start 2P', monospace";
-      const tw = ctx.measureText(text).width + 16;
-      ctx.fillStyle = "rgba(10,14,24,0.84)";
-      ctx.fillRect(x - tw / 2, y - 14, tw, 22);
-      ctx.strokeStyle = color; ctx.lineWidth = 2;
-      ctx.strokeRect(x - tw / 2, y - 14, tw, 22);
+      const tw = ctx.measureText(text).width + 18;
+      ctx.fillStyle = "rgba(10,14,24,0.88)";
+      ctx.beginPath(); ctx.roundRect(x - tw / 2, y - 15, tw, 24, 5); ctx.fill();
+      ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
       ctx.fillStyle = color; ctx.textAlign = "center";
       ctx.fillText(text, x, y + 1);
       ctx.textAlign = "left";
     }
 
-    function drawCharacterSprite(c, cx, cy, charClass, gender, isTeacher, equipped, bob = 0) {
-      const s = isTeacher ? 4.5 : 3;
-      const px = (x, y, w, h, color) => {
-        c.fillStyle = color;
-        c.fillRect(Math.round(cx + x * s), Math.round(cy + y * s + bob), Math.round(w * s), Math.round(h * s));
-      };
+    // =========================================================================
+    // 8. 32-BIT SHADED CHARACTER SPRITE ENGINE
+    // =========================================================================
+    function drawCharacterSprite32(c, cx, cy, charClass, gender, isTeacher, equipped, bob = 0, scaleMult = 1) {
+      const s = (isTeacher ? 1.55 : 1.15) * scaleMult;
+      c.save();
+      c.translate(cx, cy);
 
-      c.fillStyle = "rgba(0,0,0,0.4)";
-      c.beginPath(); c.ellipse(cx, cy + 9 * s, 7 * s, 3 * s, 0, 0, Math.PI * 2); c.fill();
+      // Soft ambient drop shadow
+      c.fillStyle = "rgba(0, 0, 0, 0.42)";
+      c.beginPath(); c.ellipse(0, 32 * s, 22 * s, 8 * s, 0, 0, Math.PI * 2); c.fill();
 
+      c.translate(0, bob);
+      c.scale(s, s);
+
+      // ---------- TEACHER K: GLOWING 32-BIT WHITE MAGE WITH "K" ----------
       if (isTeacher) {
-        const pulse = 36 + Math.sin(frame * 0.12) * 8;
-        const glow = c.createRadialGradient(cx, cy, 4, cx, cy, pulse + 16);
-        glow.addColorStop(0, "rgba(255, 255, 220, 0.85)");
-        glow.addColorStop(0.5, "rgba(255, 215, 100, 0.35)");
-        glow.addColorStop(1, "rgba(255, 255, 255, 0)");
-        c.fillStyle = glow;
-        c.beginPath(); c.arc(cx, cy, pulse + 16, 0, Math.PI * 2); c.fill();
+        const pulse = 54 + Math.sin(frame * 0.12) * 10;
+        const aura = c.createRadialGradient(0, -4, 6, 0, -4, pulse + 22);
+        aura.addColorStop(0, "rgba(255, 255, 235, 0.92)");
+        aura.addColorStop(0.5, "rgba(253, 224, 71, 0.42)");
+        aura.addColorStop(1, "rgba(255, 255, 255, 0)");
+        c.fillStyle = aura;
+        c.beginPath(); c.arc(0, -4, pulse + 22, 0, Math.PI * 2); c.fill();
 
-        px(-5, -1, 10, 9, "#ffffff");
-        px(-5, 6, 10, 2, "#ffd166");
-        px(-3, -7, 6, 6, "#fde2c4");
-        px(-5, -10, 10, 4, "#f8fafc");
-        px(-2, -5, 1, 1, "#1e293b"); px(1, -5, 1, 1, "#1e293b");
-        px(6, -8, 1.5, 16, "#d4af37");
-        px(5, -10, 3.5, 3, "#60a5fa");
+        // Flowing White & Gold Robe
+        const robeG = c.createLinearGradient(-18, -8, 18, 30);
+        robeG.addColorStop(0, "#ffffff");
+        robeG.addColorStop(0.6, "#f1f5f9");
+        robeG.addColorStop(1, "#cbd5e1");
+        c.fillStyle = robeG;
+        c.beginPath(); c.moveTo(-14, -6); c.lineTo(14, -6); c.lineTo(20, 30); c.lineTo(-20, 30); c.closePath(); c.fill();
+        c.strokeStyle = "#eab308"; c.lineWidth = 2.5; c.stroke();
 
+        // Gold hem trim
+        c.fillStyle = "#facc15";
+        c.fillRect(-19, 25, 38, 4);
+
+        // Head & Hood
+        c.fillStyle = "#fde2c4";
+        c.beginPath(); c.arc(0, -16, 11, 0, Math.PI * 2); c.fill();
+        c.fillStyle = "#f8fafc";
+        c.beginPath(); c.arc(0, -18, 13.5, Math.PI * 0.95, Math.PI * 2.05); c.fill();
+        c.strokeStyle = "#eab308"; c.lineWidth = 2; c.stroke();
+
+        // Eyes
+        c.fillStyle = "#1e293b";
+        c.beginPath(); c.arc(-4, -15, 1.8, 0, Math.PI * 2); c.arc(4, -15, 1.8, 0, Math.PI * 2); c.fill();
+
+        // Ornate Golden Staff + Floating Orb
+        c.strokeStyle = "#d97706"; c.lineWidth = 4;
+        c.beginPath(); c.moveTo(22, -26); c.lineTo(22, 30); c.stroke();
+        const orbG = c.createRadialGradient(22, -31, 1, 22, -31, 8);
+        orbG.addColorStop(0, "#ffffff"); orbG.addColorStop(0.5, "#38bdf8"); orbG.addColorStop(1, "#1d4ed8");
+        c.fillStyle = orbG;
+        c.beginPath(); c.arc(22, -31, 7, 0, Math.PI * 2); c.fill();
+
+        // Bold "K" Emblem on Cloak
         c.fillStyle = "#b45309";
-        c.font = `bold ${Math.round(5.5 * s)}px monospace`;
+        c.font = "bold 17px monospace";
         c.textAlign = "center";
-        c.fillText("K", cx, cy + 5.2 * s + bob);
-        c.textAlign = "left";
+        c.fillText("K", 0, 16);
+        c.restore();
         return;
       }
 
+      // ---------- STUDENT 32-BIT CHARACTER ----------
       const armorStyle = (equipped && equipped.armorStyle) || "basic";
-      let bodyColor = charClass === "Wizard" ? "#3b5bdb" : charClass === "Warrior" ? "#c92a2a" : charClass === "Ninja" ? "#212529" : "#d97706";
-      let trimColor = "#94a3b8";
-      if (armorStyle === "upgraded") { trimColor = "#4ade80"; }
-      if (armorStyle === "rare") { bodyColor = "#1d4ed8"; trimColor = "#60a5fa"; }
-      if (armorStyle === "legendary") { bodyColor = "#7c2d12"; trimColor = "#facc15"; }
-      if (armorStyle === "dalton") { bodyColor = "#172554"; trimColor = "#ffffff"; }
+      let c1 = charClass === "Wizard" ? "#4f46e5" : charClass === "Warrior" ? "#dc2626" : charClass === "Ninja" ? "#334155" : "#ea580c";
+      let c2 = charClass === "Wizard" ? "#1e1b4b" : charClass === "Warrior" ? "#7f1d1d" : charClass === "Ninja" ? "#0f172a" : "#7c2d12";
+      let trim = "#cbd5e1";
+
+      if (armorStyle === "upgraded") { trim = "#4ade80"; }
+      if (armorStyle === "rare") { c1 = "#2563eb"; c2 = "#1e3a8a"; trim = "#93c5fd"; }
+      if (armorStyle === "legendary") { c1 = "#b45309"; c2 = "#451a03"; trim = "#fde047"; }
+      if (armorStyle === "dalton") { c1 = "#1e3a8a"; c2 = "#0f172a"; trim = "#ffffff"; }
 
       const hairColor = (equipped && equipped.hairColor) || "#4a2c2a";
       const wTier = (equipped && equipped.weaponTier) || 0;
-      const wColor = wTier === 3 ? "#facc15" : wTier === 2 ? "#38bdf8" : wTier === 1 ? "#e2e8f0" : "#94a3b8";
+      const wCol1 = wTier === 3 ? "#fef08a" : wTier === 2 ? "#7dd3fc" : wTier === 1 ? "#f1f5f9" : "#94a3b8";
+      const wCol2 = wTier === 3 ? "#ca8a04" : wTier === 2 ? "#0284c7" : wTier === 1 ? "#64748b" : "#475569";
 
-      px(-3, 5, 2, 4, "#1e293b");
-      px(1, 5, 2, 4, "#1e293b");
+      // Boots & Legs
+      c.fillStyle = "#1e293b";
+      c.beginPath(); c.roundRect(-10, 17, 7, 13, 3); c.roundRect(3, 17, 7, 13, 3); c.fill();
 
-      px(-4, -1, 8, 7, bodyColor);
-      px(-4, 4, 8, 1.2, trimColor);
+      // Shaded Torso / Tunic / Blazer
+      const torsoG = c.createLinearGradient(-13, -4, 13, 20);
+      torsoG.addColorStop(0, c1); torsoG.addColorStop(1, c2);
+      c.fillStyle = torsoG;
+      c.beginPath(); c.roundRect(-13, -4, 26, 23, 5); c.fill();
+      c.strokeStyle = trim; c.lineWidth = 2; c.stroke();
+
       if (armorStyle === "dalton") {
-        px(-1.5, -1, 3, 4, "#ffffff");
-        px(-0.6, 0, 1.2, 3.5, "#dc2626");
+        // White dress shirt, crimson tie & gold school crest
+        c.fillStyle = "#ffffff";
+        c.beginPath(); c.moveTo(-5, -4); c.lineTo(5, -4); c.lineTo(0, 11); c.closePath(); c.fill();
+        c.fillStyle = "#dc2626";
+        c.beginPath(); c.moveTo(-2, -2); c.lineTo(2, -2); c.lineTo(2.5, 11); c.lineTo(0, 14); c.lineTo(-2.5, 11); c.closePath(); c.fill();
+        c.fillStyle = "#facc15";
+        c.beginPath(); c.arc(6, 4, 2.2, 0, Math.PI * 2); c.fill();
+      } else {
+        // Belt with buckle
+        c.fillStyle = "#1e293b"; c.fillRect(-13, 12, 26, 4);
+        c.fillStyle = trim; c.fillRect(-3, 11.5, 6, 5);
       }
 
-      px(-3, -7, 6, 6, "#fde2c4");
-      px(-2, -5, 1, 1.2, "#111"); px(1, -5, 1, 1.2, "#111");
-
+      // Back Hair for Female Variant
       if (gender === "Female") {
-        px(-4, -7, 1.5, 7, hairColor);
-        px(2.5, -7, 1.5, 7, hairColor);
-        px(-3, -8, 6, 2, hairColor);
-      } else {
-        px(-3, -8, 6, 2, hairColor);
+        c.fillStyle = hairColor;
+        c.beginPath(); c.roundRect(-14, -22, 28, 25, 8); c.fill();
       }
 
+      // Shaded Head
+      const skinG = c.createRadialGradient(-3, -18, 2, 0, -15, 13);
+      skinG.addColorStop(0, "#ffedd5"); skinG.addColorStop(1, "#eab686");
+      c.fillStyle = skinG;
+      c.beginPath(); c.arc(0, -15, 11, 0, Math.PI * 2); c.fill();
+
+      // Expressive 32-bit Eyes with catchlights
+      c.fillStyle = "#0f172a";
+      c.beginPath(); c.ellipse(-4, -14, 1.8, 2.4, 0, 0, Math.PI * 2); c.ellipse(4, -14, 1.8, 2.4, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#ffffff";
+      c.beginPath(); c.arc(-4.5, -14.8, 0.8, 0, Math.PI * 2); c.arc(3.5, -14.8, 0.8, 0, Math.PI * 2); c.fill();
+
+      // Front Hair Fringe
+      c.fillStyle = hairColor;
+      c.beginPath(); c.arc(0, -18, 11.5, Math.PI, Math.PI * 2); c.fill();
+
+      // Class Headgear & Shaded Weapons
       if (charClass === "Wizard") {
-        px(-5, -8, 10, 1.5, "#312e81");
-        px(-3, -12, 6, 4, "#312e81");
-        px(5, -7, 1.3, 15, "#78350f");
-        px(4.3, -9, 2.8, 2.5, wColor);
+        const hatG = c.createLinearGradient(-14, -38, 14, -20);
+        hatG.addColorStop(0, "#4338ca"); hatG.addColorStop(1, "#1e1b4b");
+        c.fillStyle = hatG;
+        c.beginPath(); c.ellipse(0, -22, 16, 4.5, 0, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.moveTo(-10, -22); c.lineTo(2, -41); c.lineTo(10, -22); c.closePath(); c.fill();
+        // Arcane Staff
+        c.strokeStyle = "#78350f"; c.lineWidth = 3.5;
+        c.beginPath(); c.moveTo(17, -24); c.lineTo(17, 28); c.stroke();
+        const orb = c.createRadialGradient(17, -28, 1, 17, -28, 6);
+        orb.addColorStop(0, "#fff"); orb.addColorStop(0.5, wCol1); orb.addColorStop(1, wCol2);
+        c.fillStyle = orb;
+        c.beginPath(); c.arc(17, -28, 5.5, 0, Math.PI * 2); c.fill();
       } else if (charClass === "Warrior") {
-        px(-4, -9, 8, 2.5, "#94a3b8");
-        px(-6, 0, 3, 5, "#64748b");
-        px(5, -6, 1.5, 10, wColor);
-        px(4, 2, 3.5, 1.3, "#d4af37");
+        // Knight Crest & Shield + Broadsword
+        c.fillStyle = "#94a3b8";
+        c.beginPath(); c.arc(0, -20, 11, Math.PI * 1.05, Math.PI * 1.95); c.fill();
+        c.fillStyle = "#dc2626"; c.fillRect(-2, -33, 4, 6);
+        // Shield
+        c.fillStyle = "#475569";
+        c.beginPath(); c.roundRect(-20, -1, 10, 16, 4); c.fill();
+        c.strokeStyle = "#facc15"; c.lineWidth = 1.5; c.stroke();
+        // Sword
+        const sg = c.createLinearGradient(15, -22, 20, 8);
+        sg.addColorStop(0, wCol1); sg.addColorStop(1, wCol2);
+        c.fillStyle = sg;
+        c.beginPath(); c.moveTo(17, -24); c.lineTo(20, 8); c.lineTo(14, 8); c.closePath(); c.fill();
+        c.fillStyle = "#eab308"; c.fillRect(12, 8, 10, 3);
       } else if (charClass === "Ninja") {
-        px(-3.5, -8, 7, 2.5, "#111827");
-        px(-3.5, -3.5, 7, 2, "#111827");
-        px(-3.5, -7, 7, 1, "#ef4444");
-        px(5, -7, 1.2, 11, wColor);
+        // Shinobi Cowl, Red Headband & Katana
+        c.fillStyle = "#0f172a";
+        c.beginPath(); c.arc(0, -15, 11.4, 0, Math.PI); c.fill();
+        c.fillStyle = "#ef4444"; c.fillRect(-11, -22, 22, 3.5);
+        // Curved Katana
+        c.strokeStyle = wCol1; c.lineWidth = 3;
+        c.beginPath(); c.moveTo(16, 12); c.quadraticCurveTo(21, -6, 18, -24); c.stroke();
+        c.fillStyle = "#1e293b"; c.fillRect(14, 11, 5, 7);
       } else {
-        px(-3.5, -7.5, 7, 1.4, "#ef4444");
-        px(-5.5, 1, 2.5, 2.5, wColor);
-        px(3.5, 1, 2.5, 2.5, wColor);
+        // Fighter Headband & Shaded Gauntlets
+        c.fillStyle = "#ef4444"; c.fillRect(-11, -22, 22, 3.5);
+        const gg = c.createRadialGradient(16, 8, 1, 16, 8, 7);
+        gg.addColorStop(0, wCol1); gg.addColorStop(1, wCol2);
+        c.fillStyle = gg;
+        c.beginPath(); c.arc(-16, 8, 5.5, 0, Math.PI * 2); c.arc(16, 8, 5.5, 0, Math.PI * 2); c.fill();
       }
+
+      c.restore();
     }
 
+    // 32-BIT BOSS YASUI: Barbarian Japanese School Principal
     function drawBossYasui(x, y) {
-      const s = 5;
-      const bob = Math.sin(frame * 0.1) * 3;
-      const px = (dx, dy, w, h, col) => {
-        ctx.fillStyle = col;
-        ctx.fillRect(Math.round(x + dx * s), Math.round(y + dy * s + bob), Math.round(w * s), Math.round(h * s));
-      };
+      const bob = Math.sin(frame * 0.1) * 4;
+      ctx.save();
+      ctx.translate(x, y);
 
-      ctx.fillStyle = "rgba(0,0,0,0.5)";
-      ctx.beginPath(); ctx.ellipse(x, y + 10 * s, 10 * s, 4 * s, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(0,0,0,0.52)";
+      ctx.beginPath(); ctx.ellipse(0, 56, 48, 16, 0, 0, Math.PI * 2); ctx.fill();
 
-      px(-6, -2, 12, 10, "#111827");
-      px(-2, -2, 4, 6, "#ffffff");
-      px(-0.8, -1, 1.6, 5.5, "#dc2626");
-      px(-8, -3, 3.5, 4, "#92400e"); px(-8.5, -5, 1.5, 2, "#e5e7eb");
-      px(4.5, -3, 3.5, 4, "#92400e"); px(7, -5, 1.5, 2, "#e5e7eb");
+      ctx.translate(0, bob);
 
-      px(-4, -9, 8, 7, "#f1c27d");
-      px(-4, -10, 8, 2, "#4b5563");
-      px(-3.2, -6.5, 2.6, 1.8, "#e0f2fe");
-      px(0.6, -6.5, 2.6, 1.8, "#e0f2fe");
-      px(-0.6, -6, 1.2, 0.7, "#111");
-      px(-2, -3.8, 4, 1.1, "#374151");
+      // Tailored Black Principal Suit
+      const suitG = ctx.createLinearGradient(-28, -10, 28, 48);
+      suitG.addColorStop(0, "#1f2937"); suitG.addColorStop(1, "#090d16");
+      ctx.fillStyle = suitG;
+      ctx.beginPath(); ctx.roundRect(-28, -10, 56, 56, 8); ctx.fill();
 
-      px(8, -10, 1.5, 18, "#78350f");
-      px(6, -10, 5.5, 4.5, "#cbd5e1");
+      // White Shirt & Red Tie
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.moveTo(-10, -10); ctx.lineTo(10, -10); ctx.lineTo(0, 22); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#dc2626";
+      ctx.beginPath(); ctx.moveTo(-3, -6); ctx.lineTo(3, -6); ctx.lineTo(4, 22); ctx.lineTo(0, 28); ctx.lineTo(-4, 22); ctx.closePath(); ctx.fill();
+
+      // Spiked Barbarian Shoulder Pauldrons
+      [[-32, -8, -1], [32, -8, 1]].forEach(([px, py, dir]) => {
+        const pg = ctx.createRadialGradient(px, py, 3, px, py, 18);
+        pg.addColorStop(0, "#b45309"); pg.addColorStop(1, "#451a03");
+        ctx.fillStyle = pg;
+        ctx.beginPath(); ctx.arc(px, py, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#e2e8f0";
+        ctx.beginPath(); ctx.moveTo(px + dir * 8, py - 10); ctx.lineTo(px + dir * 22, py - 24); ctx.lineTo(px + dir * 14, py - 2); ctx.fill();
+      });
+
+      // Head, Silver Hair, Glasses & Principal Mustache
+      const headG = ctx.createRadialGradient(-4, -32, 3, 0, -28, 20);
+      headG.addColorStop(0, "#fde2c4"); headG.addColorStop(1, "#d99b66");
+      ctx.fillStyle = headG;
+      ctx.beginPath(); ctx.arc(0, -28, 19, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = "#6b7280";
+      ctx.beginPath(); ctx.arc(0, -33, 19.5, Math.PI, Math.PI * 2); ctx.fill();
+
+      // Glasses with glint
+      ctx.fillStyle = "#e0f2fe"; ctx.strokeStyle = "#111827"; ctx.lineWidth = 2;
+      ctx.fillRect(-13, -32, 11, 8); ctx.strokeRect(-13, -32, 11, 8);
+      ctx.fillRect(2, -32, 11, 8); ctx.strokeRect(2, -32, 11, 8);
+      ctx.beginPath(); ctx.moveTo(-2, -28); ctx.lineTo(2, -28); ctx.stroke();
+
+      // Stern Mustache
+      ctx.fillStyle = "#374151";
+      ctx.beginPath(); ctx.roundRect(-9, -20, 18, 5, 2); ctx.fill();
+
+      // Giant Gleaming Battle Axe
+      ctx.strokeStyle = "#78350f"; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(42, -48); ctx.lineTo(42, 48); ctx.stroke();
+      const axeG = ctx.createLinearGradient(26, -46, 58, -22);
+      axeG.addColorStop(0, "#f8fafc"); axeG.addColorStop(1, "#64748b");
+      ctx.fillStyle = axeG;
+      ctx.beginPath(); ctx.arc(42, -34, 18, -0.4, Math.PI + 0.4); ctx.fill();
+
+      ctx.restore();
 
       const prog = state.gameState.mapProgress.boss || 0;
       const hp = Math.max(0, 3 - prog);
-      drawSign(x, y - 62, `BOSS YASUI (HP ${hp}/3)`, "#ef4444");
+      drawSign(x, y - 68, `BOSS YASUI (HP ${hp}/3)`, "#ef4444");
     }
 
     function drawNPC(npc) {
       if (npc.role === "boss") { drawBossYasui(npc.x, npc.y); return; }
-      const color = npc.role === "guide" ? "#10b981" : "#6366f1";
-      ctx.fillStyle = "rgba(0,0,0,0.4)";
-      ctx.beginPath(); ctx.ellipse(npc.x, npc.y + 24, 18, 8, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = color; ctx.fillRect(npc.x - 14, npc.y - 6, 28, 28);
-      ctx.fillStyle = "#fde2c4"; ctx.fillRect(npc.x - 10, npc.y - 24, 20, 18);
-      ctx.fillStyle = "#1e1b4b"; ctx.fillRect(npc.x - 14, npc.y - 30, 28, 7);
-      drawSign(npc.x, npc.y - 42, npc.name, "#4ecdc4");
+      const c1 = npc.role === "guide" ? "#10b981" : npc.role === "shop" ? "#f59e0b" : "#6366f1";
+      const c2 = npc.role === "guide" ? "#065f46" : npc.role === "shop" ? "#92400e" : "#312e81";
+
+      ctx.fillStyle = "rgba(0,0,0,0.42)";
+      ctx.beginPath(); ctx.ellipse(npc.x, npc.y + 30, 22, 9, 0, 0, Math.PI * 2); ctx.fill();
+
+      const bg = ctx.createLinearGradient(npc.x - 16, npc.y - 6, npc.x + 16, npc.y + 28);
+      bg.addColorStop(0, c1); bg.addColorStop(1, c2);
+      ctx.fillStyle = bg;
+      ctx.beginPath(); ctx.roundRect(npc.x - 16, npc.y - 6, 32, 34, 6); ctx.fill();
+
+      ctx.fillStyle = "#fde2c4";
+      ctx.beginPath(); ctx.arc(npc.x, npc.y - 18, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = npc.role === "shop" ? "#92400e" : "#1e1b4b";
+      ctx.beginPath(); ctx.arc(npc.x, npc.y - 22, 13, Math.PI, Math.PI * 2); ctx.fill();
+
+      drawSign(npc.x, npc.y - 46, npc.name, npc.role === "shop" ? "#ffd166" : "#4ecdc4");
     }
 
     function drawChest(chest) {
       const m = MAPS[state.map];
       const unlocked = (state.gameState.mapProgress[state.map] || 0) >= m.goal || state.role === "Teacher";
       if (unlocked) {
-        const g = ctx.createRadialGradient(chest.x, chest.y, 4, chest.x, chest.y, 44);
-        g.addColorStop(0, "rgba(255, 215, 0, 0.7)");
+        const g = ctx.createRadialGradient(chest.x, chest.y, 6, chest.x, chest.y, 58);
+        g.addColorStop(0, "rgba(255, 215, 0, 0.75)");
         g.addColorStop(1, "rgba(255, 215, 0, 0)");
         ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(chest.x, chest.y, 44, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(chest.x, chest.y, 58, 0, Math.PI * 2); ctx.fill();
       }
-      ctx.fillStyle = unlocked ? "#d97706" : "#4b5563";
-      ctx.fillRect(chest.x - 20, chest.y - 14, 40, 28);
+      ctx.fillStyle = "rgba(0,0,0,0.45)";
+      ctx.beginPath(); ctx.ellipse(chest.x, chest.y + 22, 28, 9, 0, 0, Math.PI * 2); ctx.fill();
+
+      const cg = ctx.createLinearGradient(0, chest.y - 18, 0, chest.y + 18);
+      cg.addColorStop(0, unlocked ? "#f59e0b" : "#6b7280");
+      cg.addColorStop(1, unlocked ? "#92400e" : "#374151");
+      ctx.fillStyle = cg;
+      ctx.beginPath(); ctx.roundRect(chest.x - 26, chest.y - 18, 52, 36, 6); ctx.fill();
       ctx.strokeStyle = unlocked ? "#fde047" : "#9ca3af";
-      ctx.lineWidth = 3;
-      ctx.strokeRect(chest.x - 20, chest.y - 14, 40, 28);
+      ctx.lineWidth = 3; ctx.stroke();
+
       ctx.fillStyle = unlocked ? "#fef08a" : "#1f2937";
-      ctx.fillRect(chest.x - 5, chest.y - 4, 10, 10);
-      drawSign(chest.x, chest.y - 28, unlocked ? "OPEN CHEST" : "LOCKED", unlocked ? "#ffd166" : "#9ca3af");
+      ctx.beginPath(); ctx.roundRect(chest.x - 6, chest.y - 5, 12, 12, 3); ctx.fill();
+      drawSign(chest.x, chest.y - 34, unlocked ? "OPEN CHEST" : "LOCKED", unlocked ? "#ffd166" : "#9ca3af");
     }
 
     function drawLoginPreview() {
       const pc = document.getElementById("previewCanvas");
       const pctx = pc.getContext("2d");
       pctx.clearRect(0, 0, pc.width, pc.height);
-      drawCharacterSprite(
-        pctx, 60, 66,
+      drawCharacterSprite32(
+        pctx, 65, 72,
         document.getElementById("in-class").value,
         document.getElementById("in-gender").value,
         false,
-        createDefaultGameState().equipped, 0
+        createDefaultGameState().equipped, 0, 1.15
       );
     }
 
     // =========================================================================
-    // 8. MAIN GAME LOOP & CONTROLS
+    // 9. MAIN GAME LOOP & CONTROLS
     // =========================================================================
     function update() {
       frame++;
       if (!state.loggedIn || anyModalOpen()) return;
 
-      const speed = 3.8;
+      const speed = 5.0;
       let dx = 0, dy = 0;
       if (keys["ArrowUp"] || keys["w"] || keys["W"]) dy -= speed;
       if (keys["ArrowDown"] || keys["s"] || keys["S"]) dy += speed;
@@ -1729,12 +2023,12 @@
       if (keys["ArrowRight"] || keys["d"] || keys["D"]) dx += speed;
 
       state.moving = dx !== 0 || dy !== 0;
-      if (state.moving && frame % 16 === 0) SFX.step();
+      if (state.moving && frame % 16 === 0) AudioEngine.step();
 
-      state.x = Math.max(42, Math.min(W - 42, state.x + dx));
-      state.y = Math.max(48, Math.min(H - 42, state.y + dy));
+      state.x = Math.max(54, Math.min(W - 54, state.x + dx));
+      state.y = Math.max(60, Math.min(H - 54, state.y + dy));
 
-      if (state.map === "hub" && Math.hypot(state.x - 480, state.y - 265) < 52) {
+      if (state.map === "hub" && Math.hypot(state.x - 640, state.y - 355) < 68) {
         state.x -= dx; state.y -= dy;
       }
 
@@ -1749,9 +2043,9 @@
       const hint = document.getElementById("interact-hint");
       if (near) {
         hint.style.display = "block";
-        hint.textContent = near.type === "chest"
-          ? "Press SPACE or Click: Open Treasure Chest"
-          : `Press SPACE or Click: Talk to ${near.data.name}`;
+        if (near.type === "chest") hint.textContent = "Press SPACE or Click: Open Treasure Chest";
+        else if (near.data.role === "shop") hint.textContent = "Press SPACE or Click: Browse Dalton Goods";
+        else hint.textContent = `Press SPACE or Click: Talk to ${near.data.name}`;
       } else {
         hint.style.display = "none";
       }
@@ -1759,18 +2053,18 @@
 
     function render() {
       ctx.clearRect(0, 0, W, H);
-      if (state.map === "hub") draw16BitHub();
-      else if (state.map === "word") draw16BitWizardHall();
-      else if (state.map === "grammar") draw16BitDungeon();
-      else if (state.map === "boss") draw16BitVolcano();
+      if (state.map === "hub") draw32BitHub();
+      else if (state.map === "word") draw32BitWizardHall();
+      else if (state.map === "grammar") draw32BitDungeon();
+      else if (state.map === "boss") draw32BitVolcano();
 
       const m = MAPS[state.map];
       if (m.chest) drawChest(m.chest);
       m.npcs.forEach(drawNPC);
 
       if (state.loggedIn) {
-        const bob = state.moving ? Math.sin(frame * 0.35) * 3 : 0;
-        drawCharacterSprite(ctx, state.x, state.y, state.charClass, state.gender, state.role === "Teacher", state.gameState.equipped, bob);
+        const bob = state.moving ? Math.sin(frame * 0.35) * 4 : 0;
+        drawCharacterSprite32(ctx, state.x, state.y, state.charClass, state.gender, state.role === "Teacher", state.gameState.equipped, bob, 1.0);
       }
 
       if (state.map === "grammar") drawDungeonLightingOverlay();
