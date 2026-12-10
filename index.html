@@ -25,10 +25,10 @@
     }
 
     /* HUD OVERLAYS */
-    .hud { position: fixed; z-index: 10; pointer-events: none; }
+    .hud { position: fixed; z-index: 20; pointer-events: none; }
     .hud-box {
       pointer-events: auto;
-      background: rgba(14, 18, 30, 0.86);
+      background: rgba(14, 18, 30, 0.88);
       border: 3px solid #d4af37;
       box-shadow: 0 0 0 3px #090b10, 0 8px 20px rgba(0,0,0,0.7);
       padding: 10px 14px;
@@ -36,7 +36,11 @@
     }
     #hud-top-left { top: 14px; left: 14px; min-width: 270px; }
     #hud-top-right { top: 14px; right: 14px; text-align: right; }
-    #hud-bottom-left { bottom: 14px; left: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+    #hud-bottom-left {
+      bottom: 14px; left: 14px;
+      display: flex; gap: 8px; flex-wrap: wrap;
+      pointer-events: auto; /* Enables clicking bottom buttons */
+    }
     #hud-bottom-right { bottom: 14px; right: 14px; }
 
     .stat-title { color: #ffd166; font-size: 12px; margin-bottom: 6px; }
@@ -48,7 +52,8 @@
     .xp-bar-fill { height: 100%; background: linear-gradient(90deg, #38b000, #9ef01a); width: 0%; transition: width 0.3s; }
 
     .btn {
-      font-family: inherit; font-size: 10px; padding: 9px 12px;
+      pointer-events: auto;
+      font-family: inherit; font-size: 10px; padding: 10px 13px;
       background: #233054; color: #fff; border: 2px solid #6c84c9;
       cursor: pointer; text-shadow: 1px 1px #000;
     }
@@ -56,34 +61,77 @@
     .btn-gold { background: #8a5a00; border-color: #ffd166; color: #fff; }
     .btn-gold:hover { background: #b57800; }
     .btn-red { background: #7a1f2b; border-color: #ff6b6b; }
+    .btn-red:hover { background: #9e2a3a; }
     .btn-green { background: #1e6b3a; border-color: #6ede8a; }
+    .btn-green:hover { background: #298a4c; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     /* TOAST & INTERACT PROMPT */
     #toast {
       position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
-      z-index: 25; background: rgba(18, 24, 40, 0.95); border: 3px solid #ffd166;
+      z-index: 30; background: rgba(18, 24, 40, 0.95); border: 3px solid #ffd166;
       padding: 10px 18px; font-size: 10px; color: #ffd166; display: none;
       max-width: 560px; text-align: center; line-height: 1.6;
     }
     #interact-hint {
-      position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
-      z-index: 15; background: rgba(0,0,0,0.82); border: 2px solid #4ecdc4;
-      color: #4ecdc4; padding: 8px 14px; font-size: 10px; display: none; cursor: pointer;
+      position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
+      z-index: 25; background: rgba(0,0,0,0.86); border: 2px solid #4ecdc4;
+      color: #4ecdc4; padding: 10px 16px; font-size: 11px; display: none; cursor: pointer;
     }
 
-    /* CENTERED MODALS */
+    /* DEAD-CENTERED MODALS (VERTICAL & HORIZONTAL) */
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(4, 6, 12, 0.82);
-      z-index: 40; display: none; align-items: center; justify-content: center; padding: 16px;
+      position: fixed; inset: 0;
+      width: 100vw; height: 100vh;
+      background: rgba(4, 6, 12, 0.84);
+      z-index: 50; display: none;
+      align-items: center; justify-content: center;
+      padding: 20px;
     }
     .modal-card {
       background: #141a2b; border: 4px solid #d4af37;
-      box-shadow: 0 0 0 4px #080a10, 0 16px 40px rgba(0,0,0,0.85);
-      padding: 20px; width: 100%; max-width: 620px; max-height: 90vh; overflow-y: auto;
+      box-shadow: 0 0 0 4px #080a10, 0 20px 50px rgba(0,0,0,0.9);
+      padding: 24px; width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto;
     }
     .modal-card h2 { color: #ffd166; font-size: 15px; margin: 0 0 14px 0; text-shadow: 2px 2px #000; }
     .modal-card p, .modal-card label { font-size: 10px; line-height: 1.7; color: #d5ddf5; }
+
+    /* LARGER, CENTERED QUIZ MODAL */
+    #quiz-modal .modal-card {
+      max-width: 780px;
+      padding: 30px;
+      text-align: center;
+      border-color: #ffd166;
+    }
+    #quiz-title { font-size: 16px; margin-bottom: 18px; }
+    #quiz-prompt {
+      font-size: 15px !important;
+      line-height: 1.8 !important;
+      color: #ffffff !important;
+      background: #0b0f1a;
+      padding: 20px;
+      border: 3px solid #4e5d87;
+      margin-bottom: 18px;
+    }
+    .choice-btn {
+      display: block; width: 100%; text-align: center;
+      margin: 10px 0; padding: 15px 18px;
+      font-size: 13px; line-height: 1.5;
+    }
+    #typing-ans {
+      font-size: 15px; padding: 14px; text-align: center;
+    }
+
+    /* TEACHER NOTICE POPUP */
+    #notice-modal { z-index: 70; }
+    #notice-modal .modal-card {
+      max-width: 540px; text-align: center; border-color: #4ade80;
+    }
+    #notice-text {
+      font-size: 13px !important; color: #fff !important;
+      background: #0b0f1a; padding: 18px; border: 2px solid #4e5d87;
+      margin: 14px 0 20px 0; line-height: 1.8 !important;
+    }
 
     input, select {
       font-family: inherit; font-size: 11px; padding: 9px 10px;
@@ -92,14 +140,10 @@
     }
     input:focus, select:focus { outline: none; border-color: #ffd166; }
 
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .choice-btn {
-      display: block; width: 100%; text-align: left; margin: 8px 0;
-      padding: 12px; font-size: 11px; line-height: 1.5;
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .preview-wrap {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      background: #0c111f; border: 2px solid #39466b; padding: 10px;
+      background: #0c111f; border: 2px solid #39466b; padding: 14px; min-height: 138px;
     }
     .item-row {
       display: flex; justify-content: space-between; align-items: center;
@@ -120,7 +164,7 @@
     <canvas id="gameCanvas" width="960" height="540"></canvas>
   </div>
 
-  <!-- TOAST NOTIFICATION -->
+  <!-- TOAST & INTERACT PROMPT -->
   <div id="toast"></div>
   <div id="interact-hint" onclick="triggerInteract()"></div>
 
@@ -152,6 +196,7 @@
     <button class="btn" onclick="openBagModal()">🎒 Bag & Style</button>
     <button class="btn btn-gold" onclick="openLeaderboardModal()">🏆 Ranks</button>
     <button class="btn" id="btn-hub" onclick="enterMap('hub')">🔥 Hub</button>
+    <button class="btn btn-red" onclick="quitGame()">🚪 Quit</button>
   </div>
 
   <!-- BOTTOM-RIGHT HUD: Controls -->
@@ -161,7 +206,7 @@
     </div>
   </div>
 
-  <!-- LOGIN / CHARACTER CREATION MODAL -->
+  <!-- LOGIN / CHARACTER CREATION MODAL (No Teacher Checkbox) -->
   <div id="login-modal" class="modal-bg" style="display:flex;">
     <div class="modal-card" style="max-width:680px;">
       <h2>⚔️ DALTON QUEST — HERO GATE</h2>
@@ -206,41 +251,47 @@
 
           <div class="preview-wrap">
             <canvas id="previewCanvas" width="120" height="110" style="image-rendering:pixelated;"></canvas>
-            <label style="display:flex; align-items:center; gap:8px; margin-top:6px; cursor:pointer; font-size:9px; color:#ffd166;">
-              <input id="in-teacher" type="checkbox" style="width:auto; margin:0;" onchange="drawLoginPreview()" />
-              Teacher K (White Mage)
-            </label>
+            <span style="font-size:8px; color:#9fb3e6; margin-top:6px;">8-Bit Hero Preview</span>
           </div>
         </div>
       </div>
 
       <div id="login-error" style="color:#ff6b6b; font-size:10px; min-height:16px; margin:6px 0;"></div>
-      <button id="btn-start" class="btn btn-gold" style="width:100%; padding:13px;" onclick="handleLogin()">ENTER DALTON QUEST</button>
+      <button id="btn-start" class="btn btn-gold" style="width:100%; padding:14px;" onclick="handleLogin()">ENTER DALTON QUEST</button>
     </div>
   </div>
 
-  <!-- CENTER QUIZ MODAL -->
+  <!-- DEAD-CENTER LARGE QUIZ MODAL -->
   <div id="quiz-modal" class="modal-bg">
     <div class="modal-card">
       <h2 id="quiz-title">Challenge</h2>
-      <p id="quiz-prompt" style="font-size:12px; color:#fff; background:#0b0f1a; padding:12px; border:2px solid #39466b;"></p>
+      <p id="quiz-prompt"></p>
       <div id="quiz-body"></div>
-      <div id="quiz-feedback" style="font-size:10px; min-height:20px; margin:10px 0; line-height:1.6;"></div>
-      <div style="display:flex; justify-content:space-between; gap:10px; margin-top:8px;">
+      <div id="quiz-feedback" style="font-size:12px; min-height:22px; margin:14px 0; line-height:1.6;"></div>
+      <div style="display:flex; justify-content:center; gap:14px; margin-top:10px;">
         <button class="btn" onclick="showQuizHint()">💡 Hint</button>
         <button class="btn btn-red" onclick="closeModal('quiz-modal')">Close</button>
       </div>
     </div>
   </div>
 
+  <!-- TEACHER REWARD / REPRIMAND POP-UP MODAL -->
+  <div id="notice-modal" class="modal-bg">
+    <div class="modal-card">
+      <h2 id="notice-title">✨ MESSAGE FROM TEACHER K</h2>
+      <p id="notice-text"></p>
+      <button class="btn btn-gold" style="padding:12px 28px;" onclick="closeModal('notice-modal')">OK!</button>
+    </div>
+  </div>
+
   <!-- TREASURE CHEST MODAL -->
   <div id="chest-modal" class="modal-bg">
-    <div class="modal-card" style="max-width:480px;">
+    <div class="modal-card" style="max-width:480px; text-align:center;">
       <h2>🧰 TREASURE CHEST UNLOCKED!</h2>
       <p>Enter the one-time Teacher Code written on the board to claim your treasure:</p>
-      <input id="chest-code-input" placeholder="e.g. DALTON-C1" />
+      <input id="chest-code-input" placeholder="e.g. DALTON-C1" style="text-align:center;" />
       <div id="chest-feedback" style="font-size:10px; min-height:24px; margin:8px 0; line-height:1.6;"></div>
-      <div style="display:flex; gap:10px;">
+      <div style="display:flex; gap:10px; justify-content:center;">
         <button id="btn-open-chest" class="btn btn-gold" style="flex:1;" onclick="redeemTreasureCode()">Open Chest</button>
         <button class="btn btn-red" onclick="closeModal('chest-modal')">Close</button>
       </div>
@@ -338,6 +389,16 @@
     let frame = 0;
     let currentQuiz = null;
     let currentQuizContext = null;
+    let noticePollTimer = null;
+
+    function createDefaultGameState() {
+      return {
+        inventory: [],
+        usedCodes: [],
+        equipped: { weapon: "Starter", weaponTier: 0, armor: "Basic", armorStyle: "basic", hair: "Classic", hairColor: "#4a2c2a" },
+        mapProgress: { word: 0, grammar: 0, boss: 0 }
+      };
+    }
 
     const state = {
       loggedIn: false,
@@ -346,13 +407,8 @@
       level: 1, xp: 0, gold: 0,
       pendingXp: 0, pendingGold: 0,
       map: "hub",
-      x: 480, y: 390, dir: "down", moving: false,
-      gameState: {
-        inventory: [],
-        usedCodes: [],
-        equipped: { weapon: "Starter", weaponTier: 0, armor: "Basic", armorStyle: "basic", hair: "Classic", hairColor: "#4a2c2a" },
-        mapProgress: { word: 0, grammar: 0, boss: 0 }
-      }
+      x: 480, y: 390, moving: false,
+      gameState: createDefaultGameState()
     };
 
     const MAPS = {
@@ -360,12 +416,12 @@
         name: "Bonfire Field (Hub)",
         spawn: { x: 480, y: 395 },
         portals: [
-          { x: 42, y: 270, w: 60, h: 110, target: "word", label: "← WORD QUEST (Easy)" },
-          { x: 480, y: 38, w: 120, h: 55, target: "grammar", label: "↑ GRAMMAR QUEST (Medium)" },
-          { x: 918, y: 270, w: 60, h: 110, target: "boss", label: "→ BOSS: YASUI (Hard)" }
+          { x: 38, y: 270, w: 60, h: 110, target: "word", label: "← WORD QUEST" },
+          { x: 480, y: 36, w: 120, h: 55, target: "grammar", label: "↑ GRAMMAR QUEST" },
+          { x: 922, y: 270, w: 60, h: 110, target: "boss", label: "→ BOSS: YASUI" }
         ],
         npcs: [
-          { id: "guide", x: 350, y: 350, name: "Camp Herald", role: "guide", msg: "Walk West for Word Quest (Easy), North for Grammar Dungeon (Medium), or East to challenge Principal Yasui on the Volcano (Hard)!" }
+          { id: "guide", x: 335, y: 355, name: "Camp Herald", role: "guide", msg: "West: Word Quest (Easy) | North: Grammar Dungeon (Medium) | East: Principal Yasui (Hard)!" }
         ],
         chest: null
       },
@@ -373,43 +429,49 @@
         name: "Wizard's Grand Hall (Word Quest)",
         difficulty: "Easy", pathKey: "Word", xpReward: 15, goldReward: 10, goal: 3,
         spawn: { x: 860, y: 270 },
-        portals: [{ x: 925, y: 270, w: 50, h: 120, target: "hub", label: "→ Back to Hub" }],
-        npcs: [
-          { id: "archmage", x: 480, y: 240, name: "Archmage Lexis", role: "quiz" }
-        ],
+        portals: [{ x: 925, y: 270, w: 50, h: 120, target: "hub" }],
+        npcs: [{ id: "archmage", x: 480, y: 245, name: "Archmage Lexis", role: "quiz" }],
         chest: { x: 165, y: 270, mapKey: "word" }
       },
       grammar: {
         name: "Torch Dungeon (Grammar Quest)",
         difficulty: "Medium", pathKey: "Grammar", xpReward: 30, goldReward: 20, goal: 3,
-        spawn: { x: 480, y: 470 },
-        portals: [{ x: 480, y: 515, w: 120, h: 45, target: "hub", label: "↓ Back to Hub" }],
-        npcs: [
-          { id: "sentinel", x: 480, y: 265, name: "Dungeon Rune Guardian", role: "quiz" }
-        ],
+        spawn: { x: 480, y: 468 },
+        portals: [{ x: 480, y: 515, w: 120, h: 45, target: "hub" }],
+        npcs: [{ id: "sentinel", x: 480, y: 268, name: "Dungeon Rune Guardian", role: "quiz" }],
         chest: { x: 480, y: 115, mapKey: "grammar" }
       },
       boss: {
         name: "Volcano Summit (Boss Quest)",
         difficulty: "Hard", pathKey: "Boss", xpReward: 50, goldReward: 40, goal: 3,
-        spawn: { x: 100, y: 280 },
-        portals: [{ x: 35, y: 280, w: 50, h: 120, target: "hub", label: "← Retreat to Hub" }],
-        npcs: [
-          { id: "yasui", x: 560, y: 260, name: "Principal Yasui", role: "boss" }
-        ],
+        spawn: { x: 105, y: 280 },
+        portals: [{ x: 35, y: 280, w: 50, h: 120, target: "hub" }],
+        npcs: [{ id: "yasui", x: 565, y: 260, name: "Principal Yasui", role: "boss" }],
         chest: { x: 825, y: 265, mapKey: "boss" }
       }
     };
 
     // =========================================================================
-    // 3. LOGIN & CLOUD SYNC
+    // 3. LOGIN, QUIT, NOTICES & CLOUD SYNC
     // =========================================================================
-    function showToast(msg, duration = 4000) {
+    function showToast(msg, duration = 3500) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.style.display = "block";
       clearTimeout(el._t);
       el._t = setTimeout(() => el.style.display = "none", duration);
+    }
+
+    function showTeacherNoticePopup(msg) {
+      if (!msg || !msg.trim()) return;
+      const isReprimand = msg.includes("⚠️") || msg.toLowerCase().includes("deduct");
+      const card = document.querySelector("#notice-modal .modal-card");
+      card.style.borderColor = isReprimand ? "#ff6b6b" : "#4ade80";
+      document.getElementById("notice-title").textContent = isReprimand
+        ? "⚠️ NOTICE FROM TEACHER K"
+        : "🎁 REWARD FROM TEACHER K!";
+      document.getElementById("notice-text").textContent = msg;
+      document.getElementById("notice-modal").style.display = "flex";
     }
 
     async function handleLogin() {
@@ -419,7 +481,6 @@
       const period = document.getElementById("in-period").value;
       const charClass = document.getElementById("in-class").value;
       const gender = document.getElementById("in-gender").value;
-      const isTeacher = document.getElementById("in-teacher").checked;
       const errEl = document.getElementById("login-error");
 
       if (!id || pin.length < 4) {
@@ -448,47 +509,74 @@
 
         state.studentId = id;
         state.pin = pin;
+        state.pendingXp = 0;
+        state.pendingGold = 0;
+        state.gameState = createDefaultGameState();
 
         if (loadRes.status === "ok") {
           const s = loadRes.save;
           state.heroName = s.heroName;
           state.period = s.period || period;
           state.role = s.role || "Student";
-          state.charClass = s.charClass || charClass;
+          state.charClass = state.role === "Teacher" ? "White Mage" : (s.charClass || charClass);
           state.gender = s.gender || gender;
-          state.level = s.level;
+          state.level = state.role === "Teacher" ? 100 : s.level;
           state.xp = s.xp;
           state.gold = s.gold;
-          state.gameState = Object.assign(state.gameState, s.gameState || {});
-          if (!state.gameState.equipped) state.gameState.equipped = { weapon: "Starter", weaponTier: 0, armor: "Basic", armorStyle: "basic", hair: "Classic", hairColor: "#4a2c2a" };
-          if (!state.gameState.mapProgress) state.gameState.mapProgress = { word: 0, grammar: 0, boss: 0 };
+          state.gameState = Object.assign(createDefaultGameState(), s.gameState || {});
           if (s.teacherNotice) {
-            showToast(s.teacherNotice, 7000);
+            showTeacherNoticePopup(s.teacherNotice);
             syncNow(true);
           }
         } else {
-          state.heroName = heroName || (isTeacher ? "Teacher K" : id);
-          state.period = isTeacher ? "Staff" : period;
-          state.role = isTeacher ? "Teacher" : "Student";
-          state.charClass = isTeacher ? "White Mage" : charClass;
+          state.heroName = heroName || id;
+          state.period = period;
+          state.role = "Student";
+          state.charClass = charClass;
           state.gender = gender;
-          state.level = isTeacher ? 100 : 1;
+          state.level = 1;
+          state.xp = 0;
+          state.gold = 0;
           await syncNow(false);
         }
 
         state.loggedIn = true;
+        errEl.textContent = "";
         document.getElementById("login-modal").style.display = "none";
-        ["hud-top-left", "hud-top-right", "hud-bottom-left", "hud-bottom-right"].forEach(id => {
-          document.getElementById(id).style.display = id === "hud-bottom-left" ? "flex" : "block";
+        ["hud-top-left", "hud-top-right", "hud-bottom-left", "hud-bottom-right"].forEach(hid => {
+          document.getElementById(hid).style.display = hid === "hud-bottom-left" ? "flex" : "block";
         });
         enterMap("hub");
         updateHUD();
+
+        // Check for teacher rewards/reprimands automatically every 45s
+        clearInterval(noticePollTimer);
+        noticePollTimer = setInterval(() => {
+          if (state.loggedIn && !anyModalOpen()) syncNow(false);
+        }, 45000);
       } catch (e) {
         console.error(e);
         errEl.style.color = "#ff6b6b";
         errEl.textContent = "Connection failed. Verify API_URL in saveSystem.js.";
         document.getElementById("btn-start").disabled = false;
       }
+    }
+
+    async function quitGame() {
+      showToast("Saving before quitting...", 2000);
+      await syncNow(false);
+      clearInterval(noticePollTimer);
+      state.loggedIn = false;
+      keys = {};
+      ["hud-top-left", "hud-top-right", "hud-bottom-left", "hud-bottom-right"].forEach(hid => {
+        document.getElementById(hid).style.display = "none";
+      });
+      ["quiz-modal", "chest-modal", "bag-modal", "board-modal", "notice-modal"].forEach(closeModal);
+      document.getElementById("interact-hint").style.display = "none";
+      document.getElementById("in-pin").value = "";
+      document.getElementById("btn-start").disabled = false;
+      document.getElementById("login-modal").style.display = "flex";
+      drawLoginPreview();
     }
 
     async function syncNow(clearNotice = false) {
@@ -512,11 +600,11 @@
           clearNotice
         });
         if (res.status === "ok") {
-          state.level = res.level;
+          state.level = state.role === "Teacher" ? 100 : res.level;
           state.xp = res.xp;
           state.gold = res.gold;
           if (res.teacherNotice && !clearNotice) {
-            showToast(res.teacherNotice, 7000);
+            showTeacherNoticePopup(res.teacherNotice);
             syncNow(true);
           }
           updateHUD();
@@ -533,7 +621,7 @@
     async function manualSave() {
       showToast("Saving to Dalton Quest cloud...", 2000);
       const ok = await syncNow(false);
-      showToast(ok ? "Progress saved to Google Sheets!" : "Save failed — check connection.", 3000);
+      showToast(ok ? "Saved! Checked for Teacher K notices." : "Save failed — check connection.", 3000);
     }
 
     function updateHUD() {
@@ -565,7 +653,7 @@
       state.x = MAPS[mapKey].spawn.x;
       state.y = MAPS[mapKey].spawn.y;
       updateHUD();
-      showToast(`Entered ${MAPS[mapKey].name}`, 2200);
+      showToast(`Entered ${MAPS[mapKey].name}`, 2000);
     }
 
     // =========================================================================
@@ -625,7 +713,7 @@
       if (currentQuiz.type === "typing" || !currentQuiz.choices || currentQuiz.choices.length === 0) {
         body.innerHTML = `
           <input id="typing-ans" placeholder="Type your English answer..." autocomplete="off" />
-          <button class="btn btn-green" style="width:100%;" onclick="submitTypingAnswer()">Submit Answer</button>
+          <button class="btn btn-green choice-btn" onclick="submitTypingAnswer()">Submit Answer</button>
         `;
         setTimeout(() => {
           const inp = document.getElementById("typing-ans");
@@ -657,7 +745,7 @@
       if (!currentQuiz) return;
       const fb = document.getElementById("quiz-feedback");
       fb.style.color = "#60a5fa";
-      fb.textContent = "Hint: " + (currentQuiz.hint || "Read carefully and check your Eiken 3 grammar/vocab!");
+      fb.textContent = "Hint: " + (currentQuiz.hint || "Check your Eiken 3 grammar and spelling!");
     }
 
     async function gradeAnswer(studentAns) {
@@ -676,7 +764,7 @@
         fb.textContent = `CORRECT! +${m.xpReward} XP & +${m.goldReward} Gold!`;
         updateHUD();
         await syncNow(false);
-        setTimeout(() => closeModal("quiz-modal"), 1100);
+        setTimeout(() => closeModal("quiz-modal"), 1000);
       } else {
         fb.style.color = "#ff6b6b";
         fb.textContent = `Not quite! Hint: ${currentQuiz.hint || "Try again!"}`;
@@ -837,121 +925,230 @@
 
     function closeModal(id) { document.getElementById(id).style.display = "none"; }
     function anyModalOpen() {
-      return ["login-modal", "quiz-modal", "chest-modal", "bag-modal", "board-modal"]
+      return ["login-modal", "quiz-modal", "chest-modal", "bag-modal", "board-modal", "notice-modal"]
         .some(id => document.getElementById(id).style.display === "flex");
     }
 
     // =========================================================================
-    // 6. 16-BIT BACKGROUNDS & 8-BIT SPRITE RENDERING
+    // 6. DETAILED 16-BIT BACKGROUNDS & 8-BIT SPRITE RENDERING
     // =========================================================================
     function draw16BitHub() {
       // Rich layered meadow gradient
-      const g = ctx.createRadialGradient(480, 270, 40, 480, 270, 560);
-      g.addColorStop(0, "#3b7a37");
-      g.addColorStop(0.55, "#28592b");
-      g.addColorStop(1, "#16361c");
+      const g = ctx.createRadialGradient(480, 270, 50, 480, 270, 580);
+      g.addColorStop(0, "#438a3e");
+      g.addColorStop(0.55, "#2b612e");
+      g.addColorStop(1, "#143319");
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
 
-      // Stone/dirt crossroads
-      ctx.fillStyle = "#8c6d46";
-      ctx.fillRect(0, 232, W, 76);       // West-East road
-      ctx.fillRect(438, 0, 84, 300);     // North road
-      ctx.fillStyle = "#a68558";
-      ctx.fillRect(0, 244, W, 52);
-      ctx.fillRect(450, 0, 60, 290);
-
-      // Decorative 16-bit pine trees around border
-      const trees = [[90,90],[180,70],[270,105],[690,85],[790,75],[870,115],[120,440],[240,470],[720,460],[840,435]];
-      trees.forEach(([tx, ty]) => {
-        ctx.fillStyle = "#3d2616"; ctx.fillRect(tx - 6, ty + 10, 12, 20);
-        ctx.fillStyle = "#123824";
-        ctx.beginPath(); ctx.moveTo(tx, ty - 34); ctx.lineTo(tx - 28, ty + 14); ctx.lineTo(tx + 28, ty + 14); ctx.fill();
-        ctx.fillStyle = "#1d5434";
-        ctx.beginPath(); ctx.moveTo(tx, ty - 46); ctx.lineTo(tx - 22, ty - 4); ctx.lineTo(tx + 22, ty - 4); ctx.fill();
+      // Grass texture tufts & wildflowers
+      const flowers = [
+        [150,150,"#fde047"],[210,185,"#f472b6"],[310,145,"#fff"],[640,150,"#60a5fa"],
+        [750,180,"#fde047"],[820,140,"#f472b6"],[190,390,"#fff"],[285,435,"#fde047"],
+        [635,410,"#f472b6"],[770,385,"#60a5fa"],[860,460,"#fde047"]
+      ];
+      flowers.forEach(([fx, fy, col]) => {
+        ctx.fillStyle = "#1f4d23"; ctx.fillRect(fx - 3, fy + 2, 8, 3);
+        ctx.fillStyle = col; ctx.fillRect(fx, fy, 4, 4);
       });
 
-      // Giant Bonfire in center
+      // Cobblestone crossroads with border stones
+      ctx.fillStyle = "#6e5638";
+      ctx.fillRect(0, 228, W, 84);
+      ctx.fillRect(434, 0, 92, 305);
+      ctx.fillStyle = "#a38357";
+      ctx.fillRect(0, 238, W, 64);
+      ctx.fillRect(444, 0, 72, 295);
+
+      // Stepping stones along paths
+      ctx.fillStyle = "#8a6d45";
+      for (let x = 20; x < W; x += 48) {
+        ctx.fillRect(x, 246, 22, 12);
+        ctx.fillRect(x + 18, 276, 20, 12);
+      }
+      for (let y = 18; y < 230; y += 38) {
+        ctx.fillRect(454, y, 22, 14);
+        ctx.fillRect(486, y + 16, 20, 14);
+      }
+
+      // Ancient stone ruins / pillars flanking the northern path
+      [[385, 115], [575, 115]].forEach(([px, py]) => {
+        ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fillRect(px - 14, py + 24, 34, 10);
+        ctx.fillStyle = "#64748b"; ctx.fillRect(px - 12, py - 24, 24, 52);
+        ctx.fillStyle = "#94a3b8"; ctx.fillRect(px - 16, py - 30, 32, 8);
+        ctx.fillStyle = "#475569"; ctx.fillRect(px - 16, py + 22, 32, 8);
+      });
+
+      // Sitting logs around the bonfire plaza
+      ctx.fillStyle = "#5c3317";
+      ctx.fillRect(365, 295, 42, 12);
+      ctx.fillRect(555, 295, 42, 12);
+      ctx.fillStyle = "#7c4722";
+      ctx.fillRect(367, 297, 38, 5);
+      ctx.fillRect(557, 297, 38, 5);
+
+      // Multi-layered pine trees with shadows
+      const trees = [[85,85],[175,68],[265,102],[695,82],[795,72],[875,112],[110,435],[230,470],[720,458],[845,430],[50,360],[910,375]];
+      trees.forEach(([tx, ty]) => {
+        ctx.fillStyle = "rgba(0,0,0,0.3)";
+        ctx.beginPath(); ctx.ellipse(tx, ty + 28, 26, 9, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#3d2616"; ctx.fillRect(tx - 6, ty + 10, 12, 20);
+        ctx.fillStyle = "#0f3320";
+        ctx.beginPath(); ctx.moveTo(tx, ty - 34); ctx.lineTo(tx - 30, ty + 14); ctx.lineTo(tx + 30, ty + 14); ctx.fill();
+        ctx.fillStyle = "#194d30";
+        ctx.beginPath(); ctx.moveTo(tx, ty - 48); ctx.lineTo(tx - 24, ty - 2); ctx.lineTo(tx + 24, ty - 2); ctx.fill();
+        ctx.fillStyle = "#266b43";
+        ctx.beginPath(); ctx.moveTo(tx, ty - 56); ctx.lineTo(tx - 15, ty - 22); ctx.lineTo(tx + 15, ty - 22); ctx.fill();
+      });
+
+      // Giant Bonfire in center + Rising Embers
       const flicker = Math.sin(frame * 0.25) * 6;
-      const fireGlow = ctx.createRadialGradient(480, 265, 10, 480, 265, 150 + flicker);
-      fireGlow.addColorStop(0, "rgba(255, 180, 40, 0.55)");
-      fireGlow.addColorStop(0.5, "rgba(255, 90, 20, 0.2)");
+      const fireGlow = ctx.createRadialGradient(480, 265, 10, 480, 265, 165 + flicker);
+      fireGlow.addColorStop(0, "rgba(255, 185, 45, 0.58)");
+      fireGlow.addColorStop(0.5, "rgba(255, 90, 20, 0.22)");
       fireGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
       ctx.fillStyle = fireGlow;
-      ctx.beginPath(); ctx.arc(480, 265, 155, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(480, 265, 170, 0, Math.PI * 2); ctx.fill();
 
       // Stone fire ring & logs
       ctx.fillStyle = "#4b5563";
-      for (let i = 0; i < 10; i++) {
-        const a = (i / 10) * Math.PI * 2;
-        ctx.beginPath(); ctx.arc(480 + Math.cos(a) * 34, 272 + Math.sin(a) * 22, 9, 0, Math.PI * 2); ctx.fill();
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        ctx.beginPath(); ctx.arc(480 + Math.cos(a) * 36, 272 + Math.sin(a) * 23, 9, 0, Math.PI * 2); ctx.fill();
       }
       ctx.fillStyle = "#5c3317";
-      ctx.fillRect(458, 266, 44, 10);
-      ctx.fillRect(466, 260, 28, 16);
+      ctx.fillRect(456, 266, 48, 10);
+      ctx.fillRect(466, 259, 28, 17);
 
       // Multi-layered animated flame
       ctx.fillStyle = "#ff4d00";
-      ctx.beginPath(); ctx.moveTo(454, 270); ctx.quadraticCurveTo(480, 195 + flicker, 506, 270); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(452, 270); ctx.quadraticCurveTo(480, 190 + flicker, 508, 270); ctx.fill();
       ctx.fillStyle = "#ff9e00";
-      ctx.beginPath(); ctx.moveTo(463, 270); ctx.quadraticCurveTo(480, 212 - flicker, 497, 270); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(462, 270); ctx.quadraticCurveTo(480, 208 - flicker, 498, 270); ctx.fill();
       ctx.fillStyle = "#fff3b0";
-      ctx.beginPath(); ctx.moveTo(471, 270); ctx.quadraticCurveTo(480, 232 + flicker * 0.5, 489, 270); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(471, 270); ctx.quadraticCurveTo(480, 228 + flicker * 0.5, 489, 270); ctx.fill();
+
+      // Rising glowing embers
+      for (let i = 0; i < 8; i++) {
+        const ey = 250 - ((frame * 1.4 + i * 22) % 90);
+        const ex = 480 + Math.sin(frame * 0.08 + i * 2) * 24;
+        ctx.fillStyle = i % 2 === 0 ? "#fde047" : "#fb923c";
+        ctx.fillRect(ex, ey, 3, 3);
+      }
 
       // Path Labels
-      drawSign(85, 210, "← WORD QUEST", "#60a5fa");
-      drawSign(480, 72, "↑ GRAMMAR DUNGEON", "#f59e0b");
-      drawSign(865, 210, "BOSS: YASUI →", "#ef4444");
+      drawSign(92, 205, "← WORD QUEST", "#60a5fa");
+      drawSign(480, 68, "↑ GRAMMAR DUNGEON", "#f59e0b");
+      drawSign(862, 205, "BOSS: YASUI →", "#ef4444");
     }
 
     function draw16BitWizardHall() {
       // Ornate royal marble floor
       const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, "#1c1a3a");
-      g.addColorStop(1, "#2d2654");
+      g.addColorStop(0, "#191636");
+      g.addColorStop(1, "#2c2454");
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
 
       // Checkerboard marble tiles
-      for (let y = 80; y < H - 40; y += 40) {
+      for (let y = 84; y < H - 30; y += 40) {
         for (let x = 40; x < W - 40; x += 40) {
-          ctx.fillStyle = ((x + y) / 40) % 2 === 0 ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.12)";
+          ctx.fillStyle = ((x + y) / 40) % 2 === 0 ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.14)";
           ctx.fillRect(x, y, 40, 40);
         }
       }
-      // Red arcane carpet
-      ctx.fillStyle = "#6b1d36"; ctx.fillRect(140, 230, 780, 80);
-      ctx.strokeStyle = "#d4af37"; ctx.lineWidth = 4; ctx.strokeRect(140, 230, 780, 80);
 
-      // Bookshelves along top wall
-      for (let x = 80; x < 880; x += 120) {
-        ctx.fillStyle = "#4a2e1b"; ctx.fillRect(x, 12, 90, 62);
-        ctx.fillStyle = "#e63946"; ctx.fillRect(x + 8, 22, 14, 18);
-        ctx.fillStyle = "#457b9d"; ctx.fillRect(x + 26, 22, 16, 18);
-        ctx.fillStyle = "#e9c46a"; ctx.fillRect(x + 48, 22, 14, 18);
-        ctx.fillStyle = "#2a9d8f"; ctx.fillRect(x + 66, 22, 14, 18);
-      }
-      drawSign(870, 200, "HUB →", "#ffd166");
+      // Stained-glass windows & light beams along top wall
+      [210, 480, 750].forEach((wx, idx) => {
+        const beamCol = idx === 1 ? "rgba(250,204,21,0.11)" : "rgba(96,165,250,0.11)";
+        ctx.fillStyle = beamCol;
+        ctx.beginPath(); ctx.moveTo(wx - 28, 80); ctx.lineTo(wx + 28, 80); ctx.lineTo(wx + 75, 225); ctx.lineTo(wx - 75, 225); ctx.fill();
+        ctx.fillStyle = idx === 1 ? "#eab308" : "#3b82f6";
+        ctx.beginPath(); ctx.arc(wx, 42, 26, Math.PI, 0); ctx.lineTo(wx + 26, 78); ctx.lineTo(wx - 26, 78); ctx.fill();
+        ctx.strokeStyle = "#d4af37"; ctx.lineWidth = 3; ctx.stroke();
+      });
+
+      // Grand Bookshelves between windows
+      [75, 315, 585, 815].forEach(bx => {
+        ctx.fillStyle = "#4a2e1b"; ctx.fillRect(bx, 12, 82, 68);
+        ctx.fillStyle = "#2b190e"; ctx.fillRect(bx + 4, 20, 74, 22); ctx.fillRect(bx + 4, 48, 74, 24);
+        ["#e63946","#457b9d","#e9c46a","#2a9d8f","#a855f7"].forEach((c, i) => {
+          ctx.fillStyle = c;
+          ctx.fillRect(bx + 7 + i * 14, 23, 11, 18);
+          ctx.fillRect(bx + 7 + i * 14, 51, 11, 20);
+        });
+      });
+
+      // Red arcane carpet with gold tassels
+      ctx.fillStyle = "#6b1d36"; ctx.fillRect(130, 226, 800, 88);
+      ctx.strokeStyle = "#d4af37"; ctx.lineWidth = 4; ctx.strokeRect(130, 226, 800, 88);
+
+      // Glowing Arcane Magic Circle in center
+      ctx.save();
+      ctx.strokeStyle = "rgba(96, 165, 250, 0.45)";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(480, 270, 74, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(480, 270, 56, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+
+      // Grand Marble Pillars
+      [[150, 120], [810, 120], [150, 420], [810, 420]].forEach(([px, py]) => {
+        ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fillRect(px - 18, py + 24, 40, 12);
+        ctx.fillStyle = "#cbd5e1"; ctx.fillRect(px - 14, py - 24, 28, 52);
+        ctx.fillStyle = "#d4af37"; ctx.fillRect(px - 18, py - 30, 36, 8); ctx.fillRect(px - 18, py + 22, 36, 8);
+      });
+
+      // Floating glowing candles
+      [[290, 180], [670, 180], [290, 365], [670, 365]].forEach(([cx, cy], i) => {
+        const fy = cy + Math.sin(frame * 0.08 + i) * 5;
+        ctx.fillStyle = "#f8fafc"; ctx.fillRect(cx - 3, fy, 6, 14);
+        ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(cx, fy - 4, 4, 0, Math.PI * 2); ctx.fill();
+      });
+
+      drawSign(870, 198, "HUB →", "#ffd166");
     }
 
     function draw16BitDungeon() {
-      // Dark stone dungeon floor
-      ctx.fillStyle = "#1c1f26";
+      // Dark weathered stone floor
+      ctx.fillStyle = "#191c24";
       ctx.fillRect(0, 0, W, H);
       for (let y = 0; y < H; y += 36) {
         for (let x = 0; x < W; x += 48) {
-          ctx.strokeStyle = "#2b303b"; ctx.lineWidth = 2;
+          ctx.strokeStyle = "#292f3b"; ctx.lineWidth = 2;
           ctx.strokeRect(x + (y % 72 === 0 ? 0 : 24), y, 48, 36);
         }
       }
-      // Stone walls
-      ctx.fillStyle = "#111318";
-      ctx.fillRect(0, 0, W, 55);
-      ctx.fillRect(0, 0, 55, H);
-      ctx.fillRect(W - 55, 0, 55, H);
 
-      // Wall Torches
-      const torches = [[180, 65], [480, 65], [780, 65], [180, 360], [780, 360]];
+      // Moss patches & glowing grammar runes on floor
+      [[220, 210], [720, 190], [310, 390], [660, 410]].forEach(([mx, my]) => {
+        ctx.fillStyle = "rgba(34, 197, 94, 0.14)";
+        ctx.beginPath(); ctx.ellipse(mx, my, 32, 16, 0, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.strokeStyle = "rgba(245, 158, 11, 0.3)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(410, 215, 140, 110);
+
+      // Thick Dungeon Stone Walls
+      ctx.fillStyle = "#0e1016";
+      ctx.fillRect(0, 0, W, 62);
+      ctx.fillRect(0, 0, 58, H);
+      ctx.fillRect(W - 58, 0, 58, H);
+
+      // Iron cell bars along top wall
+      [280, 620].forEach(bx => {
+        ctx.fillStyle = "#050608"; ctx.fillRect(bx, 12, 64, 48);
+        ctx.fillStyle = "#475569";
+        for (let i = 0; i < 6; i++) ctx.fillRect(bx + 6 + i * 10, 12, 3, 48);
+      });
+
+      // Scattered dungeon skulls / bones
+      [[120, 140], [835, 165], [140, 445], [815, 430]].forEach(([sx, sy]) => {
+        ctx.fillStyle = "#cbd5e1"; ctx.fillRect(sx, sy, 10, 9);
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(sx + 2, sy + 3, 2, 2); ctx.fillRect(sx + 6, sy + 3, 2, 2);
+      });
+
+      // Wall Torches with warm halos
+      const torches = [[180, 66], [480, 66], [780, 66], [180, 360], [780, 360]];
       torches.forEach(([tx, ty]) => {
         ctx.fillStyle = "#5c3a21"; ctx.fillRect(tx - 4, ty, 8, 22);
         const f = Math.sin(frame * 0.3 + tx) * 3;
@@ -964,18 +1161,17 @@
     }
 
     function drawDungeonLightingOverlay() {
-      // Torch-lit darkness atmosphere
       const dark = document.createElement("canvas");
       dark.width = W; dark.height = H;
       const dctx = dark.getContext("2d");
-      dctx.fillStyle = "rgba(4, 5, 10, 0.84)";
+      dctx.fillStyle = "rgba(4, 5, 10, 0.83)";
       dctx.fillRect(0, 0, W, H);
       dctx.globalCompositeOperation = "destination-out";
 
       const lights = [
-        [state.x, state.y, 175],
-        [180, 65, 150], [480, 65, 175], [780, 65, 150],
-        [180, 360, 145], [780, 360, 145], [480, 265, 130]
+        [state.x, state.y, 185],
+        [180, 66, 155], [480, 66, 180], [780, 66, 155],
+        [180, 360, 150], [780, 360, 150], [480, 268, 140]
       ];
       lights.forEach(([lx, ly, r]) => {
         const rad = r + Math.sin(frame * 0.2 + lx) * 8;
@@ -990,7 +1186,6 @@
 
     function draw16BitVolcano() {
       // Molten lava sea background
-      const shift = Math.sin(frame * 0.06) * 20;
       const lava = ctx.createLinearGradient(0, 0, W, H);
       lava.addColorStop(0, "#7f1d1d");
       lava.addColorStop(0.5, "#ea580c");
@@ -998,33 +1193,58 @@
       ctx.fillStyle = lava;
       ctx.fillRect(0, 0, W, H);
 
-      // Animated lava ripples
-      ctx.fillStyle = "rgba(254, 240, 138, 0.35)";
-      for (let i = 0; i < 12; i++) {
-        ctx.fillRect((i * 95 + frame * 0.8) % W, (i * 47) % H, 52, 8);
+      // Animated lava currents & bubbles
+      ctx.fillStyle = "rgba(254, 240, 138, 0.38)";
+      for (let i = 0; i < 14; i++) {
+        ctx.fillRect((i * 90 + frame * 0.9) % W, (i * 41) % H, 54, 7);
       }
 
       // Basalt summit arena
-      ctx.fillStyle = "#262329";
+      ctx.fillStyle = "#232027";
       ctx.beginPath();
-      ctx.roundRect(55, 85, W - 110, H - 170, 42);
+      ctx.roundRect(52, 82, W - 104, H - 164, 44);
       ctx.fill();
       ctx.strokeStyle = "#f97316";
       ctx.lineWidth = 6;
       ctx.stroke();
 
-      // Cracks in rock
-      ctx.strokeStyle = "#141217"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(220, 140); ctx.lineTo(280, 210); ctx.lineTo(250, 290); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(680, 390); ctx.lineTo(740, 320); ctx.stroke();
+      // Glowing magma fissures across arena
+      ctx.strokeStyle = "#ea580c"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(190, 120); ctx.lineTo(260, 195); ctx.lineTo(235, 280); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(670, 415); ctx.lineTo(735, 345); ctx.lineTo(775, 365); ctx.stroke();
+      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(190, 120); ctx.lineTo(260, 195); ctx.lineTo(235, 280); ctx.stroke();
 
-      drawSign(105, 225, "← HUB", "#ffd166");
+      // Jagged Obsidian Spires
+      [[140, 118], [820, 118], [140, 425], [820, 425]].forEach(([rx, ry]) => {
+        ctx.fillStyle = "#110f14";
+        ctx.beginPath(); ctx.moveTo(rx, ry - 32); ctx.lineTo(rx - 22, ry + 14); ctx.lineTo(rx + 22, ry + 14); ctx.fill();
+        ctx.fillStyle = "#3f3a47";
+        ctx.beginPath(); ctx.moveTo(rx, ry - 32); ctx.lineTo(rx - 6, ry + 14); ctx.lineTo(rx + 22, ry + 14); ctx.fill();
+      });
+
+      // Dramatic Principal Banners behind Yasui
+      [485, 645].forEach(bx => {
+        ctx.fillStyle = "#7f1d1d"; ctx.fillRect(bx - 16, 102, 32, 54);
+        ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 2; ctx.strokeRect(bx - 16, 102, 32, 54);
+        ctx.fillStyle = "#ffd166"; ctx.font = "12px monospace"; ctx.textAlign = "center";
+        ctx.fillText("校", bx, 134); ctx.textAlign = "left";
+      });
+
+      // Rising volcanic embers
+      for (let i = 0; i < 12; i++) {
+        const ey = H - ((frame * 1.2 + i * 55) % H);
+        const ex = (i * 83 + Math.sin(frame * 0.05 + i) * 30) % W;
+        ctx.fillStyle = "#fb923c"; ctx.fillRect(ex, ey, 3, 3);
+      }
+
+      drawSign(105, 222, "← HUB", "#ffd166");
     }
 
     function drawSign(x, y, text, color) {
       ctx.font = "10px 'Press Start 2P', monospace";
       const tw = ctx.measureText(text).width + 16;
-      ctx.fillStyle = "rgba(10,14,24,0.82)";
+      ctx.fillStyle = "rgba(10,14,24,0.84)";
       ctx.fillRect(x - tw / 2, y - 14, tw, 22);
       ctx.strokeStyle = color; ctx.lineWidth = 2;
       ctx.strokeRect(x - tw / 2, y - 14, tw, 22);
@@ -1035,17 +1255,15 @@
 
     // 8-BIT CHARACTER RENDERER (Students + Glowing White Mage Teacher K)
     function drawCharacterSprite(c, cx, cy, charClass, gender, isTeacher, equipped, bob = 0) {
-      const s = isTeacher ? 4.5 : 3; // Teacher K is noticeably bigger!
+      const s = isTeacher ? 4.5 : 3;
       const px = (x, y, w, h, color) => {
         c.fillStyle = color;
         c.fillRect(Math.round(cx + x * s), Math.round(cy + y * s + bob), Math.round(w * s), Math.round(h * s));
       };
 
-      // Shadow
       c.fillStyle = "rgba(0,0,0,0.4)";
       c.beginPath(); c.ellipse(cx, cy + 9 * s, 7 * s, 3 * s, 0, 0, Math.PI * 2); c.fill();
 
-      // Teacher K: Glowing White Mage with "K" on cloak
       if (isTeacher) {
         const pulse = 36 + Math.sin(frame * 0.12) * 8;
         const glow = c.createRadialGradient(cx, cy, 4, cx, cy, pulse + 16);
@@ -1055,15 +1273,14 @@
         c.fillStyle = glow;
         c.beginPath(); c.arc(cx, cy, pulse + 16, 0, Math.PI * 2); c.fill();
 
-        px(-5, -1, 10, 9, "#ffffff");   // White cloak
-        px(-5, 6, 10, 2, "#ffd166");    // Gold trim
-        px(-3, -7, 6, 6, "#fde2c4");    // Face
-        px(-5, -10, 10, 4, "#f8fafc");  // White mage hood
-        px(-2, -5, 1, 1, "#1e293b"); px(1, -5, 1, 1, "#1e293b"); // Eyes
-        px(6, -8, 1.5, 16, "#d4af37");  // Golden Staff
-        px(5, -10, 3.5, 3, "#60a5fa");  // Glowing Staff Gem
+        px(-5, -1, 10, 9, "#ffffff");
+        px(-5, 6, 10, 2, "#ffd166");
+        px(-3, -7, 6, 6, "#fde2c4");
+        px(-5, -10, 10, 4, "#f8fafc");
+        px(-2, -5, 1, 1, "#1e293b"); px(1, -5, 1, 1, "#1e293b");
+        px(6, -8, 1.5, 16, "#d4af37");
+        px(5, -10, 3.5, 3, "#60a5fa");
 
-        // Bold "K" on cloak
         c.fillStyle = "#b45309";
         c.font = `bold ${Math.round(5.5 * s)}px monospace`;
         c.textAlign = "center";
@@ -1072,37 +1289,31 @@
         return;
       }
 
-      // Armor / Clothing Colors
       const armorStyle = (equipped && equipped.armorStyle) || "basic";
       let bodyColor = charClass === "Wizard" ? "#3b5bdb" : charClass === "Warrior" ? "#c92a2a" : charClass === "Ninja" ? "#212529" : "#d97706";
       let trimColor = "#94a3b8";
       if (armorStyle === "upgraded") { trimColor = "#4ade80"; }
       if (armorStyle === "rare") { bodyColor = "#1d4ed8"; trimColor = "#60a5fa"; }
       if (armorStyle === "legendary") { bodyColor = "#7c2d12"; trimColor = "#facc15"; }
-      if (armorStyle === "dalton") { bodyColor = "#172554"; trimColor = "#ffffff"; } // Dalton Tokyo Blazer!
+      if (armorStyle === "dalton") { bodyColor = "#172554"; trimColor = "#ffffff"; }
 
       const hairColor = (equipped && equipped.hairColor) || "#4a2c2a";
       const wTier = (equipped && equipped.weaponTier) || 0;
       const wColor = wTier === 3 ? "#facc15" : wTier === 2 ? "#38bdf8" : wTier === 1 ? "#e2e8f0" : "#94a3b8";
 
-      // Boots & Legs
       px(-3, 5, 2, 4, "#1e293b");
       px(1, 5, 2, 4, "#1e293b");
 
-      // Torso / Armor
       px(-4, -1, 8, 7, bodyColor);
       px(-4, 4, 8, 1.2, trimColor);
       if (armorStyle === "dalton") {
-        // White shirt & red/gold school tie
         px(-1.5, -1, 3, 4, "#ffffff");
         px(-0.6, 0, 1.2, 3.5, "#dc2626");
       }
 
-      // Head & Face
       px(-3, -7, 6, 6, "#fde2c4");
       px(-2, -5, 1, 1.2, "#111"); px(1, -5, 1, 1.2, "#111");
 
-      // Gender Hair Variants
       if (gender === "Female") {
         px(-4, -7, 1.5, 7, hairColor);
         px(2.5, -7, 1.5, 7, hairColor);
@@ -1111,30 +1322,28 @@
         px(-3, -8, 6, 2, hairColor);
       }
 
-      // Class Headgear & Weapons
       if (charClass === "Wizard") {
-        px(-5, -8, 10, 1.5, "#312e81"); // Hat brim
-        px(-3, -12, 6, 4, "#312e81");   // Pointed wizard hat
-        px(5, -7, 1.3, 15, "#78350f");  // Staff
-        px(4.3, -9, 2.8, 2.5, wColor);  // Staff crystal
+        px(-5, -8, 10, 1.5, "#312e81");
+        px(-3, -12, 6, 4, "#312e81");
+        px(5, -7, 1.3, 15, "#78350f");
+        px(4.3, -9, 2.8, 2.5, wColor);
       } else if (charClass === "Warrior") {
-        px(-4, -9, 8, 2.5, "#94a3b8");  // Knight helmet
-        px(-6, 0, 3, 5, "#64748b");     // Shield
-        px(5, -6, 1.5, 10, wColor);     // Sword blade
-        px(4, 2, 3.5, 1.3, "#d4af37");  // Hilt
+        px(-4, -9, 8, 2.5, "#94a3b8");
+        px(-6, 0, 3, 5, "#64748b");
+        px(5, -6, 1.5, 10, wColor);
+        px(4, 2, 3.5, 1.3, "#d4af37");
       } else if (charClass === "Ninja") {
-        px(-3.5, -8, 7, 2.5, "#111827"); // Ninja cowl
-        px(-3.5, -3.5, 7, 2, "#111827"); // Face mask
-        px(-3.5, -7, 7, 1, "#ef4444");   // Red headband
-        px(5, -7, 1.2, 11, wColor);      // Katana
-      } else { // Fighter
-        px(-3.5, -7.5, 7, 1.4, "#ef4444"); // Martial arts headband
-        px(-5.5, 1, 2.5, 2.5, wColor);     // Left gauntlet
-        px(3.5, 1, 2.5, 2.5, wColor);      // Right gauntlet
+        px(-3.5, -8, 7, 2.5, "#111827");
+        px(-3.5, -3.5, 7, 2, "#111827");
+        px(-3.5, -7, 7, 1, "#ef4444");
+        px(5, -7, 1.2, 11, wColor);
+      } else {
+        px(-3.5, -7.5, 7, 1.4, "#ef4444");
+        px(-5.5, 1, 2.5, 2.5, wColor);
+        px(3.5, 1, 2.5, 2.5, wColor);
       }
     }
 
-    // BOSS YASUI: Barbarian dressed like a Japanese School Principal
     function drawBossYasui(x, y) {
       const s = 5;
       const bob = Math.sin(frame * 0.1) * 3;
@@ -1143,31 +1352,25 @@
         ctx.fillRect(Math.round(x + dx * s), Math.round(y + dy * s + bob), Math.round(w * s), Math.round(h * s));
       };
 
-      // Shadow
       ctx.fillStyle = "rgba(0,0,0,0.5)";
       ctx.beginPath(); ctx.ellipse(x, y + 10 * s, 10 * s, 4 * s, 0, 0, Math.PI * 2); ctx.fill();
 
-      // Principal Black Suit + White Shirt + Red Tie
       px(-6, -2, 12, 10, "#111827");
       px(-2, -2, 4, 6, "#ffffff");
       px(-0.8, -1, 1.6, 5.5, "#dc2626");
-      // Spiked Barbarian Pauldrons on shoulders!
       px(-8, -3, 3.5, 4, "#92400e"); px(-8.5, -5, 1.5, 2, "#e5e7eb");
       px(4.5, -3, 3.5, 4, "#92400e"); px(7, -5, 1.5, 2, "#e5e7eb");
 
-      // Head, Glasses & Stern Principal Mustache
       px(-4, -9, 8, 7, "#f1c27d");
-      px(-4, -10, 8, 2, "#4b5563"); // Silver-gray slicked hair
-      px(-3.2, -6.5, 2.6, 1.8, "#e0f2fe"); // Left glasses lens
-      px(0.6, -6.5, 2.6, 1.8, "#e0f2fe");  // Right glasses lens
-      px(-0.6, -6, 1.2, 0.7, "#111");      // Glasses bridge
-      px(-2, -3.8, 4, 1.1, "#374151");     // Mustache
+      px(-4, -10, 8, 2, "#4b5563");
+      px(-3.2, -6.5, 2.6, 1.8, "#e0f2fe");
+      px(0.6, -6.5, 2.6, 1.8, "#e0f2fe");
+      px(-0.6, -6, 1.2, 0.7, "#111");
+      px(-2, -3.8, 4, 1.1, "#374151");
 
-      // Giant Barbarian Battle Axe
       px(8, -10, 1.5, 18, "#78350f");
       px(6, -10, 5.5, 4.5, "#cbd5e1");
 
-      // Nameplate & HP bar
       const prog = state.gameState.mapProgress.boss || 0;
       const hp = Math.max(0, 3 - prog);
       drawSign(x, y - 62, `BOSS YASUI (HP ${hp}/3)`, "#ef4444");
@@ -1212,8 +1415,8 @@
         pctx, 60, 66,
         document.getElementById("in-class").value,
         document.getElementById("in-gender").value,
-        document.getElementById("in-teacher").checked,
-        state.gameState.equipped, 0
+        false,
+        createDefaultGameState().equipped, 0
       );
     }
 
@@ -1235,12 +1438,10 @@
       state.x = Math.max(42, Math.min(W - 42, state.x + dx));
       state.y = Math.max(48, Math.min(H - 42, state.y + dy));
 
-      // Keep hero out of center bonfire on Hub
       if (state.map === "hub" && Math.hypot(state.x - 480, state.y - 265) < 52) {
         state.x -= dx; state.y -= dy;
       }
 
-      // Check map portals
       for (const p of MAPS[state.map].portals) {
         if (Math.abs(state.x - p.x) < p.w / 2 && Math.abs(state.y - p.y) < p.h / 2) {
           enterMap(p.target);
@@ -1248,7 +1449,6 @@
         }
       }
 
-      // Show interact prompt if near NPC or Chest
       const near = getNearbyTarget();
       const hint = document.getElementById("interact-hint");
       if (near) {
