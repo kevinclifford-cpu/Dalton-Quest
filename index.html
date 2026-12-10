@@ -39,7 +39,7 @@
     #hud-bottom-left {
       bottom: 14px; left: 14px;
       display: flex; gap: 8px; flex-wrap: wrap;
-      pointer-events: auto; /* Enables clicking bottom buttons */
+      pointer-events: auto;
     }
     #hud-bottom-right { bottom: 14px; right: 14px; }
 
@@ -53,7 +53,7 @@
 
     .btn {
       pointer-events: auto;
-      font-family: inherit; font-size: 10px; padding: 10px 13px;
+      font-family: inherit; font-size: 10px; padding: 10px 12px;
       background: #233054; color: #fff; border: 2px solid #6c84c9;
       cursor: pointer; text-shadow: 1px 1px #000;
     }
@@ -64,6 +64,8 @@
     .btn-red:hover { background: #9e2a3a; }
     .btn-green { background: #1e6b3a; border-color: #6ede8a; }
     .btn-green:hover { background: #298a4c; }
+    .btn-purple { background: #4c1d95; border-color: #a78bfa; }
+    .btn-purple:hover { background: #6d28d9; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     /* TOAST & INTERACT PROMPT */
@@ -79,7 +81,7 @@
       color: #4ecdc4; padding: 10px 16px; font-size: 11px; display: none; cursor: pointer;
     }
 
-    /* DEAD-CENTERED MODALS (VERTICAL & HORIZONTAL) */
+    /* DEAD-CENTERED MODALS */
     .modal-bg {
       position: fixed; inset: 0;
       width: 100vw; height: 100vh;
@@ -91,7 +93,7 @@
     .modal-card {
       background: #141a2b; border: 4px solid #d4af37;
       box-shadow: 0 0 0 4px #080a10, 0 20px 50px rgba(0,0,0,0.9);
-      padding: 24px; width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto;
+      padding: 24px; width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto;
     }
     .modal-card h2 { color: #ffd166; font-size: 15px; margin: 0 0 14px 0; text-shadow: 2px 2px #000; }
     .modal-card p, .modal-card label { font-size: 10px; line-height: 1.7; color: #d5ddf5; }
@@ -103,7 +105,15 @@
       text-align: center;
       border-color: #ffd166;
     }
-    #quiz-title { font-size: 16px; margin-bottom: 18px; }
+    #quiz-title { font-size: 15px; margin-bottom: 10px; }
+    #quiz-progress-wrap {
+      width: 100%; height: 14px; background: #0b0f1a; border: 2px solid #4e5d87;
+      margin: 0 auto 14px auto; overflow: hidden;
+    }
+    #quiz-progress-fill {
+      height: 100%; width: 0%; background: linear-gradient(90deg, #ef4444, #f59e0b);
+      transition: width 0.3s;
+    }
     #quiz-prompt {
       font-size: 15px !important;
       line-height: 1.8 !important;
@@ -118,15 +128,11 @@
       margin: 10px 0; padding: 15px 18px;
       font-size: 13px; line-height: 1.5;
     }
-    #typing-ans {
-      font-size: 15px; padding: 14px; text-align: center;
-    }
+    #typing-ans { font-size: 15px; padding: 14px; text-align: center; }
 
     /* TEACHER NOTICE POPUP */
     #notice-modal { z-index: 70; }
-    #notice-modal .modal-card {
-      max-width: 540px; text-align: center; border-color: #4ade80;
-    }
+    #notice-modal .modal-card { max-width: 540px; text-align: center; border-color: #4ade80; }
     #notice-text {
       font-size: 13px !important; color: #fff !important;
       background: #0b0f1a; padding: 18px; border: 2px solid #4e5d87;
@@ -147,8 +153,13 @@
     }
     .item-row {
       display: flex; justify-content: space-between; align-items: center;
-      background: #0d1220; border: 2px solid #2e3959; padding: 8px 10px; margin: 6px 0;
-      font-size: 9px; gap: 8px;
+      background: #0d1220; border: 2px solid #2e3959; padding: 9px 10px; margin: 6px 0;
+      font-size: 9px; gap: 8px; flex-wrap: wrap;
+    }
+    .item-actions { display: flex; gap: 6px; align-items: center; }
+    .equipped-badge {
+      background: #1e6b3a; color: #fff; border: 1px solid #6ede8a;
+      padding: 4px 7px; font-size: 8px;
     }
     .tag-Common { color: #cbd5e1; }
     .tag-Uncommon { color: #4ade80; }
@@ -168,7 +179,7 @@
   <div id="toast"></div>
   <div id="interact-hint" onclick="triggerInteract()"></div>
 
-  <!-- TOP-LEFT HUD: Character Type, Rank, Period, Gold -->
+  <!-- TOP-LEFT HUD -->
   <div id="hud-top-left" class="hud" style="display:none;">
     <div class="hud-box">
       <div class="stat-title" id="hud-name">Hero</div>
@@ -182,7 +193,7 @@
     </div>
   </div>
 
-  <!-- TOP-RIGHT HUD: Current Map & Objective -->
+  <!-- TOP-RIGHT HUD -->
   <div id="hud-top-right" class="hud" style="display:none;">
     <div class="hud-box">
       <div class="stat-title" id="hud-map-name">Bonfire Field</div>
@@ -190,23 +201,25 @@
     </div>
   </div>
 
-  <!-- BOTTOM-LEFT HUD: Menus -->
+  <!-- BOTTOM-LEFT HUD: Main Menu -->
   <div id="hud-bottom-left" class="hud" style="display:none;">
-    <button class="btn btn-green" onclick="manualSave()">💾 Save</button>
-    <button class="btn" onclick="openBagModal()">🎒 Bag & Style</button>
-    <button class="btn btn-gold" onclick="openLeaderboardModal()">🏆 Ranks</button>
-    <button class="btn" id="btn-hub" onclick="enterMap('hub')">🔥 Hub</button>
-    <button class="btn btn-red" onclick="quitGame()">🚪 Quit</button>
+    <button class="btn btn-green" onclick="SFX.click(); manualSave()">💾 Save</button>
+    <button class="btn" onclick="SFX.click(); openBagModal()">🎒 Bag & Style</button>
+    <button class="btn btn-purple" onclick="SFX.click(); openShopModal('buy')">🏪 Dalton Goods</button>
+    <button class="btn btn-gold" onclick="SFX.click(); openLeaderboardModal()">🏆 Ranks</button>
+    <button class="btn" id="btn-hub" onclick="SFX.click(); enterMap('hub')">🔥 Hub</button>
+    <button class="btn" id="btn-sfx" onclick="toggleSFX()">🔊 SFX</button>
+    <button class="btn btn-red" onclick="SFX.click(); quitGame()">🚪 Quit</button>
   </div>
 
-  <!-- BOTTOM-RIGHT HUD: Controls -->
+  <!-- BOTTOM-RIGHT HUD -->
   <div id="hud-bottom-right" class="hud" style="display:none;">
     <div class="hud-box" style="padding:7px 10px; font-size:9px; color:#9fb3e6;">
       WASD / Arrows: Move | Space: Interact
     </div>
   </div>
 
-  <!-- LOGIN / CHARACTER CREATION MODAL (No Teacher Checkbox) -->
+  <!-- LOGIN MODAL -->
   <div id="login-modal" class="modal-bg" style="display:flex;">
     <div class="modal-card" style="max-width:680px;">
       <h2>⚔️ DALTON QUEST — HERO GATE</h2>
@@ -257,30 +270,31 @@
       </div>
 
       <div id="login-error" style="color:#ff6b6b; font-size:10px; min-height:16px; margin:6px 0;"></div>
-      <button id="btn-start" class="btn btn-gold" style="width:100%; padding:14px;" onclick="handleLogin()">ENTER DALTON QUEST</button>
+      <button id="btn-start" class="btn btn-gold" style="width:100%; padding:14px;" onclick="SFX.click(); handleLogin()">ENTER DALTON QUEST</button>
     </div>
   </div>
 
-  <!-- DEAD-CENTER LARGE QUIZ MODAL -->
+  <!-- MULTI-QUESTION CENTERED QUIZ MODAL -->
   <div id="quiz-modal" class="modal-bg">
     <div class="modal-card">
       <h2 id="quiz-title">Challenge</h2>
+      <div id="quiz-progress-wrap"><div id="quiz-progress-fill"></div></div>
       <p id="quiz-prompt"></p>
       <div id="quiz-body"></div>
-      <div id="quiz-feedback" style="font-size:12px; min-height:22px; margin:14px 0; line-height:1.6;"></div>
-      <div style="display:flex; justify-content:center; gap:14px; margin-top:10px;">
-        <button class="btn" onclick="showQuizHint()">💡 Hint</button>
-        <button class="btn btn-red" onclick="closeModal('quiz-modal')">Close</button>
+      <div id="quiz-feedback" style="font-size:12px; min-height:24px; margin:14px 0; line-height:1.6;"></div>
+      <div id="quiz-footer" style="display:flex; justify-content:center; gap:14px; margin-top:10px;">
+        <button class="btn" id="btn-quiz-hint" onclick="SFX.click(); showQuizHint()">💡 Hint</button>
+        <button class="btn btn-red" onclick="SFX.click(); closeQuizSession()">Leave Trial</button>
       </div>
     </div>
   </div>
 
-  <!-- TEACHER REWARD / REPRIMAND POP-UP MODAL -->
+  <!-- TEACHER REWARD / REPRIMAND POP-UP -->
   <div id="notice-modal" class="modal-bg">
     <div class="modal-card">
       <h2 id="notice-title">✨ MESSAGE FROM TEACHER K</h2>
       <p id="notice-text"></p>
-      <button class="btn btn-gold" style="padding:12px 28px;" onclick="closeModal('notice-modal')">OK!</button>
+      <button class="btn btn-gold" style="padding:12px 28px;" onclick="SFX.click(); closeModal('notice-modal')">OK!</button>
     </div>
   </div>
 
@@ -292,8 +306,8 @@
       <input id="chest-code-input" placeholder="e.g. DALTON-C1" style="text-align:center;" />
       <div id="chest-feedback" style="font-size:10px; min-height:24px; margin:8px 0; line-height:1.6;"></div>
       <div style="display:flex; gap:10px; justify-content:center;">
-        <button id="btn-open-chest" class="btn btn-gold" style="flex:1;" onclick="redeemTreasureCode()">Open Chest</button>
-        <button class="btn btn-red" onclick="closeModal('chest-modal')">Close</button>
+        <button id="btn-open-chest" class="btn btn-gold" style="flex:1;" onclick="SFX.click(); redeemTreasureCode()">Open Chest</button>
+        <button class="btn btn-red" onclick="SFX.click(); closeModal('chest-modal')">Close</button>
       </div>
     </div>
   </div>
@@ -301,20 +315,40 @@
   <!-- BAG & CUSTOMIZATION MODAL -->
   <div id="bag-modal" class="modal-bg">
     <div class="modal-card">
-      <h2>🎒 BAG, GEAR & APPEARANCE</h2>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 style="margin:0;">🎒 BAG, GEAR & STYLE</h2>
+        <span style="color:#ffd166; font-size:11px;" id="bag-gold-display">0 G</span>
+      </div>
       <div class="grid-2" style="margin-bottom:10px;">
         <div class="hud-box" style="background:#0d1220;">
           <div class="stat-row">Weapon: <span id="eq-weapon" style="color:#ffd166;">Starter</span></div>
           <div class="stat-row">Clothing: <span id="eq-armor" style="color:#4ecdc4;">Basic</span></div>
           <div class="stat-row">Hairstyle: <span id="eq-hair" style="color:#f472b6;">Classic</span></div>
+          <button class="btn" style="margin-top:8px; padding:6px 8px; font-size:8px;" onclick="SFX.click(); resetStarterGear()">Reset to Starter</button>
         </div>
         <div style="display:flex; align-items:center; justify-content:center; background:#0b0f1a; border:2px solid #39466b;">
           <canvas id="bagPreviewCanvas" width="120" height="100" style="image-rendering:pixelated;"></canvas>
         </div>
       </div>
-      <p style="margin:6px 0;">Inventory (Click Equip or Sell):</p>
+      <p style="margin:6px 0;">Your Items (Switch gear or sell for Gold):</p>
       <div id="bag-list"></div>
-      <button class="btn btn-red" style="margin-top:12px;" onclick="closeModal('bag-modal')">Close</button>
+      <button class="btn btn-red" style="margin-top:12px;" onclick="SFX.click(); closeModal('bag-modal')">Close</button>
+    </div>
+  </div>
+
+  <!-- DALTON GOODS SHOP MODAL -->
+  <div id="shop-modal" class="modal-bg">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 style="margin:0;">🏪 DALTON GOODS</h2>
+        <span style="color:#ffd166; font-size:12px;" id="shop-gold-display">0 G</span>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <button class="btn btn-gold" id="tab-shop-buy" onclick="SFX.click(); renderShop('buy')">Buy Gear & Style</button>
+        <button class="btn btn-green" id="tab-shop-sell" onclick="SFX.click(); renderShop('sell')">Sell My Items</button>
+        <button class="btn btn-red" style="margin-left:auto;" onclick="SFX.click(); closeModal('shop-modal')">Close</button>
+      </div>
+      <div id="shop-list"></div>
     </div>
   </div>
 
@@ -323,9 +357,9 @@
     <div class="modal-card">
       <h2>🏆 DALTON QUEST LEADERBOARD</h2>
       <div style="display:flex; gap:8px; margin-bottom:10px;">
-        <button class="btn btn-gold" onclick="loadBoard('')">All Periods</button>
-        <button class="btn" onclick="loadBoard(state.period)">My Period</button>
-        <button class="btn btn-red" style="margin-left:auto;" onclick="closeModal('board-modal')">Close</button>
+        <button class="btn btn-gold" onclick="SFX.click(); loadBoard('')">All Periods</button>
+        <button class="btn" onclick="SFX.click(); loadBoard(state.period)">My Period</button>
+        <button class="btn btn-red" style="margin-left:auto;" onclick="SFX.click(); closeModal('board-modal')">Close</button>
       </div>
       <div id="board-content">Loading...</div>
     </div>
@@ -334,36 +368,119 @@
   <script src="saveSystem.js"></script>
   <script>
     // =========================================================================
-    // 1. TREASURE LOOT TABLES & FALLBACK QUIZZES
+    // 1. 8-BIT WEB AUDIO SFX ENGINE (No external files needed)
+    // =========================================================================
+    const SFX = (() => {
+      let audioCtx = null;
+      let enabled = true;
+
+      function getCtx() {
+        if (!enabled) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      }
+
+      function tone(freq, dur, type = "square", vol = 0.08, delay = 0) {
+        const c = getCtx();
+        if (!c) return;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, c.currentTime + delay);
+        gain.gain.setValueAtTime(vol, c.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + delay + dur);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(c.currentTime + delay);
+        osc.stop(c.currentTime + delay + dur);
+      }
+
+      return {
+        isEnabled: () => enabled,
+        toggle: () => { enabled = !enabled; return enabled; },
+        click: () => tone(660, 0.05, "square", 0.05),
+        step: () => tone(135 + Math.random() * 25, 0.035, "triangle", 0.04),
+        equip: () => { tone(523, 0.06, "square", 0.07, 0); tone(784, 0.09, "square", 0.07, 0.06); },
+        coin: () => { tone(987, 0.07, "square", 0.08, 0); tone(1318, 0.16, "square", 0.08, 0.07); },
+        portal: () => { tone(330, 0.07, "sine", 0.08, 0); tone(494, 0.07, "sine", 0.08, 0.06); tone(659, 0.12, "sine", 0.08, 0.12); },
+        correct: () => { tone(523, 0.08, "square", 0.08, 0); tone(659, 0.08, "square", 0.08, 0.08); tone(784, 0.14, "square", 0.08, 0.16); },
+        wrong: () => { tone(220, 0.12, "sawtooth", 0.09, 0); tone(165, 0.22, "sawtooth", 0.09, 0.12); },
+        chest: () => {
+          [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.11, "square", 0.08, i * 0.08));
+        },
+        victory: () => {
+          [[523,0],[659,0.1],[784,0.2],[1046,0.3],[784,0.42],[1046,0.52]].forEach(([f, d]) =>
+            tone(f, 0.14, "square", 0.09, d)
+          );
+        },
+        notice: () => { tone(587, 0.09, "triangle", 0.1, 0); tone(880, 0.18, "triangle", 0.1, 0.1); }
+      };
+    })();
+
+    function toggleSFX() {
+      const on = SFX.toggle();
+      document.getElementById("btn-sfx").textContent = on ? "🔊 SFX" : "🔇 Muted";
+      if (on) SFX.click();
+    }
+
+    // =========================================================================
+    // 2. LOOT TABLES, DALTON GOODS CATALOG & FALLBACK QUIZZES
     // =========================================================================
     const LOOT_TABLES = {
       "Common": [
-        { name: "Wooden Pencils", type: "trinket", rarity: "Common" },
-        { name: "Hydro Water Bottle", type: "trinket", rarity: "Common" },
-        { name: "Canvas Backpack", type: "trinket", rarity: "Common" },
+        { name: "Wooden Pencils", type: "trinket", rarity: "Common", value: 15 },
+        { name: "Hydro Water Bottle", type: "trinket", rarity: "Common", value: 15 },
+        { name: "Canvas Backpack", type: "trinket", rarity: "Common", value: 20 },
         { name: "Small Pouch of Gold", type: "gold", amount: 30, rarity: "Common" },
-        { name: "Basic Adventurer Tunic", type: "armor", style: "basic", rarity: "Common" }
+        { name: "Basic Adventurer Tunic", type: "armor", style: "basic", rarity: "Common", value: 20 }
       ],
       "Uncommon": [
-        { name: "Tempered Steel Weapon", type: "weapon", tier: 1, rarity: "Uncommon" },
-        { name: "Spiky Silver Hair", type: "hair", color: "#cbd5e1", rarity: "Uncommon" },
-        { name: "Crimson Wave Hair", type: "hair", color: "#ef4444", rarity: "Uncommon" },
+        { name: "Tempered Steel Weapon", type: "weapon", tier: 1, rarity: "Uncommon", value: 45 },
+        { name: "Spiky Silver Hair", type: "hair", color: "#cbd5e1", rarity: "Uncommon", value: 40 },
+        { name: "Crimson Wave Hair", type: "hair", color: "#ef4444", rarity: "Uncommon", value: 40 },
         { name: "Medium Bag of Gold", type: "gold", amount: 90, rarity: "Uncommon" },
-        { name: "Upgraded Knight Cloak", type: "armor", style: "upgraded", rarity: "Uncommon" }
+        { name: "Upgraded Knight Cloak", type: "armor", style: "upgraded", rarity: "Uncommon", value: 50 }
       ],
       "Rare": [
         { name: "Large Chest of Gold", type: "gold", amount: 220, rarity: "Rare" },
-        { name: "Runic Arcane Weapon", type: "weapon", tier: 2, rarity: "Rare" },
-        { name: "Royal Sapphire Armor", type: "armor", style: "rare", rarity: "Rare" },
+        { name: "Runic Arcane Weapon", type: "weapon", tier: 2, rarity: "Rare", value: 110 },
+        { name: "Royal Sapphire Armor", type: "armor", style: "rare", rarity: "Rare", value: 120 },
         { name: "Dazzling Ruby (Worth 440G)", type: "ruby", value: 440, rarity: "Rare" }
       ],
       "Extremely Rare": [
         { name: "Dragon Hoard of Gold", type: "gold", amount: 880, rarity: "Extremely Rare" },
-        { name: "Legendary Mythril Weapon", type: "weapon", tier: 3, rarity: "Extremely Rare" },
-        { name: "Legendary Dragonscale Armor", type: "armor", style: "legendary", rarity: "Extremely Rare" },
-        { name: "Legendary Dalton Tokyo Uniform", type: "armor", style: "dalton", rarity: "Extremely Rare" }
+        { name: "Legendary Mythril Weapon", type: "weapon", tier: 3, rarity: "Extremely Rare", value: 350 },
+        { name: "Legendary Dragonscale Armor", type: "armor", style: "legendary", rarity: "Extremely Rare", value: 350 },
+        { name: "Legendary Dalton Tokyo Uniform", type: "armor", style: "dalton", rarity: "Extremely Rare", value: 400 }
       ]
     };
+
+    const DALTON_GOODS_SHOP = [
+      { name: "Lucky Dalton Pencil Set", type: "trinket", rarity: "Common", price: 30, desc: "Classic classroom charm" },
+      { name: "Emerald Hair Dye", type: "hair", color: "#10b981", rarity: "Uncommon", price: 60, desc: "Equip in Bag for green hair" },
+      { name: "Golden Blonde Hair", type: "hair", color: "#facc15", rarity: "Uncommon", price: 60, desc: "Equip in Bag for gold hair" },
+      { name: "Midnight Blue Hair", type: "hair", color: "#3b82f6", rarity: "Uncommon", price: 60, desc: "Equip in Bag for blue hair" },
+      { name: "Tempered Steel Weapon", type: "weapon", tier: 1, rarity: "Uncommon", price: 95, desc: "Upgraded steel class weapon" },
+      { name: "Upgraded Knight Cloak", type: "armor", style: "upgraded", rarity: "Uncommon", price: 110, desc: "Emerald-trimmed cloak" },
+      { name: "Runic Arcane Weapon", type: "weapon", tier: 2, rarity: "Rare", price: 240, desc: "Glowing azure rune weapon" },
+      { name: "Royal Sapphire Armor", type: "armor", style: "rare", rarity: "Rare", price: 260, desc: "Noble royal blue armor" },
+      { name: "Legendary Mythril Weapon", type: "weapon", tier: 3, rarity: "Extremely Rare", price: 650, desc: "Golden legendary weapon" },
+      { name: "Legendary Dalton Tokyo Uniform", type: "armor", style: "dalton", rarity: "Extremely Rare", price: 800, desc: "Iconic Dalton Tokyo blazer & tie" }
+    ];
+
+    function getSellValue(item) {
+      if (!item) return 10;
+      if (typeof item.value === "number") return item.value;
+      if (typeof item.price === "number") return Math.max(10, Math.floor(item.price * 0.5));
+      if (item.rarity === "Extremely Rare") return 350;
+      if (item.rarity === "Rare") return 110;
+      if (item.rarity === "Uncommon") return 45;
+      return 15;
+    }
 
     const FALLBACK_QUIZZES = [
       { id: "W01", path: "Word", type: "typing", prompt: "Type the English word for: 図書館 (a place with many books)", choices: [], answer: "library", hint: "Starts with L" },
@@ -378,7 +495,7 @@
     ];
 
     // =========================================================================
-    // 2. GAME STATE & MAP DEFINITIONS
+    // 3. GAME STATE & MAPS
     // =========================================================================
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
@@ -387,9 +504,8 @@
     let quizzes = [...FALLBACK_QUIZZES];
     let keys = {};
     let frame = 0;
-    let currentQuiz = null;
-    let currentQuizContext = null;
     let noticePollTimer = null;
+    let quizSession = null; // Holds multi-question queue
 
     function createDefaultGameState() {
       return {
@@ -416,9 +532,9 @@
         name: "Bonfire Field (Hub)",
         spawn: { x: 480, y: 395 },
         portals: [
-          { x: 38, y: 270, w: 60, h: 110, target: "word", label: "← WORD QUEST" },
-          { x: 480, y: 36, w: 120, h: 55, target: "grammar", label: "↑ GRAMMAR QUEST" },
-          { x: 922, y: 270, w: 60, h: 110, target: "boss", label: "→ BOSS: YASUI" }
+          { x: 38, y: 270, w: 60, h: 110, target: "word" },
+          { x: 480, y: 36, w: 120, h: 55, target: "grammar" },
+          { x: 922, y: 270, w: 60, h: 110, target: "boss" }
         ],
         npcs: [
           { id: "guide", x: 335, y: 355, name: "Camp Herald", role: "guide", msg: "West: Word Quest (Easy) | North: Grammar Dungeon (Medium) | East: Principal Yasui (Hard)!" }
@@ -452,8 +568,10 @@
     };
 
     // =========================================================================
-    // 3. LOGIN, QUIT, NOTICES & CLOUD SYNC
+    // 4. LOGIN, QUIT, NOTICES & CLOUD SYNC
     // =========================================================================
+    function getTotalGold() { return Math.max(0, state.gold + state.pendingGold); }
+
     function showToast(msg, duration = 3500) {
       const el = document.getElementById("toast");
       el.textContent = msg;
@@ -464,6 +582,7 @@
 
     function showTeacherNoticePopup(msg) {
       if (!msg || !msg.trim()) return;
+      SFX.notice();
       const isReprimand = msg.includes("⚠️") || msg.toLowerCase().includes("deduct");
       const card = document.querySelector("#notice-modal .modal-card");
       card.style.borderColor = isReprimand ? "#ff6b6b" : "#4ade80";
@@ -549,7 +668,6 @@
         enterMap("hub");
         updateHUD();
 
-        // Check for teacher rewards/reprimands automatically every 45s
         clearInterval(noticePollTimer);
         noticePollTimer = setInterval(() => {
           if (state.loggedIn && !anyModalOpen()) syncNow(false);
@@ -571,7 +689,7 @@
       ["hud-top-left", "hud-top-right", "hud-bottom-left", "hud-bottom-right"].forEach(hid => {
         document.getElementById(hid).style.display = "none";
       });
-      ["quiz-modal", "chest-modal", "bag-modal", "board-modal", "notice-modal"].forEach(closeModal);
+      ["quiz-modal", "chest-modal", "bag-modal", "shop-modal", "board-modal", "notice-modal"].forEach(closeModal);
       document.getElementById("interact-hint").style.display = "none";
       document.getElementById("in-pin").value = "";
       document.getElementById("btn-start").disabled = false;
@@ -629,7 +747,7 @@
       document.getElementById("hud-class").textContent = state.role === "Teacher" ? "Glowing White Mage" : `${state.charClass} (${state.gender})`;
       document.getElementById("hud-rank").textContent = `Rank ${state.level} / 100 | Period ${state.period}`;
       document.getElementById("hud-xp-text").textContent = `${state.xp + state.pendingXp} XP`;
-      document.getElementById("hud-gold").textContent = `${state.gold + state.pendingGold} G`;
+      document.getElementById("hud-gold").textContent = `${getTotalGold()} G`;
 
       const pct = state.level >= 100 ? 100 : (((state.xp + state.pendingXp) % 50) / 50) * 100;
       document.getElementById("hud-xp-fill").style.width = `${pct}%`;
@@ -649,6 +767,7 @@
     }
 
     function enterMap(mapKey) {
+      SFX.portal();
       state.map = mapKey;
       state.x = MAPS[mapKey].spawn.x;
       state.y = MAPS[mapKey].spawn.y;
@@ -657,7 +776,7 @@
     }
 
     // =========================================================================
-    // 4. INTERACTIONS, QUIZZES & TREASURE CHESTS
+    // 5. MULTI-QUESTION QUIZ SESSION & TREASURE CHESTS
     // =========================================================================
     function getNearbyTarget() {
       const m = MAPS[state.map];
@@ -678,16 +797,20 @@
       if (target.type === "npc") {
         const npc = target.data;
         if (npc.role === "guide") {
+          SFX.click();
           showToast(npc.msg, 6000);
         } else {
-          openQuizModal(MAPS[state.map], npc);
+          SFX.click();
+          startQuizSession(MAPS[state.map], npc);
         }
       } else if (target.type === "chest") {
         const m = MAPS[state.map];
         const prog = state.gameState.mapProgress[state.map] || 0;
         if (prog < m.goal && state.role !== "Teacher") {
+          SFX.wrong();
           showToast(`Locked! Defeat ${m.goal - prog} more trial(s) to unlock this chest.`, 3500);
         } else {
+          SFX.click();
           document.getElementById("chest-code-input").value = "";
           document.getElementById("chest-feedback").textContent = "";
           document.getElementById("chest-modal").style.display = "flex";
@@ -695,36 +818,73 @@
       }
     }
 
-    function openQuizModal(mapDef, npc) {
+    function startQuizSession(mapDef, npc) {
       let pool = quizzes.filter(q => q.path.toLowerCase() === mapDef.pathKey.toLowerCase());
-      if (mapDef.pathKey === "Boss" && pool.length === 0) pool = quizzes;
-      if (pool.length === 0) pool = FALLBACK_QUIZZES;
+      if (mapDef.pathKey === "Boss" && pool.length === 0) pool = [...quizzes];
+      if (pool.length === 0) pool = [...FALLBACK_QUIZZES];
 
-      currentQuiz = pool[Math.floor(Math.random() * pool.length)];
-      currentQuizContext = { mapDef, npc };
+      // Shuffle questions so they don't repeat back-to-back
+      const shuffled = [...pool].sort(() => Math.random() - 0.5);
+      const currentProg = state.gameState.mapProgress[state.map] || 0;
+      const needed = currentProg < mapDef.goal ? (mapDef.goal - currentProg) : mapDef.goal;
 
-      document.getElementById("quiz-title").textContent = `${npc.name} — ${mapDef.difficulty} (+${mapDef.xpReward} XP)`;
-      document.getElementById("quiz-prompt").textContent = currentQuiz.prompt;
+      const queue = [];
+      for (let i = 0; i < needed; i++) {
+        queue.push(shuffled[i % shuffled.length]);
+      }
+
+      quizSession = {
+        mapDef,
+        npc,
+        queue,
+        index: 0,
+        earnedXp: 0,
+        earnedGold: 0,
+        locked: false
+      };
+
+      document.getElementById("btn-quiz-hint").style.display = "inline-block";
+      document.getElementById("quiz-modal").style.display = "flex";
+      renderCurrentQuestion();
+    }
+
+    function renderCurrentQuestion() {
+      if (!quizSession) return;
+      const { mapDef, npc, queue, index } = quizSession;
+      const q = queue[index];
+      const total = queue.length;
+
+      const isBoss = state.map === "boss";
+      document.getElementById("quiz-title").textContent = isBoss
+        ? `⚔️ ${npc.name} — Question ${index + 1} / ${total} (Hard)`
+        : `${npc.name} — Question ${index + 1} / ${total} (${mapDef.difficulty})`;
+
+      const pct = Math.round((index / total) * 100);
+      document.getElementById("quiz-progress-fill").style.width = `${pct}%`;
+      document.getElementById("quiz-prompt").textContent = q.prompt;
       document.getElementById("quiz-feedback").textContent = "";
 
       const body = document.getElementById("quiz-body");
       body.innerHTML = "";
 
-      if (currentQuiz.type === "typing" || !currentQuiz.choices || currentQuiz.choices.length === 0) {
-        body.innerHTML = `
-          <input id="typing-ans" placeholder="Type your English answer..." autocomplete="off" />
-          <button class="btn btn-green choice-btn" onclick="submitTypingAnswer()">Submit Answer</button>
-        `;
-        setTimeout(() => {
-          const inp = document.getElementById("typing-ans");
-          if (inp) {
-            inp.focus();
-            inp.onkeydown = (e) => { if (e.key === "Enter") submitTypingAnswer(); };
-          }
-        }, 60);
+      if (q.type === "typing" || !q.choices || q.choices.length === 0) {
+        const inp = document.createElement("input");
+        inp.id = "typing-ans";
+        inp.placeholder = "Type your English answer...";
+        inp.autocomplete = "off";
+        inp.onkeydown = (e) => { if (e.key === "Enter") submitTypingAnswer(); };
+
+        const submitBtn = document.createElement("button");
+        submitBtn.className = "btn btn-green choice-btn";
+        submitBtn.textContent = "Submit Answer";
+        submitBtn.onclick = submitTypingAnswer;
+
+        body.appendChild(inp);
+        body.appendChild(submitBtn);
+        setTimeout(() => inp.focus(), 50);
       } else {
         const letters = ["A", "B", "C", "D"];
-        currentQuiz.choices.forEach((choice, idx) => {
+        q.choices.forEach((choice, idx) => {
           const btn = document.createElement("button");
           btn.className = "btn choice-btn";
           btn.textContent = `${letters[idx]}) ${choice}`;
@@ -732,7 +892,6 @@
           body.appendChild(btn);
         });
       }
-      document.getElementById("quiz-modal").style.display = "flex";
     }
 
     function submitTypingAnswer() {
@@ -742,43 +901,77 @@
     }
 
     function showQuizHint() {
-      if (!currentQuiz) return;
+      if (!quizSession) return;
+      const q = quizSession.queue[quizSession.index];
       const fb = document.getElementById("quiz-feedback");
       fb.style.color = "#60a5fa";
-      fb.textContent = "Hint: " + (currentQuiz.hint || "Check your Eiken 3 grammar and spelling!");
+      fb.textContent = "Hint: " + (q.hint || "Check your Eiken 3 grammar and spelling!");
     }
 
     async function gradeAnswer(studentAns) {
-      if (!currentQuiz || !currentQuizContext) return;
+      if (!quizSession || quizSession.locked) return;
+      const q = quizSession.queue[quizSession.index];
       const fb = document.getElementById("quiz-feedback");
-      const correct = currentQuiz.answer.trim().toLowerCase();
+      const correct = q.answer.trim().toLowerCase();
       const given = String(studentAns || "").trim().toLowerCase();
 
       if (given === correct) {
-        const m = currentQuizContext.mapDef;
+        quizSession.locked = true;
+        const m = quizSession.mapDef;
         state.pendingXp += m.xpReward;
         state.pendingGold += m.goldReward;
+        quizSession.earnedXp += m.xpReward;
+        quizSession.earnedGold += m.goldReward;
         state.gameState.mapProgress[state.map] = (state.gameState.mapProgress[state.map] || 0) + 1;
-
-        fb.style.color = "#4ade80";
-        fb.textContent = `CORRECT! +${m.xpReward} XP & +${m.goldReward} Gold!`;
         updateHUD();
-        await syncNow(false);
-        setTimeout(() => closeModal("quiz-modal"), 1000);
+
+        quizSession.index++;
+        const done = quizSession.index >= quizSession.queue.length;
+
+        if (!done) {
+          SFX.correct();
+          fb.style.color = "#4ade80";
+          fb.textContent = `CORRECT! +${m.xpReward} XP & +${m.goldReward}G — Next question...`;
+          setTimeout(() => {
+            if (!quizSession) return;
+            quizSession.locked = false;
+            renderCurrentQuestion();
+          }, 850);
+        } else {
+          SFX.victory();
+          document.getElementById("quiz-progress-fill").style.width = "100%";
+          document.getElementById("quiz-prompt").textContent = state.map === "boss"
+            ? "🏆 YOU DEFEATED PRINCIPAL YASUI! The Volcano Treasure Chest is now UNLOCKED!"
+            : "🎉 TRIAL COMPLETE! You earned all rewards and unlocked the map's Treasure Chest!";
+          document.getElementById("quiz-body").innerHTML = "";
+          document.getElementById("btn-quiz-hint").style.display = "none";
+          fb.style.color = "#ffd166";
+          fb.textContent = `Total Earned: +${quizSession.earnedXp} XP & +${quizSession.earnedGold} Gold! Saving...`;
+          await syncNow(false);
+          fb.textContent = `Total Earned: +${quizSession.earnedXp} XP & +${quizSession.earnedGold} Gold! (Saved!)`;
+        }
       } else {
+        SFX.wrong();
         fb.style.color = "#ff6b6b";
-        fb.textContent = `Not quite! Hint: ${currentQuiz.hint || "Try again!"}`;
+        fb.textContent = `Not quite! Hint: ${q.hint || "Try again!"}`;
         logMistake({
           studentId: state.studentId,
           heroName: state.heroName,
           period: state.period,
-          questionId: currentQuiz.id,
-          path: currentQuiz.path,
-          prompt: currentQuiz.prompt,
+          questionId: q.id,
+          path: q.path,
+          prompt: q.prompt,
           studentAnswer: studentAns || "(blank)",
-          correctAnswer: currentQuiz.answer
+          correctAnswer: q.answer
         });
       }
+    }
+
+    async function closeQuizSession() {
+      const hadEarnings = quizSession && (quizSession.earnedXp > 0 || quizSession.earnedGold > 0);
+      quizSession = null;
+      closeModal("quiz-modal");
+      if (hadEarnings) await syncNow(false);
     }
 
     async function redeemTreasureCode() {
@@ -787,6 +980,7 @@
       if (!code) return;
 
       if (state.gameState.usedCodes.includes(code)) {
+        SFX.wrong();
         fb.style.color = "#ff6b6b";
         fb.textContent = "You have already used this treasure code!";
         return;
@@ -799,6 +993,7 @@
       try {
         const res = await checkTreasureCode(code);
         if (res.status !== "ok") {
+          SFX.wrong();
           fb.style.color = "#ff6b6b";
           fb.textContent = res.message || "Invalid code.";
           document.getElementById("btn-open-chest").disabled = false;
@@ -807,9 +1002,10 @@
 
         const rarity = LOOT_TABLES[res.rarity] ? res.rarity : "Common";
         const pool = LOOT_TABLES[rarity];
-        const reward = pool[Math.floor(Math.random() * pool.length)];
+        const reward = Object.assign({}, pool[Math.floor(Math.random() * pool.length)]);
 
         state.gameState.usedCodes.push(code);
+        SFX.chest();
         if (reward.type === "gold") {
           state.pendingGold += reward.amount;
           fb.style.color = "#ffd166";
@@ -817,7 +1013,7 @@
         } else {
           state.gameState.inventory.push(reward);
           fb.style.color = "#4ade80";
-          fb.textContent = `[${rarity}] Obtained: ${reward.name}! Check your Bag to equip or sell it.`;
+          fb.textContent = `[${rarity}] Obtained: ${reward.name}! Equip or sell it in your Bag.`;
         }
         await syncNow(false);
       } catch (e) {
@@ -828,15 +1024,24 @@
     }
 
     // =========================================================================
-    // 5. BAG & LEADERBOARD MODALS
+    // 6. BAG & DALTON GOODS SHOP
     // =========================================================================
     function openBagModal() {
       renderBag();
       document.getElementById("bag-modal").style.display = "flex";
     }
 
+    function isItemEquipped(item) {
+      const eq = state.gameState.equipped;
+      if (item.type === "weapon") return eq.weapon === item.name;
+      if (item.type === "armor") return eq.armor === item.name;
+      if (item.type === "hair") return eq.hair === item.name;
+      return false;
+    }
+
     function renderBag() {
       const eq = state.gameState.equipped;
+      document.getElementById("bag-gold-display").textContent = `${getTotalGold()} G`;
       document.getElementById("eq-weapon").textContent = eq.weapon;
       document.getElementById("eq-armor").textContent = eq.armor;
       document.getElementById("eq-hair").textContent = eq.hair;
@@ -848,23 +1053,48 @@
 
       const list = document.getElementById("bag-list");
       const inv = state.gameState.inventory || [];
+      list.innerHTML = "";
+
       if (!inv.length) {
-        list.innerHTML = `<p style="color:#8899bb;">No treasure yet! Clear a map and use a Teacher Code to open chests.</p>`;
+        list.innerHTML = `<p style="color:#8899bb;">Your bag is empty! Visit <strong>Dalton Goods</strong> or open a Treasure Chest.</p>`;
         return;
       }
 
-      list.innerHTML = "";
       inv.forEach((item, idx) => {
         const row = document.createElement("div");
         row.className = "item-row";
+
+        const label = document.createElement("span");
         const tagClass = "tag-" + String(item.rarity || "Common").replace(/\s+/g, "");
-        let actionBtn = "";
+        label.innerHTML = `<strong class="${tagClass}">[${item.rarity || "Common"}]</strong> ${item.name}`;
+
+        const actions = document.createElement("div");
+        actions.className = "item-actions";
+
         if (item.type === "weapon" || item.type === "armor" || item.type === "hair") {
-          actionBtn = `<button class="btn btn-green" onclick="equipItem(${idx})">Equip</button>`;
-        } else if (item.type === "ruby") {
-          actionBtn = `<button class="btn btn-gold" onclick="sellRuby(${idx})">Sell (+${item.value}G)</button>`;
+          if (isItemEquipped(item)) {
+            const badge = document.createElement("span");
+            badge.className = "equipped-badge";
+            badge.textContent = "EQUIPPED";
+            actions.appendChild(badge);
+          } else {
+            const eqBtn = document.createElement("button");
+            eqBtn.className = "btn btn-green";
+            eqBtn.textContent = "Equip";
+            eqBtn.addEventListener("click", () => equipItem(idx));
+            actions.appendChild(eqBtn);
+          }
         }
-        row.innerHTML = `<span><strong class="${tagClass}">[${item.rarity}]</strong> ${item.name}</span>${actionBtn}`;
+
+        const sellVal = getSellValue(item);
+        const sellBtn = document.createElement("button");
+        sellBtn.className = "btn btn-gold";
+        sellBtn.textContent = `Sell (+${sellVal}G)`;
+        sellBtn.addEventListener("click", () => sellInventoryItem(idx, "bag"));
+        actions.appendChild(sellBtn);
+
+        row.appendChild(label);
+        row.appendChild(actions);
         list.appendChild(row);
       });
     }
@@ -876,18 +1106,119 @@
       if (item.type === "weapon") { eq.weapon = item.name; eq.weaponTier = item.tier || 1; }
       if (item.type === "armor") { eq.armor = item.name; eq.armorStyle = item.style || "basic"; }
       if (item.type === "hair") { eq.hair = item.name; eq.hairColor = item.color || "#4a2c2a"; }
+      SFX.equip();
       renderBag();
+      showToast(`Equipped ${item.name}!`, 2000);
       syncNow(false);
     }
 
-    async function sellRuby(idx) {
-      const item = state.gameState.inventory[idx];
-      if (!item || item.type !== "ruby") return;
-      state.gameState.inventory.splice(idx, 1);
-      state.pendingGold += item.value;
+    function resetStarterGear() {
+      state.gameState.equipped = {
+        weapon: "Starter", weaponTier: 0,
+        armor: "Basic", armorStyle: "basic",
+        hair: "Classic", hairColor: "#4a2c2a"
+      };
+      SFX.equip();
       renderBag();
+      showToast("Switched back to Starter appearance.", 2000);
+      syncNow(false);
+    }
+
+    async function sellInventoryItem(idx, sourceView) {
+      const item = state.gameState.inventory[idx];
+      if (!item) return;
+      const sellVal = getSellValue(item);
+
+      // If selling an equipped item, reset that slot to Starter
+      const eq = state.gameState.equipped;
+      if (item.type === "weapon" && eq.weapon === item.name) { eq.weapon = "Starter"; eq.weaponTier = 0; }
+      if (item.type === "armor" && eq.armor === item.name) { eq.armor = "Basic"; eq.armorStyle = "basic"; }
+      if (item.type === "hair" && eq.hair === item.name) { eq.hair = "Classic"; eq.hairColor = "#4a2c2a"; }
+
+      state.gameState.inventory.splice(idx, 1);
+      state.pendingGold += sellVal;
+      SFX.coin();
+      updateHUD();
+      if (sourceView === "bag") renderBag();
+      if (sourceView === "shop") renderShop("sell");
+      showToast(`Sold ${item.name} for +${sellVal} Gold!`, 2500);
       await syncNow(false);
-      showToast(`Sold Ruby for +${item.value} Gold!`);
+    }
+
+    function openShopModal(tab = "buy") {
+      document.getElementById("shop-modal").style.display = "flex";
+      renderShop(tab);
+    }
+
+    function renderShop(tab) {
+      document.getElementById("shop-gold-display").textContent = `${getTotalGold()} G`;
+      const list = document.getElementById("shop-list");
+      list.innerHTML = "";
+
+      if (tab === "buy") {
+        DALTON_GOODS_SHOP.forEach(goods => {
+          const row = document.createElement("div");
+          row.className = "item-row";
+
+          const tagClass = "tag-" + goods.rarity.replace(/\s+/g, "");
+          const info = document.createElement("div");
+          info.innerHTML = `
+            <div><strong class="${tagClass}">[${goods.rarity}]</strong> ${goods.name}</div>
+            <div style="color:#94a3b8; font-size:8px; margin-top:4px;">${goods.desc}</div>
+          `;
+
+          const buyBtn = document.createElement("button");
+          const canAfford = getTotalGold() >= goods.price;
+          buyBtn.className = canAfford ? "btn btn-gold" : "btn";
+          buyBtn.textContent = `Buy (${goods.price}G)`;
+          buyBtn.disabled = !canAfford;
+          buyBtn.addEventListener("click", () => buyShopItem(goods));
+
+          row.appendChild(info);
+          row.appendChild(buyBtn);
+          list.appendChild(row);
+        });
+      } else {
+        const inv = state.gameState.inventory || [];
+        if (!inv.length) {
+          list.innerHTML = `<p style="color:#8899bb;">You have no items to sell.</p>`;
+          return;
+        }
+        inv.forEach((item, idx) => {
+          const row = document.createElement("div");
+          row.className = "item-row";
+          const tagClass = "tag-" + String(item.rarity || "Common").replace(/\s+/g, "");
+          const sellVal = getSellValue(item);
+
+          const info = document.createElement("span");
+          info.innerHTML = `<strong class="${tagClass}">[${item.rarity || "Common"}]</strong> ${item.name}`;
+
+          const sellBtn = document.createElement("button");
+          sellBtn.className = "btn btn-green";
+          sellBtn.textContent = `Sell (+${sellVal}G)`;
+          sellBtn.addEventListener("click", () => sellInventoryItem(idx, "shop"));
+
+          row.appendChild(info);
+          row.appendChild(sellBtn);
+          list.appendChild(row);
+        });
+      }
+    }
+
+    async function buyShopItem(goods) {
+      if (getTotalGold() < goods.price) {
+        SFX.wrong();
+        showToast("Not enough Gold!", 2000);
+        return;
+      }
+      state.pendingGold -= goods.price;
+      const newItem = Object.assign({}, goods);
+      state.gameState.inventory.push(newItem);
+      SFX.coin();
+      updateHUD();
+      renderShop("buy");
+      showToast(`Bought ${goods.name}! Equip it in Bag & Style.`, 3000);
+      await syncNow(false);
     }
 
     function openLeaderboardModal() {
@@ -925,15 +1256,14 @@
 
     function closeModal(id) { document.getElementById(id).style.display = "none"; }
     function anyModalOpen() {
-      return ["login-modal", "quiz-modal", "chest-modal", "bag-modal", "board-modal", "notice-modal"]
+      return ["login-modal", "quiz-modal", "chest-modal", "bag-modal", "shop-modal", "board-modal", "notice-modal"]
         .some(id => document.getElementById(id).style.display === "flex");
     }
 
     // =========================================================================
-    // 6. DETAILED 16-BIT BACKGROUNDS & 8-BIT SPRITE RENDERING
+    // 7. DETAILED 16-BIT BACKGROUNDS & 8-BIT SPRITE RENDERING
     // =========================================================================
     function draw16BitHub() {
-      // Rich layered meadow gradient
       const g = ctx.createRadialGradient(480, 270, 50, 480, 270, 580);
       g.addColorStop(0, "#438a3e");
       g.addColorStop(0.55, "#2b612e");
@@ -941,7 +1271,6 @@
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
 
-      // Grass texture tufts & wildflowers
       const flowers = [
         [150,150,"#fde047"],[210,185,"#f472b6"],[310,145,"#fff"],[640,150,"#60a5fa"],
         [750,180,"#fde047"],[820,140,"#f472b6"],[190,390,"#fff"],[285,435,"#fde047"],
@@ -952,7 +1281,6 @@
         ctx.fillStyle = col; ctx.fillRect(fx, fy, 4, 4);
       });
 
-      // Cobblestone crossroads with border stones
       ctx.fillStyle = "#6e5638";
       ctx.fillRect(0, 228, W, 84);
       ctx.fillRect(434, 0, 92, 305);
@@ -960,7 +1288,6 @@
       ctx.fillRect(0, 238, W, 64);
       ctx.fillRect(444, 0, 72, 295);
 
-      // Stepping stones along paths
       ctx.fillStyle = "#8a6d45";
       for (let x = 20; x < W; x += 48) {
         ctx.fillRect(x, 246, 22, 12);
@@ -971,7 +1298,6 @@
         ctx.fillRect(486, y + 16, 20, 14);
       }
 
-      // Ancient stone ruins / pillars flanking the northern path
       [[385, 115], [575, 115]].forEach(([px, py]) => {
         ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fillRect(px - 14, py + 24, 34, 10);
         ctx.fillStyle = "#64748b"; ctx.fillRect(px - 12, py - 24, 24, 52);
@@ -979,7 +1305,6 @@
         ctx.fillStyle = "#475569"; ctx.fillRect(px - 16, py + 22, 32, 8);
       });
 
-      // Sitting logs around the bonfire plaza
       ctx.fillStyle = "#5c3317";
       ctx.fillRect(365, 295, 42, 12);
       ctx.fillRect(555, 295, 42, 12);
@@ -987,7 +1312,6 @@
       ctx.fillRect(367, 297, 38, 5);
       ctx.fillRect(557, 297, 38, 5);
 
-      // Multi-layered pine trees with shadows
       const trees = [[85,85],[175,68],[265,102],[695,82],[795,72],[875,112],[110,435],[230,470],[720,458],[845,430],[50,360],[910,375]];
       trees.forEach(([tx, ty]) => {
         ctx.fillStyle = "rgba(0,0,0,0.3)";
@@ -1001,7 +1325,6 @@
         ctx.beginPath(); ctx.moveTo(tx, ty - 56); ctx.lineTo(tx - 15, ty - 22); ctx.lineTo(tx + 15, ty - 22); ctx.fill();
       });
 
-      // Giant Bonfire in center + Rising Embers
       const flicker = Math.sin(frame * 0.25) * 6;
       const fireGlow = ctx.createRadialGradient(480, 265, 10, 480, 265, 165 + flicker);
       fireGlow.addColorStop(0, "rgba(255, 185, 45, 0.58)");
@@ -1010,7 +1333,6 @@
       ctx.fillStyle = fireGlow;
       ctx.beginPath(); ctx.arc(480, 265, 170, 0, Math.PI * 2); ctx.fill();
 
-      // Stone fire ring & logs
       ctx.fillStyle = "#4b5563";
       for (let i = 0; i < 12; i++) {
         const a = (i / 12) * Math.PI * 2;
@@ -1020,7 +1342,6 @@
       ctx.fillRect(456, 266, 48, 10);
       ctx.fillRect(466, 259, 28, 17);
 
-      // Multi-layered animated flame
       ctx.fillStyle = "#ff4d00";
       ctx.beginPath(); ctx.moveTo(452, 270); ctx.quadraticCurveTo(480, 190 + flicker, 508, 270); ctx.fill();
       ctx.fillStyle = "#ff9e00";
@@ -1028,7 +1349,6 @@
       ctx.fillStyle = "#fff3b0";
       ctx.beginPath(); ctx.moveTo(471, 270); ctx.quadraticCurveTo(480, 228 + flicker * 0.5, 489, 270); ctx.fill();
 
-      // Rising glowing embers
       for (let i = 0; i < 8; i++) {
         const ey = 250 - ((frame * 1.4 + i * 22) % 90);
         const ex = 480 + Math.sin(frame * 0.08 + i * 2) * 24;
@@ -1036,21 +1356,18 @@
         ctx.fillRect(ex, ey, 3, 3);
       }
 
-      // Path Labels
       drawSign(92, 205, "← WORD QUEST", "#60a5fa");
       drawSign(480, 68, "↑ GRAMMAR DUNGEON", "#f59e0b");
       drawSign(862, 205, "BOSS: YASUI →", "#ef4444");
     }
 
     function draw16BitWizardHall() {
-      // Ornate royal marble floor
       const g = ctx.createLinearGradient(0, 0, 0, H);
       g.addColorStop(0, "#191636");
       g.addColorStop(1, "#2c2454");
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
 
-      // Checkerboard marble tiles
       for (let y = 84; y < H - 30; y += 40) {
         for (let x = 40; x < W - 40; x += 40) {
           ctx.fillStyle = ((x + y) / 40) % 2 === 0 ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.14)";
@@ -1058,17 +1375,14 @@
         }
       }
 
-      // Stained-glass windows & light beams along top wall
       [210, 480, 750].forEach((wx, idx) => {
-        const beamCol = idx === 1 ? "rgba(250,204,21,0.11)" : "rgba(96,165,250,0.11)";
-        ctx.fillStyle = beamCol;
+        ctx.fillStyle = idx === 1 ? "rgba(250,204,21,0.11)" : "rgba(96,165,250,0.11)";
         ctx.beginPath(); ctx.moveTo(wx - 28, 80); ctx.lineTo(wx + 28, 80); ctx.lineTo(wx + 75, 225); ctx.lineTo(wx - 75, 225); ctx.fill();
         ctx.fillStyle = idx === 1 ? "#eab308" : "#3b82f6";
         ctx.beginPath(); ctx.arc(wx, 42, 26, Math.PI, 0); ctx.lineTo(wx + 26, 78); ctx.lineTo(wx - 26, 78); ctx.fill();
         ctx.strokeStyle = "#d4af37"; ctx.lineWidth = 3; ctx.stroke();
       });
 
-      // Grand Bookshelves between windows
       [75, 315, 585, 815].forEach(bx => {
         ctx.fillStyle = "#4a2e1b"; ctx.fillRect(bx, 12, 82, 68);
         ctx.fillStyle = "#2b190e"; ctx.fillRect(bx + 4, 20, 74, 22); ctx.fillRect(bx + 4, 48, 74, 24);
@@ -1079,26 +1393,20 @@
         });
       });
 
-      // Red arcane carpet with gold tassels
       ctx.fillStyle = "#6b1d36"; ctx.fillRect(130, 226, 800, 88);
       ctx.strokeStyle = "#d4af37"; ctx.lineWidth = 4; ctx.strokeRect(130, 226, 800, 88);
 
-      // Glowing Arcane Magic Circle in center
-      ctx.save();
       ctx.strokeStyle = "rgba(96, 165, 250, 0.45)";
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(480, 270, 74, 0, Math.PI * 2); ctx.stroke();
       ctx.beginPath(); ctx.arc(480, 270, 56, 0, Math.PI * 2); ctx.stroke();
-      ctx.restore();
 
-      // Grand Marble Pillars
       [[150, 120], [810, 120], [150, 420], [810, 420]].forEach(([px, py]) => {
         ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fillRect(px - 18, py + 24, 40, 12);
         ctx.fillStyle = "#cbd5e1"; ctx.fillRect(px - 14, py - 24, 28, 52);
         ctx.fillStyle = "#d4af37"; ctx.fillRect(px - 18, py - 30, 36, 8); ctx.fillRect(px - 18, py + 22, 36, 8);
       });
 
-      // Floating glowing candles
       [[290, 180], [670, 180], [290, 365], [670, 365]].forEach(([cx, cy], i) => {
         const fy = cy + Math.sin(frame * 0.08 + i) * 5;
         ctx.fillStyle = "#f8fafc"; ctx.fillRect(cx - 3, fy, 6, 14);
@@ -1109,7 +1417,6 @@
     }
 
     function draw16BitDungeon() {
-      // Dark weathered stone floor
       ctx.fillStyle = "#191c24";
       ctx.fillRect(0, 0, W, H);
       for (let y = 0; y < H; y += 36) {
@@ -1119,7 +1426,6 @@
         }
       }
 
-      // Moss patches & glowing grammar runes on floor
       [[220, 210], [720, 190], [310, 390], [660, 410]].forEach(([mx, my]) => {
         ctx.fillStyle = "rgba(34, 197, 94, 0.14)";
         ctx.beginPath(); ctx.ellipse(mx, my, 32, 16, 0, 0, Math.PI * 2); ctx.fill();
@@ -1128,26 +1434,22 @@
       ctx.lineWidth = 2;
       ctx.strokeRect(410, 215, 140, 110);
 
-      // Thick Dungeon Stone Walls
       ctx.fillStyle = "#0e1016";
       ctx.fillRect(0, 0, W, 62);
       ctx.fillRect(0, 0, 58, H);
       ctx.fillRect(W - 58, 0, 58, H);
 
-      // Iron cell bars along top wall
       [280, 620].forEach(bx => {
         ctx.fillStyle = "#050608"; ctx.fillRect(bx, 12, 64, 48);
         ctx.fillStyle = "#475569";
         for (let i = 0; i < 6; i++) ctx.fillRect(bx + 6 + i * 10, 12, 3, 48);
       });
 
-      // Scattered dungeon skulls / bones
       [[120, 140], [835, 165], [140, 445], [815, 430]].forEach(([sx, sy]) => {
         ctx.fillStyle = "#cbd5e1"; ctx.fillRect(sx, sy, 10, 9);
         ctx.fillStyle = "#0f172a"; ctx.fillRect(sx + 2, sy + 3, 2, 2); ctx.fillRect(sx + 6, sy + 3, 2, 2);
       });
 
-      // Wall Torches with warm halos
       const torches = [[180, 66], [480, 66], [780, 66], [180, 360], [780, 360]];
       torches.forEach(([tx, ty]) => {
         ctx.fillStyle = "#5c3a21"; ctx.fillRect(tx - 4, ty, 8, 22);
@@ -1185,7 +1487,6 @@
     }
 
     function draw16BitVolcano() {
-      // Molten lava sea background
       const lava = ctx.createLinearGradient(0, 0, W, H);
       lava.addColorStop(0, "#7f1d1d");
       lava.addColorStop(0.5, "#ea580c");
@@ -1193,13 +1494,11 @@
       ctx.fillStyle = lava;
       ctx.fillRect(0, 0, W, H);
 
-      // Animated lava currents & bubbles
       ctx.fillStyle = "rgba(254, 240, 138, 0.38)";
       for (let i = 0; i < 14; i++) {
         ctx.fillRect((i * 90 + frame * 0.9) % W, (i * 41) % H, 54, 7);
       }
 
-      // Basalt summit arena
       ctx.fillStyle = "#232027";
       ctx.beginPath();
       ctx.roundRect(52, 82, W - 104, H - 164, 44);
@@ -1208,14 +1507,12 @@
       ctx.lineWidth = 6;
       ctx.stroke();
 
-      // Glowing magma fissures across arena
       ctx.strokeStyle = "#ea580c"; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(190, 120); ctx.lineTo(260, 195); ctx.lineTo(235, 280); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(670, 415); ctx.lineTo(735, 345); ctx.lineTo(775, 365); ctx.stroke();
       ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(190, 120); ctx.lineTo(260, 195); ctx.lineTo(235, 280); ctx.stroke();
 
-      // Jagged Obsidian Spires
       [[140, 118], [820, 118], [140, 425], [820, 425]].forEach(([rx, ry]) => {
         ctx.fillStyle = "#110f14";
         ctx.beginPath(); ctx.moveTo(rx, ry - 32); ctx.lineTo(rx - 22, ry + 14); ctx.lineTo(rx + 22, ry + 14); ctx.fill();
@@ -1223,7 +1520,6 @@
         ctx.beginPath(); ctx.moveTo(rx, ry - 32); ctx.lineTo(rx - 6, ry + 14); ctx.lineTo(rx + 22, ry + 14); ctx.fill();
       });
 
-      // Dramatic Principal Banners behind Yasui
       [485, 645].forEach(bx => {
         ctx.fillStyle = "#7f1d1d"; ctx.fillRect(bx - 16, 102, 32, 54);
         ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 2; ctx.strokeRect(bx - 16, 102, 32, 54);
@@ -1231,7 +1527,6 @@
         ctx.fillText("校", bx, 134); ctx.textAlign = "left";
       });
 
-      // Rising volcanic embers
       for (let i = 0; i < 12; i++) {
         const ey = H - ((frame * 1.2 + i * 55) % H);
         const ex = (i * 83 + Math.sin(frame * 0.05 + i) * 30) % W;
@@ -1253,7 +1548,6 @@
       ctx.textAlign = "left";
     }
 
-    // 8-BIT CHARACTER RENDERER (Students + Glowing White Mage Teacher K)
     function drawCharacterSprite(c, cx, cy, charClass, gender, isTeacher, equipped, bob = 0) {
       const s = isTeacher ? 4.5 : 3;
       const px = (x, y, w, h, color) => {
@@ -1421,7 +1715,7 @@
     }
 
     // =========================================================================
-    // 7. MAIN GAME LOOP & CONTROLS
+    // 8. MAIN GAME LOOP & CONTROLS
     // =========================================================================
     function update() {
       frame++;
@@ -1435,6 +1729,8 @@
       if (keys["ArrowRight"] || keys["d"] || keys["D"]) dx += speed;
 
       state.moving = dx !== 0 || dy !== 0;
+      if (state.moving && frame % 16 === 0) SFX.step();
+
       state.x = Math.max(42, Math.min(W - 42, state.x + dx));
       state.y = Math.max(48, Math.min(H - 42, state.y + dy));
 
