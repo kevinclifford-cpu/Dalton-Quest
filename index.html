@@ -20,7 +20,7 @@
     #gameCanvas {
       width: 100vw; height: 100vh;
       object-fit: cover;
-      image-rendering: auto; /* Smooth 32-bit HD rendering */
+      image-rendering: auto;
       display: block;
     }
 
@@ -103,10 +103,7 @@
     .modal-card p, .modal-card label { font-size: 10px; line-height: 1.7; color: #d5ddf5; }
 
     /* WIDER LEADERBOARD MODAL */
-    #board-modal .modal-card {
-      max-width: 880px;
-      width: 95%;
-    }
+    #board-modal .modal-card { max-width: 880px; width: 95%; }
 
     /* LARGER, CENTERED QUIZ MODAL */
     #quiz-modal .modal-card {
@@ -160,8 +157,8 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .preview-wrap {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      background: radial-gradient(circle, #18223d, #0b0f1c);
-      border: 2px solid #39466b; border-radius: 6px; padding: 14px; min-height: 144px;
+      background: radial-gradient(circle, #1e2947, #0b0f1c);
+      border: 2px solid #39466b; border-radius: 6px; padding: 12px; min-height: 165px;
     }
     .item-row {
       display: flex; justify-content: space-between; align-items: center;
@@ -213,7 +210,7 @@
     </div>
   </div>
 
-  <!-- BOTTOM-LEFT HUD: Main Menu (Dalton Goods is now an NPC in Hub) -->
+  <!-- BOTTOM-LEFT HUD -->
   <div id="hud-bottom-left" class="hud" style="display:none;">
     <button class="btn btn-green" onclick="AudioEngine.click(); manualSave()">💾 Save</button>
     <button class="btn" onclick="AudioEngine.click(); openBagModal()">🎒 Bag & Style</button>
@@ -261,10 +258,10 @@
         <div>
           <label>Character Class</label>
           <select id="in-class" onchange="drawLoginPreview()">
-            <option value="Wizard">Wizard</option>
             <option value="Warrior">Warrior</option>
             <option value="Ninja">Ninja</option>
             <option value="Fighter">Fighter</option>
+            <option value="Wizard">Wizard</option>
           </select>
 
           <label>Variant</label>
@@ -274,8 +271,8 @@
           </select>
 
           <div class="preview-wrap">
-            <canvas id="previewCanvas" width="130" height="120"></canvas>
-            <span style="font-size:8px; color:#9fb3e6; margin-top:6px;">32-Bit Hero Preview</span>
+            <canvas id="previewCanvas" width="150" height="145"></canvas>
+            <span style="font-size:8px; color:#9fb3e6; margin-top:6px;">Animated Hero Preview</span>
           </div>
         </div>
       </div>
@@ -333,15 +330,15 @@
       <div class="grid-2" style="margin-bottom:10px;">
         <div class="hud-box" style="background:#0d1220;">
           <div class="stat-row">Weapon: <span id="eq-weapon" style="color:#ffd166;">Starter</span></div>
-          <div class="stat-row">Clothing: <span id="eq-armor" style="color:#4ecdc4;">Basic</span></div>
-          <div class="stat-row">Hairstyle: <span id="eq-hair" style="color:#f472b6;">Classic</span></div>
+          <div class="stat-row">Outfit: <span id="eq-armor" style="color:#4ecdc4;">Basic</span></div>
+          <div class="stat-row">Aura / Dye: <span id="eq-hair" style="color:#f472b6;">Classic</span></div>
           <button class="btn" style="margin-top:8px; padding:6px 8px; font-size:8px;" onclick="AudioEngine.click(); resetStarterGear()">Reset to Starter</button>
         </div>
-        <div class="preview-wrap" style="min-height:110px;">
-          <canvas id="bagPreviewCanvas" width="130" height="115"></canvas>
+        <div class="preview-wrap" style="min-height:135px;">
+          <canvas id="bagPreviewCanvas" width="150" height="135"></canvas>
         </div>
       </div>
-      <p style="margin:6px 0;">Your Items (Switch gear or sell for Gold):</p>
+      <p style="margin:6px 0;">Your Items (Equip gear for animated visual upgrades or sell for Gold):</p>
       <div id="bag-list"></div>
       <button class="btn btn-red" style="margin-top:12px;" onclick="AudioEngine.click(); closeModal('bag-modal')">Close</button>
     </div>
@@ -354,7 +351,7 @@
         <h2 style="margin:0;">🏪 DALTON GOODS MERCHANT</h2>
         <span style="color:#ffd166; font-size:12px;" id="shop-gold-display">0 G</span>
       </div>
-      <p style="margin-top:-4px;">"Welcome traveler! Spend your hard-earned Gold or trade in loot!"</p>
+      <p style="margin-top:-4px;">"Welcome traveler! Upgrade your animated gear or trade in loot!"</p>
       <div style="display:flex; gap:8px; margin-bottom:12px;">
         <button class="btn btn-gold" onclick="AudioEngine.click(); renderShop('buy')">Buy Gear & Style</button>
         <button class="btn btn-green" onclick="AudioEngine.click(); renderShop('sell')">Sell My Items</button>
@@ -380,7 +377,135 @@
   <script src="saveSystem.js"></script>
   <script>
     // =========================================================================
-    // 1. 32-BIT WEB AUDIO ENGINE (Dynamic BGM per Map + Retro RPG SFX)
+    // 1. ARTWORK & DIRECTIONAL SPRITE SHEET LOADER (WITH FLOOD-FILL KEYING)
+    // =========================================================================
+    const Assets = {
+      maps: {},
+      sprites: {}, // key: `${Class}_${Gender}_${dir}` -> HTMLCanvasElement
+      sheetLoaded: false
+    };
+
+    function loadFirstAvailableImage(candidates) {
+      return new Promise((resolve) => {
+        let idx = 0;
+        function tryNext() {
+          if (idx >= candidates.length) { resolve(null); return; }
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => { idx++; tryNext(); };
+          img.src = candidates[idx];
+        }
+        tryNext();
+      });
+    }
+
+    // Flood-fill removes the light grey-blue sprite sheet backdrop while keeping white gis & steel armor intact!
+    function extractCleanSprite(sheetImg, sx, sy, sw, sh, flipH = false) {
+      const c = document.createElement("canvas");
+      c.width = sw;
+      c.height = sh;
+      const g = c.getContext("2d");
+      if (flipH) {
+        g.translate(sw, 0);
+        g.scale(-1, 1);
+      }
+      g.drawImage(sheetImg, sx, sy, sw, sh, 0, 0, sw, sh);
+
+      const imgData = g.getImageData(0, 0, sw, sh);
+      const d = imgData.data;
+      const visited = new Uint8Array(sw * sh);
+      const stack = [];
+
+      function isSheetBackdrop(pos) {
+        const i = pos * 4;
+        const r = d[i], gr = d[i + 1], b = d[i + 2];
+        const max = Math.max(r, gr, b);
+        const min = Math.min(r, gr, b);
+        // Sheet background & gridlines are cool neutral light-grey/blue-grey (b >= r - 3, low saturation, bright)
+        return max > 182 && (max - min) < 26 && b >= r - 3;
+      }
+
+      for (let x = 0; x < sw; x++) {
+        stack.push(x, (sh - 1) * sw + x);
+      }
+      for (let y = 0; y < sh; y++) {
+        stack.push(y * sw, y * sw + (sw - 1));
+      }
+
+      while (stack.length > 0) {
+        const pos = stack.pop();
+        if (visited[pos]) continue;
+        visited[pos] = 1;
+        if (!isSheetBackdrop(pos)) continue;
+
+        d[pos * 4 + 3] = 0;
+        const x = pos % sw;
+        const y = (pos / sw) | 0;
+        if (x > 0) stack.push(pos - 1);
+        if (x < sw - 1) stack.push(pos + 1);
+        if (y > 0) stack.push(pos - sw);
+        if (y < sh - 1) stack.push(pos + sw);
+      }
+
+      g.putImageData(imgData, 0, 0);
+      return c;
+    }
+
+    function sliceCharacterSheet(img) {
+      const W = img.naturalWidth;
+      const H = img.naturalHeight;
+
+      const rows = [
+        { cls: "Warrior", y0: 0.048, y1: 0.244 },
+        { cls: "Ninja",   y0: 0.288, y1: 0.484 },
+        { cls: "Fighter", y0: 0.528, y1: 0.724 },
+        { cls: "Wizard",  y0: 0.768, y1: 0.976 }
+      ];
+
+      const cols = [
+        { gender: "Male",   pose: "down",  x0: 0.062, x1: 0.145 },
+        { gender: "Male",   pose: "right", x0: 0.198, x1: 0.278 },
+        { gender: "Male",   pose: "up",    x0: 0.335, x1: 0.418 },
+        { gender: "Female", pose: "down",  x0: 0.538, x1: 0.620 },
+        { gender: "Female", pose: "right", x0: 0.675, x1: 0.755 },
+        { gender: "Female", pose: "up",    x0: 0.812, x1: 0.895 }
+      ];
+
+      rows.forEach(r => {
+        const sy = Math.round(r.y0 * H);
+        const sh = Math.round((r.y1 - r.y0) * H);
+        cols.forEach(col => {
+          const sx = Math.round(col.x0 * W);
+          const sw = Math.round((col.x1 - col.x0) * W);
+          const key = `${r.cls}_${col.gender}_${col.pose}`;
+          Assets.sprites[key] = extractCleanSprite(img, sx, sy, sw, sh, false);
+          if (col.pose === "right") {
+            Assets.sprites[`${r.cls}_${col.gender}_left`] = extractCleanSprite(img, sx, sy, sw, sh, true);
+          }
+        });
+      });
+
+      Assets.sheetLoaded = true;
+    }
+
+    async function initArtAssets() {
+      const [sheetImg, hubImg, wordImg, grammarImg, bossImg] = await Promise.all([
+        loadFirstAvailableImage(["characters.jpeg", "characters.jpg", "characters.png", "Gemini_Generated_Image_kazocpkazocpkazo.jpeg"]),
+        loadFirstAvailableImage(["map_hub.jpeg", "map_hub.jpg", "map_hub.png", "Gemini_Generated_Image_f8435f8435f8435f.jpeg"]),
+        loadFirstAvailableImage(["map_word.jpeg", "map_word.jpg", "map_word.png", "Gemini_Generated_Image_ifcof0ifcof0ifco.jpeg"]),
+        loadFirstAvailableImage(["map_grammar.jpeg", "map_grammar.jpg", "map_grammar.png", "Gemini_Generated_Image_79qsmt79qsmt79qs.jpeg"]),
+        loadFirstAvailableImage(["map_boss.jpeg", "map_boss.jpg", "map_boss.png", "Gemini_Generated_Image_hl5calhl5calhl5c.jpeg"])
+      ]);
+
+      if (sheetImg) sliceCharacterSheet(sheetImg);
+      if (hubImg) Assets.maps.hub = hubImg;
+      if (wordImg) Assets.maps.word = wordImg;
+      if (grammarImg) Assets.maps.grammar = grammarImg;
+      if (bossImg) Assets.maps.boss = bossImg;
+    }
+
+    // =========================================================================
+    // 2. 32-BIT WEB AUDIO ENGINE (Dynamic BGM per Map + Retro RPG SFX)
     // =========================================================================
     const AudioEngine = (() => {
       let ctx = null;
@@ -389,14 +514,12 @@
       let stepIdx = 0;
       let currentTrack = "hub";
 
-      // Note frequencies (Hz)
       const N = {
         C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, Bb3: 233.08, B3: 246.94,
         C4: 261.63, D4: 293.66, Eb4: 311.13, E4: 329.63, F4: 349.23, Fs4: 369.99, G4: 392.00, Ab4: 415.30, A4: 440.00, Bb4: 466.16, B4: 493.88,
         C5: 523.25, D5: 587.33, Eb5: 622.25, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, _: 0
       };
 
-      // Distinct RPG melodies for each map
       const TRACKS = {
         hub: {
           tempo: 185,
@@ -500,7 +623,7 @@
     }
 
     // =========================================================================
-    // 2. LOOT TABLES, DALTON GOODS CATALOG & FALLBACK QUIZZES
+    // 3. LOOT TABLES, DALTON GOODS CATALOG & FALLBACK QUIZZES
     // =========================================================================
     const LOOT_TABLES = {
       "Common": [
@@ -508,40 +631,40 @@
         { name: "Hydro Water Bottle", type: "trinket", rarity: "Common", value: 15 },
         { name: "Canvas Backpack", type: "trinket", rarity: "Common", value: 20 },
         { name: "Small Pouch of Gold", type: "gold", amount: 30, rarity: "Common" },
-        { name: "Basic Adventurer Tunic", type: "armor", style: "basic", rarity: "Common", value: 20 }
+        { name: "Basic Adventurer Gear", type: "armor", style: "basic", rarity: "Common", value: 20 }
       ],
       "Uncommon": [
         { name: "Tempered Steel Weapon", type: "weapon", tier: 1, rarity: "Uncommon", value: 45 },
-        { name: "Spiky Silver Hair", type: "hair", color: "#cbd5e1", rarity: "Uncommon", value: 40 },
-        { name: "Crimson Wave Hair", type: "hair", color: "#ef4444", rarity: "Uncommon", value: 40 },
+        { name: "Silver Frost Aura", type: "hair", color: "#e2e8f0", rarity: "Uncommon", value: 40 },
+        { name: "Crimson Flame Aura", type: "hair", color: "#ef4444", rarity: "Uncommon", value: 40 },
         { name: "Medium Bag of Gold", type: "gold", amount: 90, rarity: "Uncommon" },
-        { name: "Upgraded Knight Cloak", type: "armor", style: "upgraded", rarity: "Uncommon", value: 50 }
+        { name: "Upgraded Emerald Cape", type: "armor", style: "upgraded", rarity: "Uncommon", value: 50 }
       ],
       "Rare": [
         { name: "Large Chest of Gold", type: "gold", amount: 220, rarity: "Rare" },
         { name: "Runic Arcane Weapon", type: "weapon", tier: 2, rarity: "Rare", value: 110 },
-        { name: "Royal Sapphire Armor", type: "armor", style: "rare", rarity: "Rare", value: 120 },
+        { name: "Royal Sapphire Mantle", type: "armor", style: "rare", rarity: "Rare", value: 120 },
         { name: "Dazzling Ruby (Worth 440G)", type: "ruby", value: 440, rarity: "Rare" }
       ],
       "Extremely Rare": [
         { name: "Dragon Hoard of Gold", type: "gold", amount: 880, rarity: "Extremely Rare" },
         { name: "Legendary Mythril Weapon", type: "weapon", tier: 3, rarity: "Extremely Rare", value: 350 },
-        { name: "Legendary Dragonscale Armor", type: "armor", style: "legendary", rarity: "Extremely Rare", value: 350 },
+        { name: "Legendary Dragonscale Mantle", type: "armor", style: "legendary", rarity: "Extremely Rare", value: 350 },
         { name: "Legendary Dalton Tokyo Uniform", type: "armor", style: "dalton", rarity: "Extremely Rare", value: 400 }
       ]
     };
 
     const DALTON_GOODS_SHOP = [
       { name: "Lucky Dalton Pencil Set", type: "trinket", rarity: "Common", price: 30, desc: "Classic classroom charm" },
-      { name: "Emerald Hair Dye", type: "hair", color: "#10b981", rarity: "Uncommon", price: 60, desc: "Equip in Bag for green hair" },
-      { name: "Golden Blonde Hair", type: "hair", color: "#facc15", rarity: "Uncommon", price: 60, desc: "Equip in Bag for gold hair" },
-      { name: "Midnight Blue Hair", type: "hair", color: "#3b82f6", rarity: "Uncommon", price: 60, desc: "Equip in Bag for blue hair" },
-      { name: "Tempered Steel Weapon", type: "weapon", tier: 1, rarity: "Uncommon", price: 95, desc: "Upgraded steel class weapon" },
-      { name: "Upgraded Knight Cloak", type: "armor", style: "upgraded", rarity: "Uncommon", price: 110, desc: "Emerald-trimmed cloak" },
-      { name: "Runic Arcane Weapon", type: "weapon", tier: 2, rarity: "Rare", price: 240, desc: "Glowing azure rune weapon" },
-      { name: "Royal Sapphire Armor", type: "armor", style: "rare", rarity: "Rare", price: 260, desc: "Noble royal blue armor" },
-      { name: "Legendary Mythril Weapon", type: "weapon", tier: 3, rarity: "Extremely Rare", price: 650, desc: "Golden legendary weapon" },
-      { name: "Legendary Dalton Tokyo Uniform", type: "armor", style: "dalton", rarity: "Extremely Rare", price: 800, desc: "Iconic Dalton Tokyo blazer & tie" }
+      { name: "Emerald Wind Aura", type: "hair", color: "#10b981", rarity: "Uncommon", price: 60, desc: "Animated green spirit motes" },
+      { name: "Solar Gold Aura", type: "hair", color: "#facc15", rarity: "Uncommon", price: 60, desc: "Animated golden spirit motes" },
+      { name: "Azure Starlight Aura", type: "hair", color: "#38bdf8", rarity: "Uncommon", price: 60, desc: "Animated sky-blue spirit motes" },
+      { name: "Tempered Steel Weapon", type: "weapon", tier: 1, rarity: "Uncommon", price: 95, desc: "Gleaming steel weapon enchantment" },
+      { name: "Upgraded Emerald Cape", type: "armor", style: "upgraded", rarity: "Uncommon", price: 110, desc: "Animated emerald battle cape" },
+      { name: "Runic Arcane Weapon", type: "weapon", tier: 2, rarity: "Rare", price: 240, desc: "Orbiting azure arcane weapon" },
+      { name: "Royal Sapphire Mantle", type: "armor", style: "rare", rarity: "Rare", price: 260, desc: "Animated royal sapphire cape" },
+      { name: "Legendary Mythril Weapon", type: "weapon", tier: 3, rarity: "Extremely Rare", price: 650, desc: "Radiant golden mythril weapon" },
+      { name: "Legendary Dalton Tokyo Uniform", type: "armor", style: "dalton", rarity: "Extremely Rare", price: 800, desc: "Dalton Tokyo cape & gold school crest" }
     ];
 
     function getSellValue(item) {
@@ -567,7 +690,7 @@
     ];
 
     // =========================================================================
-    // 3. GAME STATE & 1280x720 MAP DEFINITIONS
+    // 4. GAME STATE & 1280x720 ARTWORK-ALIGNED MAP DEFINITIONS
     // =========================================================================
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
@@ -591,57 +714,57 @@
     const state = {
       loggedIn: false,
       studentId: "", pin: "", heroName: "", period: "1",
-      role: "Student", charClass: "Wizard", gender: "Male",
+      role: "Student", charClass: "Warrior", gender: "Male",
       level: 1, xp: 0, gold: 0,
       pendingXp: 0, pendingGold: 0,
       map: "hub",
-      x: 640, y: 525, moving: false,
+      x: 525, y: 505, dir: "down", moving: false,
       gameState: createDefaultGameState()
     };
 
     const MAPS = {
       hub: {
         name: "Bonfire Field (Hub)",
-        spawn: { x: 640, y: 525 },
+        spawn: { x: 525, y: 505 },
         portals: [
-          { x: 48, y: 360, w: 80, h: 145, target: "word" },
-          { x: 640, y: 45, w: 160, h: 70, target: "grammar" },
-          { x: 1232, y: 360, w: 80, h: 145, target: "boss" }
+          { x: 165, y: 145, w: 110, h: 95, target: "word", label: "↖ WORD QUEST", color: "#60a5fa" },
+          { x: 1145, y: 635, w: 120, h: 95, target: "grammar", label: "GRAMMAR DUNGEON ↘", color: "#f59e0b" },
+          { x: 1030, y: 195, w: 110, h: 95, target: "boss", label: "BOSS: YASUI ↗", color: "#ef4444" }
         ],
         npcs: [
-          { id: "guide", x: 420, y: 470, name: "Camp Herald", role: "guide", msg: "West: Word Quest (Easy) | North: Grammar Dungeon (Medium) | East: Principal Yasui (Hard) | East Plaza: Dalton Goods!" },
-          { id: "merchant", x: 865, y: 465, name: "Dalton Goods", role: "shop" }
+          { id: "guide", x: 405, y: 390, name: "Camp Herald", role: "guide", msg: "NW Forest Trail: Word Quest (Easy) | SE Trail: Grammar Dungeon (Medium) | NE Volcano Trail: Boss Yasui (Hard) | SW Trail: Dalton Goods!" },
+          { id: "merchant", x: 255, y: 575, name: "Dalton Goods", role: "shop" }
         ],
         chest: null
       },
       word: {
         name: "Wizard's Grand Hall (Word Quest)",
         difficulty: "Easy", pathKey: "Word", xpReward: 15, goldReward: 10, goal: 3,
-        spawn: { x: 1140, y: 360 },
-        portals: [{ x: 1235, y: 360, w: 70, h: 150, target: "hub" }],
-        npcs: [{ id: "archmage", x: 640, y: 330, name: "Archmage Lexis", role: "quiz" }],
-        chest: { x: 215, y: 360, mapKey: "word" }
+        spawn: { x: 265, y: 555 },
+        portals: [{ x: 165, y: 625, w: 110, h: 95, target: "hub", label: "↙ HUB", color: "#ffd166" }],
+        npcs: [{ id: "archmage", x: 635, y: 345, name: "Archmage Lexis", role: "quiz" }],
+        chest: { x: 1055, y: 540, mapKey: "word" }
       },
       grammar: {
         name: "Torch Dungeon (Grammar Quest)",
         difficulty: "Medium", pathKey: "Grammar", xpReward: 30, goldReward: 20, goal: 3,
-        spawn: { x: 640, y: 620 },
-        portals: [{ x: 640, y: 685, w: 160, h: 60, target: "hub" }],
-        npcs: [{ id: "sentinel", x: 640, y: 358, name: "Dungeon Rune Guardian", role: "quiz" }],
-        chest: { x: 640, y: 155, mapKey: "grammar" }
+        spawn: { x: 640, y: 615 },
+        portals: [{ x: 640, y: 685, w: 160, h: 60, target: "hub", label: "↓ HUB", color: "#ffd166" }],
+        npcs: [{ id: "sentinel", x: 640, y: 345, name: "Dungeon Rune Guardian", role: "quiz" }],
+        chest: { x: 640, y: 165, mapKey: "grammar" }
       },
       boss: {
         name: "Volcano Summit (Boss Quest)",
         difficulty: "Hard", pathKey: "Boss", xpReward: 50, goldReward: 40, goal: 3,
-        spawn: { x: 140, y: 375 },
-        portals: [{ x: 45, y: 375, w: 70, h: 150, target: "hub" }],
-        npcs: [{ id: "yasui", x: 755, y: 345, name: "Principal Yasui", role: "boss" }],
-        chest: { x: 1100, y: 355, mapKey: "boss" }
+        spawn: { x: 315, y: 560 },
+        portals: [{ x: 245, y: 625, w: 115, h: 95, target: "hub", label: "↙ HUB", color: "#ffd166" }],
+        npcs: [{ id: "yasui", x: 655, y: 325, name: "Principal Yasui", role: "boss" }],
+        chest: { x: 985, y: 175, mapKey: "boss" }
       }
     };
 
     // =========================================================================
-    // 4. LOGIN, QUIT, NOTICES & CLOUD SYNC
+    // 5. LOGIN, QUIT, NOTICES & CLOUD SYNC
     // =========================================================================
     function getTotalGold() { return Math.max(0, state.gold + state.pendingGold); }
 
@@ -768,7 +891,6 @@
       document.getElementById("in-pin").value = "";
       document.getElementById("btn-start").disabled = false;
       document.getElementById("login-modal").style.display = "flex";
-      drawLoginPreview();
     }
 
     async function syncNow(clearNotice = false) {
@@ -829,7 +951,7 @@
       const m = MAPS[state.map];
       document.getElementById("hud-map-name").textContent = m.name;
       if (state.map === "hub") {
-        document.getElementById("hud-objective").textContent = "Walk to a path or Dalton Goods!";
+        document.getElementById("hud-objective").textContent = "Follow a trail or visit Dalton Goods!";
       } else {
         const prog = state.gameState.mapProgress[state.map] || 0;
         const done = prog >= m.goal;
@@ -846,12 +968,13 @@
       state.map = mapKey;
       state.x = MAPS[mapKey].spawn.x;
       state.y = MAPS[mapKey].spawn.y;
+      state.dir = "down";
       updateHUD();
       showToast(`Entered ${MAPS[mapKey].name}`, 2000);
     }
 
     // =========================================================================
-    // 5. MULTI-QUESTION QUIZ SESSION, MERCHANT NPC & TREASURE CHESTS
+    // 6. MULTI-QUESTION QUIZ SESSION, MERCHANT NPC & TREASURE CHESTS
     // =========================================================================
     function getNearbyTarget() {
       const m = MAPS[state.map];
@@ -1095,7 +1218,7 @@
     }
 
     // =========================================================================
-    // 6. BAG & DALTON GOODS MERCHANT SHOP
+    // 7. BAG & DALTON GOODS MERCHANT SHOP
     // =========================================================================
     function openBagModal() {
       renderBag();
@@ -1117,17 +1240,12 @@
       document.getElementById("eq-armor").textContent = eq.armor;
       document.getElementById("eq-hair").textContent = eq.hair;
 
-      const bCanvas = document.getElementById("bagPreviewCanvas");
-      const bCtx = bCanvas.getContext("2d");
-      bCtx.clearRect(0, 0, bCanvas.width, bCanvas.height);
-      drawCharacterSprite32(bCtx, 65, 70, state.charClass, state.gender, state.role === "Teacher", eq, 0, 1.05);
-
       const list = document.getElementById("bag-list");
       const inv = state.gameState.inventory || [];
       list.innerHTML = "";
 
       if (!inv.length) {
-        list.innerHTML = `<p style="color:#8899bb;">Your bag is empty! Walk up to <strong>Dalton Goods</strong> in the Hub or open a Treasure Chest.</p>`;
+        list.innerHTML = `<p style="color:#8899bb;">Your bag is empty! Walk down the southwest path to <strong>Dalton Goods</strong> or open a Treasure Chest.</p>`;
         return;
       }
 
@@ -1191,7 +1309,7 @@
       };
       AudioEngine.equip();
       renderBag();
-      showToast("Switched back to Starter appearance.", 2000);
+      showToast("Switched back to Starter gear.", 2000);
       syncNow(false);
     }
 
@@ -1341,361 +1459,268 @@
     }
 
     // =========================================================================
-    // 7. 32-BIT HD JRPG MAPS & SHADED CHARACTER SPRITES (1280x720)
+    // 8. IMMERSIVE ANIMATED MAPS & ATMOSPHERIC EFFECTS
     // =========================================================================
-    function draw32BitHub() {
-      // Rich sunlit meadow gradient
-      const g = ctx.createRadialGradient(640, 360, 70, 640, 360, 780);
-      g.addColorStop(0, "#4ea346");
-      g.addColorStop(0.5, "#2f6b32");
-      g.addColorStop(1, "#133018");
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, W, H);
+    function drawCoverImage(c, img, targetW, targetH) {
+      const iw = img.naturalWidth, ih = img.naturalHeight;
+      const scale = Math.max(targetW / iw, targetH / ih);
+      const nw = iw * scale, nh = ih * scale;
+      c.drawImage(img, (targetW - nw) / 2, (targetH - nh) / 2, nw, nh);
+    }
 
-      // Soft grass blades & wildflowers
-      const flowers = [
-        [200,200,"#fde047"],[280,245,"#f472b6"],[415,195,"#fff"],[855,200,"#60a5fa"],
-        [1000,240,"#fde047"],[1095,185,"#f472b6"],[255,520,"#fff"],[380,580,"#fde047"],
-        [850,550,"#f472b6"],[1030,515,"#60a5fa"],[1145,610,"#fde047"],[160,620,"#60a5fa"]
-      ];
-      flowers.forEach(([fx, fy, col]) => {
-        ctx.fillStyle = "rgba(0,0,0,0.25)";
-        ctx.beginPath(); ctx.ellipse(fx, fy + 4, 7, 3, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#1f4d23"; ctx.fillRect(fx - 4, fy + 1, 9, 4);
-        ctx.fillStyle = col;
-        ctx.beginPath(); ctx.arc(fx, fy, 4, 0, Math.PI * 2); ctx.fill();
-      });
-
-      // 32-bit shaded cobblestone roads
-      const hRoad = ctx.createLinearGradient(0, 304, 0, 416);
-      hRoad.addColorStop(0, "#634c30");
-      hRoad.addColorStop(0.2, "#b59264");
-      hRoad.addColorStop(0.8, "#9c7b50");
-      hRoad.addColorStop(1, "#5c462b");
-      ctx.fillStyle = hRoad;
-      ctx.fillRect(0, 304, W, 112);
-
-      const vRoad = ctx.createLinearGradient(580, 0, 700, 0);
-      vRoad.addColorStop(0, "#634c30");
-      vRoad.addColorStop(0.2, "#b59264");
-      vRoad.addColorStop(0.8, "#9c7b50");
-      vRoad.addColorStop(1, "#5c462b");
-      ctx.fillStyle = vRoad;
-      ctx.fillRect(580, 0, 120, 405);
-
-      // Beveled paving stones
-      for (let x = 24; x < W; x += 62) {
-        ctx.fillStyle = "rgba(255,245,220,0.14)";
-        ctx.beginPath(); ctx.roundRect(x, 322, 34, 18, 6); ctx.fill();
-        ctx.fillStyle = "rgba(40,25,10,0.18)";
-        ctx.beginPath(); ctx.roundRect(x + 24, 366, 32, 18, 6); ctx.fill();
+    function drawHubAnimations() {
+      if (Assets.maps.hub) {
+        drawCoverImage(ctx, Assets.maps.hub, W, H);
+      } else {
+        const g = ctx.createRadialGradient(525, 415, 70, 640, 360, 780);
+        g.addColorStop(0, "#4ea346"); g.addColorStop(0.5, "#2f6b32"); g.addColorStop(1, "#133018");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       }
 
-      // Ancient stone pillars flanking northern path
-      [[515, 155], [765, 155]].forEach(([px, py]) => {
-        ctx.fillStyle = "rgba(0,0,0,0.38)";
-        ctx.beginPath(); ctx.ellipse(px + 4, py + 36, 26, 10, 0, 0, Math.PI * 2); ctx.fill();
-        const pg = ctx.createLinearGradient(px - 16, 0, px + 16, 0);
-        pg.addColorStop(0, "#475569"); pg.addColorStop(0.4, "#cbd5e1"); pg.addColorStop(1, "#334155");
-        ctx.fillStyle = pg;
-        ctx.fillRect(px - 16, py - 32, 32, 68);
-        ctx.fillStyle = "#94a3b8"; ctx.fillRect(px - 22, py - 40, 44, 10);
-        ctx.fillStyle = "#475569"; ctx.fillRect(px - 22, py + 30, 44, 10);
-      });
-
-      // Dalton Goods Wooden Merchant Stall (East Plaza)
-      drawMerchantStall(865, 430);
-
-      // Sitting logs near bonfire
-      [[485, 395], [745, 395]].forEach(([lx, ly]) => {
-        ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fillRect(lx, ly + 12, 56, 8);
-        const lg = ctx.createLinearGradient(0, ly, 0, ly + 16);
-        lg.addColorStop(0, "#9a5b2e"); lg.addColorStop(1, "#4a2810");
-        ctx.fillStyle = lg;
-        ctx.beginPath(); ctx.roundRect(lx, ly, 56, 16, 6); ctx.fill();
-      });
-
-      // 32-bit shaded layered pine trees
-      const trees = [[115,115],[235,92],[355,135],[925,110],[1060,96],[1165,150],[145,580],[305,625],[985,610],[1135,575],[70,480],[1210,495]];
-      trees.forEach(([tx, ty]) => {
-        ctx.fillStyle = "rgba(0,0,0,0.32)";
-        ctx.beginPath(); ctx.ellipse(tx, ty + 36, 34, 12, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#3d2616"; ctx.fillRect(tx - 8, ty + 14, 16, 24);
-        const tiers = [
-          { top: -46, bot: 18, w: 38, c1: "#1b5e38", c2: "#0c2e1b" },
-          { top: -64, bot: -4, w: 30, c1: "#277a4a", c2: "#134227" },
-          { top: -76, bot: -28, w: 20, c1: "#36995f", c2: "#1a5734" }
-        ];
-        tiers.forEach(t => {
-          const tg = ctx.createLinearGradient(tx - t.w, ty, tx + t.w, ty);
-          tg.addColorStop(0, t.c1); tg.addColorStop(1, t.c2);
-          ctx.fillStyle = tg;
-          ctx.beginPath(); ctx.moveTo(tx, ty + t.top); ctx.lineTo(tx - t.w, ty + t.bot); ctx.lineTo(tx + t.w, ty + t.bot); ctx.fill();
-        });
-      });
-
-      // Giant Volumetric Bonfire in center
-      const flicker = Math.sin(frame * 0.25) * 8;
-      const fireGlow = ctx.createRadialGradient(640, 355, 14, 640, 355, 220 + flicker);
-      fireGlow.addColorStop(0, "rgba(255, 195, 60, 0.62)");
-      fireGlow.addColorStop(0.5, "rgba(255, 95, 20, 0.24)");
-      fireGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = fireGlow;
-      ctx.beginPath(); ctx.arc(640, 355, 225, 0, Math.PI * 2); ctx.fill();
-
-      for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * Math.PI * 2;
-        const sx = 640 + Math.cos(a) * 48, sy = 364 + Math.sin(a) * 30;
-        const sg = ctx.createRadialGradient(sx - 3, sy - 3, 2, sx, sy, 12);
-        sg.addColorStop(0, "#9ca3af"); sg.addColorStop(1, "#374151");
-        ctx.fillStyle = sg;
-        ctx.beginPath(); ctx.arc(sx, sy, 12, 0, Math.PI * 2); ctx.fill();
+      // 1. Distant Volcano Smoke Plume (top-right peak at ~1070, 95)
+      for (let i = 0; i < 8; i++) {
+        const t = ((frame * 0.4 + i * 22) % 160) / 160;
+        const sx = 1072 + Math.sin(frame * 0.02 + i) * 18 + t * 35;
+        const sy = 95 - t * 90;
+        const rad = 14 + t * 26;
+        ctx.fillStyle = `rgba(55, 58, 66, ${(1 - t) * 0.35})`;
+        ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.fill();
       }
-      ctx.fillStyle = "#5c3317";
-      ctx.beginPath(); ctx.roundRect(608, 356, 64, 13, 4); ctx.fill();
-      ctx.beginPath(); ctx.roundRect(622, 347, 36, 22, 4); ctx.fill();
 
-      ctx.fillStyle = "#ff4d00";
-      ctx.beginPath(); ctx.moveTo(604, 362); ctx.quadraticCurveTo(640, 255 + flicker, 676, 362); ctx.fill();
-      ctx.fillStyle = "#ff9e00";
-      ctx.beginPath(); ctx.moveTo(616, 362); ctx.quadraticCurveTo(640, 278 - flicker, 664, 362); ctx.fill();
-      ctx.fillStyle = "#fff3b0";
-      ctx.beginPath(); ctx.moveTo(628, 362); ctx.quadraticCurveTo(640, 305 + flicker * 0.5, 652, 362); ctx.fill();
+      // 2. Central Campfire Animated Flames, Warm Glow & Rising Embers (~527, 405)
+      const fx = 527, fy = 405;
+      const flicker = Math.sin(frame * 0.28) * 6;
+      const glow = ctx.createRadialGradient(fx, fy, 8, fx, fy, 130 + flicker);
+      glow.addColorStop(0, "rgba(255, 200, 70, 0.48)");
+      glow.addColorStop(0.55, "rgba(255, 100, 20, 0.16)");
+      glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(fx, fy, 136, 0, Math.PI * 2); ctx.fill();
 
+      // Flickering tongues of fire
+      ctx.fillStyle = "rgba(255, 90, 0, 0.75)";
+      ctx.beginPath();
+      ctx.moveTo(fx - 16, fy + 4);
+      ctx.quadraticCurveTo(fx, fy - 42 + flicker, fx + 16, fy + 4);
+      ctx.fill();
+
+      ctx.fillStyle = "rgba(255, 220, 90, 0.85)";
+      ctx.beginPath();
+      ctx.moveTo(fx - 9, fy + 4);
+      ctx.quadraticCurveTo(fx, fy - 28 - flicker * 0.7, fx + 9, fy + 4);
+      ctx.fill();
+
+      // Rising campfire smoke & glowing embers
       for (let i = 0; i < 10; i++) {
-        const ey = 335 - ((frame * 1.6 + i * 24) % 120);
-        const ex = 640 + Math.sin(frame * 0.08 + i * 2) * 32;
-        ctx.fillStyle = i % 2 === 0 ? "#fde047" : "#fb923c";
-        ctx.beginPath(); ctx.arc(ex, ey, 2.5, 0, Math.PI * 2); ctx.fill();
+        const prog = ((frame * 1.4 + i * 19) % 120) / 120;
+        const ex = fx + Math.sin(frame * 0.06 + i * 1.7) * (12 + prog * 24);
+        const ey = fy - 12 - prog * 115;
+        if (i % 2 === 0) {
+          ctx.fillStyle = `rgba(253, 224, 71, ${1 - prog})`;
+          ctx.beginPath(); ctx.arc(ex, ey, 2.2, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = `rgba(210, 215, 225, ${(1 - prog) * 0.25})`;
+          ctx.beginPath(); ctx.arc(ex, ey, 7 + prog * 14, 0, Math.PI * 2); ctx.fill();
+        }
       }
 
-      drawSign(120, 275, "← WORD QUEST", "#60a5fa");
-      drawSign(640, 88, "↑ GRAMMAR DUNGEON", "#f59e0b");
-      drawSign(1152, 275, "BOSS: YASUI →", "#ef4444");
+      // 3. Drifting Meadow Pollen / Sunlit Motes
+      for (let i = 0; i < 14; i++) {
+        const mx = (i * 97 + frame * 0.45) % W;
+        const my = (i * 61 + Math.sin(frame * 0.03 + i) * 28 + H) % H;
+        ctx.fillStyle = "rgba(254, 249, 195, 0.45)";
+        ctx.beginPath(); ctx.arc(mx, my, 2, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // 4. Dalton Goods Wooden Stall on SW Road (~255, 540)
+      drawMerchantStall(255, 535);
+
+      // 5. Animated Trail Exit Portal Circles & Signs
+      MAPS.hub.portals.forEach(p => {
+        drawPortalVortex(p.x, p.y, p.color);
+        drawSign(p.x, p.y - 34, p.label, p.color);
+      });
     }
 
     function drawMerchantStall(x, y) {
-      ctx.fillStyle = "rgba(0,0,0,0.38)";
-      ctx.beginPath(); ctx.ellipse(x, y + 48, 62, 16, 0, 0, Math.PI * 2); ctx.fill();
-      // Wooden posts & counter
-      ctx.fillStyle = "#5c3317";
-      ctx.fillRect(x - 46, y - 34, 8, 76);
-      ctx.fillRect(x + 38, y - 34, 8, 76);
-      const cg = ctx.createLinearGradient(0, y + 10, 0, y + 44);
+      ctx.save();
+      ctx.fillStyle = "rgba(0,0,0,0.42)";
+      ctx.beginPath(); ctx.ellipse(x, y + 44, 56, 14, 0, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = "#4a2810";
+      ctx.fillRect(x - 42, y - 30, 7, 70);
+      ctx.fillRect(x + 35, y - 30, 7, 70);
+
+      const cg = ctx.createLinearGradient(0, y + 8, 0, y + 40);
       cg.addColorStop(0, "#9a5b2e"); cg.addColorStop(1, "#4a2810");
       ctx.fillStyle = cg;
-      ctx.beginPath(); ctx.roundRect(x - 50, y + 10, 100, 34, 5); ctx.fill();
-      ctx.strokeStyle = "#d4af37"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(x - 46, y + 8, 92, 32, 5); ctx.fill();
+      ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 2; ctx.stroke();
 
-      // Striped Red & Gold Canopy Awning
       for (let i = 0; i < 5; i++) {
         ctx.fillStyle = i % 2 === 0 ? "#b91c1c" : "#f59e0b";
         ctx.beginPath();
-        ctx.roundRect(x - 54 + i * 21.6, y - 44, 22, 22, [4, 4, 8, 8]);
+        ctx.roundRect(x - 50 + i * 20, y - 38, 20.5, 20, [4, 4, 7, 7]);
         ctx.fill();
       }
-      // Display items on counter
-      ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(x - 24, y + 6, 6, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#facc15"; ctx.fillRect(x + 14, y + 1, 14, 9);
+      // Hanging swinging lantern
+      const swing = Math.sin(frame * 0.08) * 3;
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath(); ctx.arc(x + 44 + swing, y - 10, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
     }
 
-    function draw32BitWizardHall() {
-      const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, "#171433");
-      g.addColorStop(1, "#2d2459");
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, W, H);
-
-      for (let y = 110; y < H - 40; y += 54) {
-        for (let x = 50; x < W - 50; x += 54) {
-          ctx.fillStyle = ((x + y) / 54) % 2 === 0 ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.15)";
-          ctx.fillRect(x, y, 54, 54);
-        }
+    function drawWordHallAnimations() {
+      if (Assets.maps.word) {
+        drawCoverImage(ctx, Assets.maps.word, W, H);
+      } else {
+        ctx.fillStyle = "#1e1b4b"; ctx.fillRect(0, 0, W, H);
       }
 
-      // Stained-glass windows & volumetric sunbeams
-      [280, 640, 1000].forEach((wx, idx) => {
-        const beam = ctx.createLinearGradient(wx, 105, wx, 310);
-        beam.addColorStop(0, idx === 1 ? "rgba(250,204,21,0.22)" : "rgba(96,165,250,0.2)");
-        beam.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = beam;
-        ctx.beginPath(); ctx.moveTo(wx - 36, 105); ctx.lineTo(wx + 36, 105); ctx.lineTo(wx + 100, 310); ctx.lineTo(wx - 100, 310); ctx.fill();
-
-        ctx.fillStyle = idx === 1 ? "#eab308" : "#3b82f6";
-        ctx.beginPath(); ctx.arc(wx, 55, 34, Math.PI, 0); ctx.lineTo(wx + 34, 104); ctx.lineTo(wx - 34, 104); ctx.fill();
-        ctx.strokeStyle = "#d4af37"; ctx.lineWidth = 4; ctx.stroke();
-      });
-
-      // Ornate Bookshelves
-      [95, 420, 780, 1090].forEach(bx => {
-        ctx.fillStyle = "#4a2e1b"; ctx.beginPath(); ctx.roundRect(bx, 16, 110, 90, 4); ctx.fill();
-        ctx.fillStyle = "#24140a"; ctx.fillRect(bx + 6, 26, 98, 30); ctx.fillRect(bx + 6, 64, 98, 32);
-        ["#e63946","#457b9d","#e9c46a","#2a9d8f","#a855f7"].forEach((c, i) => {
-          ctx.fillStyle = c;
-          ctx.fillRect(bx + 10 + i * 18, 30, 14, 24);
-          ctx.fillRect(bx + 10 + i * 18, 68, 14, 26);
-        });
-      });
-
-      // Royal Crimson Carpet
-      const rg = ctx.createLinearGradient(0, 300, 0, 420);
-      rg.addColorStop(0, "#59162b"); rg.addColorStop(0.5, "#831843"); rg.addColorStop(1, "#59162b");
-      ctx.fillStyle = rg;
-      ctx.fillRect(170, 300, 1060, 120);
-      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 4; ctx.strokeRect(170, 300, 1060, 120);
-
-      // Glowing Arcane Circle
-      ctx.strokeStyle = "rgba(96, 165, 250, 0.5)"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(640, 360, 96, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(640, 360, 72, 0, Math.PI * 2); ctx.stroke();
-
-      // Shaded Marble Pillars
-      [[200, 165], [1080, 165], [200, 560], [1080, 560]].forEach(([px, py]) => {
-        ctx.fillStyle = "rgba(0,0,0,0.38)";
-        ctx.beginPath(); ctx.ellipse(px + 4, py + 38, 28, 11, 0, 0, Math.PI * 2); ctx.fill();
-        const pg = ctx.createLinearGradient(px - 18, 0, px + 18, 0);
-        pg.addColorStop(0, "#94a3b8"); pg.addColorStop(0.4, "#f8fafc"); pg.addColorStop(1, "#64748b");
-        ctx.fillStyle = pg; ctx.fillRect(px - 18, py - 32, 36, 68);
-        ctx.fillStyle = "#d4af37"; ctx.fillRect(px - 24, py - 40, 48, 10); ctx.fillRect(px - 24, py + 30, 48, 10);
-      });
-
-      // Floating Candles
-      [[385, 240], [895, 240], [385, 485], [895, 485]].forEach(([cx, cy], i) => {
-        const fy = cy + Math.sin(frame * 0.08 + i) * 6;
-        ctx.fillStyle = "#f8fafc"; ctx.beginPath(); ctx.roundRect(cx - 4, fy, 8, 18, 2); ctx.fill();
-        ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(cx, fy - 5, 5, 0, Math.PI * 2); ctx.fill();
-      });
-
-      drawSign(1160, 265, "HUB →", "#ffd166");
-    }
-
-    function draw32BitDungeon() {
-      ctx.fillStyle = "#181b24";
-      ctx.fillRect(0, 0, W, H);
-      for (let y = 0; y < H; y += 48) {
-        for (let x = 0; x < W; x += 64) {
-          ctx.strokeStyle = "#282e3b"; ctx.lineWidth = 2;
-          ctx.strokeRect(x + (y % 96 === 0 ? 0 : 32), y, 64, 48);
-        }
-      }
-
-      [[290, 280], [960, 255], [415, 520], [880, 545]].forEach(([mx, my]) => {
-        ctx.fillStyle = "rgba(34, 197, 94, 0.15)";
-        ctx.beginPath(); ctx.ellipse(mx, my, 42, 20, 0, 0, Math.PI * 2); ctx.fill();
-      });
-      ctx.strokeStyle = "rgba(245, 158, 11, 0.35)"; ctx.lineWidth = 3;
-      ctx.strokeRect(545, 285, 190, 150);
-
-      ctx.fillStyle = "#0d0f14";
-      ctx.fillRect(0, 0, W, 82);
-      ctx.fillRect(0, 0, 76, H);
-      ctx.fillRect(W - 76, 0, 76, H);
-
-      [370, 825].forEach(bx => {
-        ctx.fillStyle = "#050608"; ctx.fillRect(bx, 16, 86, 64);
-        ctx.fillStyle = "#64748b";
-        for (let i = 0; i < 6; i++) ctx.fillRect(bx + 8 + i * 13, 16, 4, 64);
-      });
-
-      const torches = [[240, 88], [640, 88], [1040, 88], [240, 480], [1040, 480]];
-      torches.forEach(([tx, ty]) => {
-        ctx.fillStyle = "#5c3a21"; ctx.fillRect(tx - 5, ty, 10, 28);
-        const f = Math.sin(frame * 0.3 + tx) * 4;
-        ctx.fillStyle = "#ff7b00";
-        ctx.beginPath(); ctx.arc(tx, ty - 5 + f * 0.4, 12, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#fff3b0";
-        ctx.beginPath(); ctx.arc(tx, ty - 5, 5, 0, Math.PI * 2); ctx.fill();
-      });
-      drawSign(640, 660, "↓ HUB", "#ffd166");
-    }
-
-    function drawDungeonLightingOverlay() {
-      const dark = document.createElement("canvas");
-      dark.width = W; dark.height = H;
-      const dctx = dark.getContext("2d");
-      dctx.fillStyle = "rgba(4, 5, 10, 0.82)";
-      dctx.fillRect(0, 0, W, H);
-      dctx.globalCompositeOperation = "destination-out";
-
-      const lights = [
-        [state.x, state.y, 240],
-        [240, 88, 200], [640, 88, 235], [1040, 88, 200],
-        [240, 480, 195], [1040, 480, 195], [640, 358, 185]
-      ];
-      lights.forEach(([lx, ly, r]) => {
-        const rad = r + Math.sin(frame * 0.2 + lx) * 10;
-        const grad = dctx.createRadialGradient(lx, ly, 16, lx, ly, rad);
-        grad.addColorStop(0, "rgba(0,0,0,1)");
-        grad.addColorStop(1, "rgba(0,0,0,0)");
-        dctx.fillStyle = grad;
-        dctx.beginPath(); dctx.arc(lx, ly, rad, 0, Math.PI * 2); dctx.fill();
-      });
-      ctx.drawImage(dark, 0, 0);
-    }
-
-    function draw32BitVolcano() {
-      const lava = ctx.createLinearGradient(0, 0, W, H);
-      lava.addColorStop(0, "#7f1d1d");
-      lava.addColorStop(0.5, "#ea580c");
-      lava.addColorStop(1, "#991b1b");
-      ctx.fillStyle = lava;
-      ctx.fillRect(0, 0, W, H);
-
-      ctx.fillStyle = "rgba(254, 240, 138, 0.35)";
-      for (let i = 0; i < 16; i++) {
-        ctx.beginPath();
-        ctx.roundRect((i * 110 + frame * 1.1) % W, (i * 53) % H, 72, 9, 4);
-        ctx.fill();
-      }
-
-      const arenaG = ctx.createRadialGradient(640, 360, 80, 640, 360, 560);
-      arenaG.addColorStop(0, "#322e38");
-      arenaG.addColorStop(1, "#19171c");
-      ctx.fillStyle = arenaG;
+      // 1. Shimmering Sunbeams from Stained-Glass Windows
+      const pulse = 0.14 + Math.sin(frame * 0.04) * 0.05;
+      const beam = ctx.createLinearGradient(250, 90, 560, 420);
+      beam.addColorStop(0, `rgba(254, 243, 199, ${pulse + 0.12})`);
+      beam.addColorStop(1, "rgba(254, 243, 199, 0)");
+      ctx.fillStyle = beam;
       ctx.beginPath();
-      ctx.roundRect(70, 110, W - 140, H - 220, 54);
+      ctx.moveTo(140, 60); ctx.lineTo(420, 60); ctx.lineTo(680, 460); ctx.lineTo(290, 460);
       ctx.fill();
-      ctx.strokeStyle = "#f97316";
-      ctx.lineWidth = 7;
-      ctx.stroke();
 
-      // Glowing magma fissures
-      ctx.strokeStyle = "#ea580c"; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.moveTo(255, 160); ctx.lineTo(345, 260); ctx.lineTo(310, 375); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(895, 550); ctx.lineTo(980, 460); ctx.lineTo(1035, 485); ctx.stroke();
-      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(255, 160); ctx.lineTo(345, 260); ctx.lineTo(310, 375); ctx.stroke();
+      // 2. Central Open Tome Arcane Pulse & Levitating Glowing Runes (~635, 415)
+      const ringR = 54 + Math.sin(frame * 0.07) * 5;
+      ctx.strokeStyle = "rgba(96, 165, 250, 0.55)";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.ellipse(635, 425, ringR * 1.4, ringR * 0.72, 0, 0, Math.PI * 2); ctx.stroke();
 
-      // Obsidian Spires
-      [[185, 155], [1095, 155], [185, 565], [1095, 565]].forEach(([rx, ry]) => {
-        ctx.fillStyle = "#110f14";
-        ctx.beginPath(); ctx.moveTo(rx, ry - 42); ctx.lineTo(rx - 28, ry + 18); ctx.lineTo(rx + 28, ry + 18); ctx.fill();
-        ctx.fillStyle = "#474152";
-        ctx.beginPath(); ctx.moveTo(rx, ry - 42); ctx.lineTo(rx - 6, ry + 18); ctx.lineTo(rx + 28, ry + 18); ctx.fill();
-      });
-
-      // Principal Banners
-      [645, 865].forEach(bx => {
-        ctx.fillStyle = "#7f1d1d"; ctx.beginPath(); ctx.roundRect(bx - 20, 136, 40, 70, 4); ctx.fill();
-        ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 2.5; ctx.stroke();
-        ctx.fillStyle = "#ffd166"; ctx.font = "16px monospace"; ctx.textAlign = "center";
-        ctx.fillText("校", bx, 178); ctx.textAlign = "left";
-      });
-
-      for (let i = 0; i < 14; i++) {
-        const ey = H - ((frame * 1.4 + i * 65) % H);
-        const ex = (i * 97 + Math.sin(frame * 0.05 + i) * 35) % W;
-        ctx.fillStyle = "#fb923c"; ctx.beginPath(); ctx.arc(ex, ey, 2.5, 0, Math.PI * 2); ctx.fill();
+      for (let i = 0; i < 8; i++) {
+        const a = frame * 0.03 + (i / 8) * Math.PI * 2;
+        const rx = 635 + Math.cos(a) * 52;
+        const ry = 395 + Math.sin(a) * 24 - Math.abs(Math.sin(frame * 0.05 + i)) * 18;
+        ctx.fillStyle = i % 2 === 0 ? "rgba(253, 224, 71, 0.85)" : "rgba(125, 211, 252, 0.85)";
+        ctx.beginPath(); ctx.arc(rx, ry, 2.5, 0, Math.PI * 2); ctx.fill();
       }
 
-      drawSign(140, 295, "← HUB", "#ffd166");
+      // 3. Flickering Brazier Glows & Potion Bubbles
+      [[885, 345, "#38bdf8"], [875, 455, "#fb923c"], [1005, 495, "#fb923c"], [245, 550, "#facc15"]].forEach(([bx, by, col], idx) => {
+        const r = 24 + Math.sin(frame * 0.25 + idx) * 5;
+        const g = ctx.createRadialGradient(bx, by, 2, bx, by, r);
+        g.addColorStop(0, col); g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.globalAlpha = 0.38;
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+      });
+
+      // 4. Floating Golden Dust Motes in Library Air
+      for (let i = 0; i < 18; i++) {
+        const dx = (180 + i * 58 + Math.sin(frame * 0.02 + i) * 22) % W;
+        const dy = (120 + i * 33 - frame * 0.35 + H) % H;
+        ctx.fillStyle = "rgba(254, 240, 138, 0.5)";
+        ctx.beginPath(); ctx.arc(dx, dy, 1.8, 0, Math.PI * 2); ctx.fill();
+      }
+
+      drawPortalVortex(165, 625, "#ffd166");
+      drawSign(165, 588, "↙ HUB", "#ffd166");
+    }
+
+    function drawDungeonAnimations() {
+      if (Assets.maps.grammar) {
+        drawCoverImage(ctx, Assets.maps.grammar, W, H);
+      } else {
+        ctx.fillStyle = "#181b24"; ctx.fillRect(0, 0, W, H);
+      }
+
+      // 1. Animated Torch & Brazier Flicker + Rising Sparks at all 16 dungeon light sources
+      const torches = [
+        [205, 92], [410, 152], [452, 92], [582, 92], [696, 92], [826, 92], [872, 152], [1072, 92],
+        [305, 275], [975, 275], [508, 345], [772, 345], [305, 475], [975, 475],
+        [92, 345], [1188, 345]
+      ];
+      torches.forEach(([tx, ty], i) => {
+        const flick = Math.sin(frame * 0.32 + i * 1.4) * 7;
+        const rad = 44 + flick;
+        const g = ctx.createRadialGradient(tx, ty, 3, tx, ty, rad);
+        g.addColorStop(0, "rgba(255, 210, 90, 0.45)");
+        g.addColorStop(0.6, "rgba(255, 115, 20, 0.16)");
+        g.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(tx, ty, rad, 0, Math.PI * 2); ctx.fill();
+
+        const sy = ty - ((frame * 1.1 + i * 13) % 28);
+        const sx = tx + Math.sin(frame * 0.12 + i) * 4;
+        ctx.fillStyle = "rgba(253, 224, 71, 0.8)";
+        ctx.beginPath(); ctx.arc(sx, sy, 1.8, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // 2. Pulsing Arcane Rune Border on Central Stone Dais (~640, 355)
+      const alpha = 0.25 + Math.sin(frame * 0.08) * 0.15;
+      ctx.strokeStyle = `rgba(245, 158, 11, ${alpha})`;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(556, 294, 168, 108);
+
+      drawPortalVortex(640, 682, "#ffd166");
+      drawSign(640, 650, "↓ HUB", "#ffd166");
+    }
+
+    function drawBossVolcanoAnimations() {
+      if (Assets.maps.boss) {
+        drawCoverImage(ctx, Assets.maps.boss, W, H);
+      } else {
+        ctx.fillStyle = "#7f1d1d"; ctx.fillRect(0, 0, W, H);
+      }
+
+      // 1. Pulsing Glowing Lava Cracks across the Central Rune Arena (~635, 355)
+      const pulse = 0.25 + Math.sin(frame * 0.09) * 0.18;
+      const magmaGlow = ctx.createRadialGradient(635, 355, 18, 635, 355, 235);
+      magmaGlow.addColorStop(0, `rgba(251, 146, 60, ${pulse})`);
+      magmaGlow.addColorStop(0.6, `rgba(239, 68, 68, ${pulse * 0.55})`);
+      magmaGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = magmaGlow;
+      ctx.beginPath(); ctx.ellipse(635, 355, 240, 145, 0, 0, Math.PI * 2); ctx.fill();
+
+      // 2. Animated Lava Waterfall Ripples & Caldera Bubbles
+      const lavaSpots = [[395, 165], [790, 155], [730, 520], [925, 595], [225, 420], [1120, 435]];
+      lavaSpots.forEach(([lx, ly], i) => {
+        const r = 12 + ((frame * 0.4 + i * 9) % 18);
+        const a = 1 - ((frame * 0.4 + i * 9) % 18) / 18;
+        ctx.strokeStyle = `rgba(254, 240, 138, ${a * 0.65})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(lx, ly, r * 1.4, r * 0.7, 0, 0, Math.PI * 2); ctx.stroke();
+      });
+
+      // 3. Rising Volcanic Embers & Ash
+      for (let i = 0; i < 22; i++) {
+        const ey = H - ((frame * 1.6 + i * 47) % H);
+        const ex = (i * 83 + Math.sin(frame * 0.05 + i) * 38) % W;
+        ctx.fillStyle = i % 3 === 0 ? "rgba(254, 240, 138, 0.85)" : "rgba(249, 115, 22, 0.75)";
+        ctx.beginPath(); ctx.arc(ex, ey, 2.4, 0, Math.PI * 2); ctx.fill();
+      }
+
+      drawPortalVortex(245, 625, "#ffd166");
+      drawSign(245, 588, "↙ HUB", "#ffd166");
+    }
+
+    function drawPortalVortex(x, y, color) {
+      ctx.save();
+      const rot = frame * 0.04;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.globalAlpha = 0.75;
+      ctx.beginPath();
+      ctx.ellipse(x, y, 34, 16, 0, rot, rot + Math.PI * 1.4);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(x, y, 22, 10, 0, -rot, -rot + Math.PI * 1.4);
+      ctx.stroke();
+      ctx.restore();
     }
 
     function drawSign(x, y, text, color) {
-      ctx.font = "10px 'Press Start 2P', monospace";
-      const tw = ctx.measureText(text).width + 18;
+      ctx.font = "9px 'Press Start 2P', monospace";
+      const tw = ctx.measureText(text).width + 16;
       ctx.fillStyle = "rgba(10,14,24,0.88)";
-      ctx.beginPath(); ctx.roundRect(x - tw / 2, y - 15, tw, 24, 5); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(x - tw / 2, y - 14, tw, 22, 5); ctx.fill();
       ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
       ctx.fillStyle = color; ctx.textAlign = "center";
       ctx.fillText(text, x, y + 1);
@@ -1703,208 +1728,216 @@
     }
 
     // =========================================================================
-    // 8. 32-BIT SHADED CHARACTER SPRITE ENGINE
+    // 9. DIRECTIONAL ANIMATED CHARACTERS + GEAR EFFECTS + BOSS YASUI
     // =========================================================================
-    function drawCharacterSprite32(c, cx, cy, charClass, gender, isTeacher, equipped, bob = 0, scaleMult = 1) {
-      const s = (isTeacher ? 1.55 : 1.15) * scaleMult;
+    function drawCharacterAnimated(c, cx, cy, charClass, gender, dir, isTeacher, equipped, moving, scaleMult = 1) {
+      const walkBob = moving ? Math.abs(Math.sin(frame * 0.28)) * -6 : Math.sin(frame * 0.08) * -1.8;
+      const walkTilt = moving ? Math.sin(frame * 0.28) * 0.065 : 0;
+      const scaleX = moving ? 1 + Math.cos(frame * 0.28) * 0.03 : 1;
+      const scaleY = moving ? 1 - Math.cos(frame * 0.28) * 0.03 : 1 + Math.sin(frame * 0.08) * 0.015;
+
       c.save();
       c.translate(cx, cy);
 
-      // Soft ambient drop shadow
-      c.fillStyle = "rgba(0, 0, 0, 0.42)";
-      c.beginPath(); c.ellipse(0, 32 * s, 22 * s, 8 * s, 0, 0, Math.PI * 2); c.fill();
+      // Dynamic Ground Shadow
+      const shW = (isTeacher ? 34 : 24) * scaleMult * (moving ? 0.92 : 1);
+      c.fillStyle = "rgba(0, 0, 0, 0.48)";
+      c.beginPath(); c.ellipse(0, 36 * scaleMult, shW, 9 * scaleMult, 0, 0, Math.PI * 2); c.fill();
 
-      c.translate(0, bob);
-      c.scale(s, s);
-
-      // ---------- TEACHER K: GLOWING 32-BIT WHITE MAGE WITH "K" ----------
+      // ---------- TEACHER K: GLOWING WHITE MAGE ----------
       if (isTeacher) {
-        const pulse = 54 + Math.sin(frame * 0.12) * 10;
-        const aura = c.createRadialGradient(0, -4, 6, 0, -4, pulse + 22);
+        c.translate(0, walkBob);
+        c.scale(scaleMult * 1.35, scaleMult * 1.35);
+        const pulse = 44 + Math.sin(frame * 0.12) * 8;
+        const aura = c.createRadialGradient(0, -4, 6, 0, -4, pulse + 18);
         aura.addColorStop(0, "rgba(255, 255, 235, 0.92)");
         aura.addColorStop(0.5, "rgba(253, 224, 71, 0.42)");
         aura.addColorStop(1, "rgba(255, 255, 255, 0)");
         c.fillStyle = aura;
-        c.beginPath(); c.arc(0, -4, pulse + 22, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.arc(0, -4, pulse + 18, 0, Math.PI * 2); c.fill();
 
-        // Flowing White & Gold Robe
-        const robeG = c.createLinearGradient(-18, -8, 18, 30);
-        robeG.addColorStop(0, "#ffffff");
-        robeG.addColorStop(0.6, "#f1f5f9");
-        robeG.addColorStop(1, "#cbd5e1");
+        const robeG = c.createLinearGradient(-16, -8, 16, 28);
+        robeG.addColorStop(0, "#ffffff"); robeG.addColorStop(1, "#cbd5e1");
         c.fillStyle = robeG;
-        c.beginPath(); c.moveTo(-14, -6); c.lineTo(14, -6); c.lineTo(20, 30); c.lineTo(-20, 30); c.closePath(); c.fill();
+        c.beginPath(); c.moveTo(-13, -6); c.lineTo(13, -6); c.lineTo(18, 28); c.lineTo(-18, 28); c.closePath(); c.fill();
         c.strokeStyle = "#eab308"; c.lineWidth = 2.5; c.stroke();
 
-        // Gold hem trim
-        c.fillStyle = "#facc15";
-        c.fillRect(-19, 25, 38, 4);
-
-        // Head & Hood
         c.fillStyle = "#fde2c4";
-        c.beginPath(); c.arc(0, -16, 11, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.arc(0, -15, 10, 0, Math.PI * 2); c.fill();
         c.fillStyle = "#f8fafc";
-        c.beginPath(); c.arc(0, -18, 13.5, Math.PI * 0.95, Math.PI * 2.05); c.fill();
+        c.beginPath(); c.arc(0, -17, 12.5, Math.PI * 0.95, Math.PI * 2.05); c.fill();
         c.strokeStyle = "#eab308"; c.lineWidth = 2; c.stroke();
 
-        // Eyes
-        c.fillStyle = "#1e293b";
-        c.beginPath(); c.arc(-4, -15, 1.8, 0, Math.PI * 2); c.arc(4, -15, 1.8, 0, Math.PI * 2); c.fill();
-
-        // Ornate Golden Staff + Floating Orb
-        c.strokeStyle = "#d97706"; c.lineWidth = 4;
-        c.beginPath(); c.moveTo(22, -26); c.lineTo(22, 30); c.stroke();
-        const orbG = c.createRadialGradient(22, -31, 1, 22, -31, 8);
-        orbG.addColorStop(0, "#ffffff"); orbG.addColorStop(0.5, "#38bdf8"); orbG.addColorStop(1, "#1d4ed8");
-        c.fillStyle = orbG;
-        c.beginPath(); c.arc(22, -31, 7, 0, Math.PI * 2); c.fill();
-
-        // Bold "K" Emblem on Cloak
         c.fillStyle = "#b45309";
-        c.font = "bold 17px monospace";
-        c.textAlign = "center";
-        c.fillText("K", 0, 16);
+        c.font = "bold 16px monospace"; c.textAlign = "center";
+        c.fillText("K", 0, 15);
         c.restore();
         return;
       }
 
-      // ---------- STUDENT 32-BIT CHARACTER ----------
-      const armorStyle = (equipped && equipped.armorStyle) || "basic";
-      let c1 = charClass === "Wizard" ? "#4f46e5" : charClass === "Warrior" ? "#dc2626" : charClass === "Ninja" ? "#334155" : "#ea580c";
-      let c2 = charClass === "Wizard" ? "#1e1b4b" : charClass === "Warrior" ? "#7f1d1d" : charClass === "Ninja" ? "#0f172a" : "#7c2d12";
-      let trim = "#cbd5e1";
+      const eq = equipped || createDefaultGameState().equipped;
+      const armorStyle = eq.armorStyle || "basic";
+      const wTier = eq.weaponTier || 0;
+      const auraColor = eq.hairColor || "#4a2c2a";
 
-      if (armorStyle === "upgraded") { trim = "#4ade80"; }
-      if (armorStyle === "rare") { c1 = "#2563eb"; c2 = "#1e3a8a"; trim = "#93c5fd"; }
-      if (armorStyle === "legendary") { c1 = "#b45309"; c2 = "#451a03"; trim = "#fde047"; }
-      if (armorStyle === "dalton") { c1 = "#1e3a8a"; c2 = "#0f172a"; trim = "#ffffff"; }
+      // 1. Equipped Cape / Outfit Mantle Behind Character (when facing down/side)
+      if (armorStyle !== "basic" && dir !== "up") {
+        drawAnimatedCape(c, armorStyle, scaleMult, moving);
+      }
 
-      const hairColor = (equipped && equipped.hairColor) || "#4a2c2a";
-      const wTier = (equipped && equipped.weaponTier) || 0;
-      const wCol1 = wTier === 3 ? "#fef08a" : wTier === 2 ? "#7dd3fc" : wTier === 1 ? "#f1f5f9" : "#94a3b8";
-      const wCol2 = wTier === 3 ? "#ca8a04" : wTier === 2 ? "#0284c7" : wTier === 1 ? "#64748b" : "#475569";
+      // 2. Render Sliced Character Sheet Sprite (or Procedural Fallback)
+      c.save();
+      c.translate(0, walkBob);
+      c.rotate(walkTilt);
+      c.scale(scaleMult * scaleX, scaleMult * scaleY);
 
-      // Boots & Legs
-      c.fillStyle = "#1e293b";
-      c.beginPath(); c.roundRect(-10, 17, 7, 13, 3); c.roundRect(3, 17, 7, 13, 3); c.fill();
+      const spriteKey = `${charClass}_${gender}_${dir || "down"}`;
+      const spr = Assets.sprites[spriteKey];
 
-      // Shaded Torso / Tunic / Blazer
-      const torsoG = c.createLinearGradient(-13, -4, 13, 20);
-      torsoG.addColorStop(0, c1); torsoG.addColorStop(1, c2);
-      c.fillStyle = torsoG;
-      c.beginPath(); c.roundRect(-13, -4, 26, 23, 5); c.fill();
-      c.strokeStyle = trim; c.lineWidth = 2; c.stroke();
-
-      if (armorStyle === "dalton") {
-        // White dress shirt, crimson tie & gold school crest
-        c.fillStyle = "#ffffff";
-        c.beginPath(); c.moveTo(-5, -4); c.lineTo(5, -4); c.lineTo(0, 11); c.closePath(); c.fill();
-        c.fillStyle = "#dc2626";
-        c.beginPath(); c.moveTo(-2, -2); c.lineTo(2, -2); c.lineTo(2.5, 11); c.lineTo(0, 14); c.lineTo(-2.5, 11); c.closePath(); c.fill();
-        c.fillStyle = "#facc15";
-        c.beginPath(); c.arc(6, 4, 2.2, 0, Math.PI * 2); c.fill();
+      if (Assets.sheetLoaded && spr) {
+        const targetH = 88;
+        const targetW = Math.round(targetH * (spr.width / spr.height));
+        c.drawImage(spr, -targetW / 2, -targetH + 38, targetW, targetH);
       } else {
-        // Belt with buckle
-        c.fillStyle = "#1e293b"; c.fillRect(-13, 12, 26, 4);
-        c.fillStyle = trim; c.fillRect(-3, 11.5, 6, 5);
+        drawFallbackHero(c, charClass, gender);
       }
 
-      // Back Hair for Female Variant
-      if (gender === "Female") {
-        c.fillStyle = hairColor;
-        c.beginPath(); c.roundRect(-14, -22, 28, 25, 8); c.fill();
-      }
-
-      // Shaded Head
-      const skinG = c.createRadialGradient(-3, -18, 2, 0, -15, 13);
-      skinG.addColorStop(0, "#ffedd5"); skinG.addColorStop(1, "#eab686");
-      c.fillStyle = skinG;
-      c.beginPath(); c.arc(0, -15, 11, 0, Math.PI * 2); c.fill();
-
-      // Expressive 32-bit Eyes with catchlights
-      c.fillStyle = "#0f172a";
-      c.beginPath(); c.ellipse(-4, -14, 1.8, 2.4, 0, 0, Math.PI * 2); c.ellipse(4, -14, 1.8, 2.4, 0, 0, Math.PI * 2); c.fill();
-      c.fillStyle = "#ffffff";
-      c.beginPath(); c.arc(-4.5, -14.8, 0.8, 0, Math.PI * 2); c.arc(3.5, -14.8, 0.8, 0, Math.PI * 2); c.fill();
-
-      // Front Hair Fringe
-      c.fillStyle = hairColor;
-      c.beginPath(); c.arc(0, -18, 11.5, Math.PI, Math.PI * 2); c.fill();
-
-      // Class Headgear & Shaded Weapons
-      if (charClass === "Wizard") {
-        const hatG = c.createLinearGradient(-14, -38, 14, -20);
-        hatG.addColorStop(0, "#4338ca"); hatG.addColorStop(1, "#1e1b4b");
-        c.fillStyle = hatG;
-        c.beginPath(); c.ellipse(0, -22, 16, 4.5, 0, 0, Math.PI * 2); c.fill();
-        c.beginPath(); c.moveTo(-10, -22); c.lineTo(2, -41); c.lineTo(10, -22); c.closePath(); c.fill();
-        // Arcane Staff
-        c.strokeStyle = "#78350f"; c.lineWidth = 3.5;
-        c.beginPath(); c.moveTo(17, -24); c.lineTo(17, 28); c.stroke();
-        const orb = c.createRadialGradient(17, -28, 1, 17, -28, 6);
-        orb.addColorStop(0, "#fff"); orb.addColorStop(0.5, wCol1); orb.addColorStop(1, wCol2);
-        c.fillStyle = orb;
-        c.beginPath(); c.arc(17, -28, 5.5, 0, Math.PI * 2); c.fill();
-      } else if (charClass === "Warrior") {
-        // Knight Crest & Shield + Broadsword
-        c.fillStyle = "#94a3b8";
-        c.beginPath(); c.arc(0, -20, 11, Math.PI * 1.05, Math.PI * 1.95); c.fill();
-        c.fillStyle = "#dc2626"; c.fillRect(-2, -33, 4, 6);
-        // Shield
-        c.fillStyle = "#475569";
-        c.beginPath(); c.roundRect(-20, -1, 10, 16, 4); c.fill();
+      // 3. Dalton Tokyo Uniform School Crest Badge Overlay
+      if (armorStyle === "dalton" && dir !== "up") {
+        c.fillStyle = "#1e3a8a";
+        c.beginPath(); c.arc(6, -4, 5, 0, Math.PI * 2); c.fill();
         c.strokeStyle = "#facc15"; c.lineWidth = 1.5; c.stroke();
-        // Sword
-        const sg = c.createLinearGradient(15, -22, 20, 8);
-        sg.addColorStop(0, wCol1); sg.addColorStop(1, wCol2);
-        c.fillStyle = sg;
-        c.beginPath(); c.moveTo(17, -24); c.lineTo(20, 8); c.lineTo(14, 8); c.closePath(); c.fill();
-        c.fillStyle = "#eab308"; c.fillRect(12, 8, 10, 3);
-      } else if (charClass === "Ninja") {
-        // Shinobi Cowl, Red Headband & Katana
-        c.fillStyle = "#0f172a";
-        c.beginPath(); c.arc(0, -15, 11.4, 0, Math.PI); c.fill();
-        c.fillStyle = "#ef4444"; c.fillRect(-11, -22, 22, 3.5);
-        // Curved Katana
-        c.strokeStyle = wCol1; c.lineWidth = 3;
-        c.beginPath(); c.moveTo(16, 12); c.quadraticCurveTo(21, -6, 18, -24); c.stroke();
-        c.fillStyle = "#1e293b"; c.fillRect(14, 11, 5, 7);
-      } else {
-        // Fighter Headband & Shaded Gauntlets
-        c.fillStyle = "#ef4444"; c.fillRect(-11, -22, 22, 3.5);
-        const gg = c.createRadialGradient(16, 8, 1, 16, 8, 7);
-        gg.addColorStop(0, wCol1); gg.addColorStop(1, wCol2);
-        c.fillStyle = gg;
-        c.beginPath(); c.arc(-16, 8, 5.5, 0, Math.PI * 2); c.arc(16, 8, 5.5, 0, Math.PI * 2); c.fill();
+        c.fillStyle = "#facc15";
+        c.beginPath(); c.arc(6, -4, 2, 0, Math.PI * 2); c.fill();
+      }
+
+      // 4. Cape in Front if Facing Up (Back View)
+      if (armorStyle !== "basic" && dir === "up") {
+        drawAnimatedCape(c, armorStyle, 1, moving);
+      }
+
+      // 5. Equipped Weapon Enchantment / Orbiting Relic
+      if (wTier > 0) {
+        drawAnimatedWeaponGear(c, charClass, wTier, dir);
+      }
+
+      // 6. Equipped Spirit Aura / Hair Dye Motes
+      if (eq.hair && eq.hair !== "Classic") {
+        for (let i = 0; i < 4; i++) {
+          const ang = frame * 0.07 + (i * Math.PI) / 2;
+          const mx = Math.cos(ang) * 22;
+          const my = -10 + Math.sin(ang * 1.5) * 14;
+          c.fillStyle = auraColor;
+          c.beginPath(); c.arc(mx, my, 2.6, 0, Math.PI * 2); c.fill();
+        }
       }
 
       c.restore();
+      c.restore();
     }
 
-    // 32-BIT BOSS YASUI: Barbarian Japanese School Principal
+    function drawAnimatedCape(c, style, scaleMult, moving) {
+      const wave = Math.sin(frame * (moving ? 0.32 : 0.1)) * (moving ? 6 : 3);
+      let c1 = "#10b981", c2 = "#065f46", trim = "#a7f3d0";
+      if (style === "rare") { c1 = "#2563eb"; c2 = "#1e3a8a"; trim = "#93c5fd"; }
+      if (style === "legendary") { c1 = "#d97706"; c2 = "#78350f"; trim = "#fef08a"; }
+      if (style === "dalton") { c1 = "#1e3a8a"; c2 = "#0f172a"; trim = "#facc15"; }
+
+      c.save();
+      c.scale(scaleMult, scaleMult);
+      const cg = c.createLinearGradient(0, -18, 0, 28);
+      cg.addColorStop(0, c1); cg.addColorStop(1, c2);
+      c.fillStyle = cg;
+      c.beginPath();
+      c.moveTo(-12, -16);
+      c.lineTo(12, -16);
+      c.lineTo(18 + wave, 26);
+      c.lineTo(-18 + wave, 26);
+      c.closePath();
+      c.fill();
+      c.strokeStyle = trim;
+      c.lineWidth = 2;
+      c.stroke();
+      c.restore();
+    }
+
+    function drawAnimatedWeaponGear(c, charClass, tier, dir) {
+      const c1 = tier === 3 ? "#fef08a" : tier === 2 ? "#7dd3fc" : "#f1f5f9";
+      const c2 = tier === 3 ? "#ca8a04" : tier === 2 ? "#0284c7" : "#64748b";
+      const floatY = -14 + Math.sin(frame * 0.14) * 4;
+      const sideX = dir === "left" ? -24 : 24;
+
+      c.save();
+      c.translate(sideX, floatY);
+
+      const g = c.createRadialGradient(0, 0, 2, 0, 0, 14);
+      g.addColorStop(0, c1); g.addColorStop(1, "rgba(0,0,0,0)");
+      c.fillStyle = g;
+      c.beginPath(); c.arc(0, 0, 14, 0, Math.PI * 2); c.fill();
+
+      c.rotate(Math.sin(frame * 0.08) * 0.25);
+      if (charClass === "Wizard") {
+        // Floating Arcane Crystal
+        c.fillStyle = c1; c.strokeStyle = c2; c.lineWidth = 1.5;
+        c.beginPath(); c.moveTo(0, -10); c.lineTo(6, 0); c.lineTo(0, 10); c.lineTo(-6, 0); c.closePath(); c.fill(); c.stroke();
+      } else if (charClass === "Ninja") {
+        // Spinning Shuriken Relic
+        c.rotate(frame * 0.18);
+        c.fillStyle = c1; c.strokeStyle = c2; c.lineWidth = 1.2;
+        c.beginPath();
+        for (let i = 0; i < 4; i++) {
+          const a = (i * Math.PI) / 2;
+          c.lineTo(Math.cos(a) * 9, Math.sin(a) * 9);
+          c.lineTo(Math.cos(a + 0.4) * 3, Math.sin(a + 0.4) * 3);
+        }
+        c.closePath(); c.fill(); c.stroke();
+      } else {
+        // Enchanted Blade / Fist Emblem
+        c.fillStyle = c1; c.strokeStyle = c2; c.lineWidth = 1.5;
+        c.beginPath(); c.moveTo(0, -14); c.lineTo(4, 4); c.lineTo(-4, 4); c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = "#eab308"; c.fillRect(-6, 4, 12, 2.5);
+      }
+      c.restore();
+    }
+
+    function drawFallbackHero(c, charClass, gender) {
+      const col = charClass === "Warrior" ? "#475569" : charClass === "Ninja" ? "#1e293b" : charClass === "Fighter" ? (gender === "Female" ? "#15803d" : "#f8fafc") : "#4c1d95";
+      c.fillStyle = col;
+      c.beginPath(); c.roundRect(-13, -12, 26, 36, 6); c.fill();
+      c.fillStyle = "#fde2c4";
+      c.beginPath(); c.arc(0, -24, 11, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#4a2c2a";
+      c.beginPath(); c.arc(0, -27, 11.5, Math.PI, Math.PI * 2); c.fill();
+    }
+
+    // Animated Boss Yasui on Volcano Summit
     function drawBossYasui(x, y) {
       const bob = Math.sin(frame * 0.1) * 4;
       ctx.save();
       ctx.translate(x, y);
 
-      ctx.fillStyle = "rgba(0,0,0,0.52)";
-      ctx.beginPath(); ctx.ellipse(0, 56, 48, 16, 0, 0, Math.PI * 2); ctx.fill();
+      const pulse = 58 + Math.sin(frame * 0.12) * 10;
+      const bossAura = ctx.createRadialGradient(0, 10, 10, 0, 10, pulse);
+      bossAura.addColorStop(0, "rgba(239, 68, 68, 0.45)");
+      bossAura.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = bossAura;
+      ctx.beginPath(); ctx.arc(0, 10, pulse, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = "rgba(0,0,0,0.55)";
+      ctx.beginPath(); ctx.ellipse(0, 56, 46, 15, 0, 0, Math.PI * 2); ctx.fill();
 
       ctx.translate(0, bob);
 
-      // Tailored Black Principal Suit
       const suitG = ctx.createLinearGradient(-28, -10, 28, 48);
       suitG.addColorStop(0, "#1f2937"); suitG.addColorStop(1, "#090d16");
       ctx.fillStyle = suitG;
       ctx.beginPath(); ctx.roundRect(-28, -10, 56, 56, 8); ctx.fill();
 
-      // White Shirt & Red Tie
       ctx.fillStyle = "#ffffff";
       ctx.beginPath(); ctx.moveTo(-10, -10); ctx.lineTo(10, -10); ctx.lineTo(0, 22); ctx.closePath(); ctx.fill();
       ctx.fillStyle = "#dc2626";
       ctx.beginPath(); ctx.moveTo(-3, -6); ctx.lineTo(3, -6); ctx.lineTo(4, 22); ctx.lineTo(0, 28); ctx.lineTo(-4, 22); ctx.closePath(); ctx.fill();
 
-      // Spiked Barbarian Shoulder Pauldrons
       [[-32, -8, -1], [32, -8, 1]].forEach(([px, py, dir]) => {
         const pg = ctx.createRadialGradient(px, py, 3, px, py, 18);
         pg.addColorStop(0, "#b45309"); pg.addColorStop(1, "#451a03");
@@ -1914,7 +1947,6 @@
         ctx.beginPath(); ctx.moveTo(px + dir * 8, py - 10); ctx.lineTo(px + dir * 22, py - 24); ctx.lineTo(px + dir * 14, py - 2); ctx.fill();
       });
 
-      // Head, Silver Hair, Glasses & Principal Mustache
       const headG = ctx.createRadialGradient(-4, -32, 3, 0, -28, 20);
       headG.addColorStop(0, "#fde2c4"); headG.addColorStop(1, "#d99b66");
       ctx.fillStyle = headG;
@@ -1923,23 +1955,25 @@
       ctx.fillStyle = "#6b7280";
       ctx.beginPath(); ctx.arc(0, -33, 19.5, Math.PI, Math.PI * 2); ctx.fill();
 
-      // Glasses with glint
       ctx.fillStyle = "#e0f2fe"; ctx.strokeStyle = "#111827"; ctx.lineWidth = 2;
       ctx.fillRect(-13, -32, 11, 8); ctx.strokeRect(-13, -32, 11, 8);
       ctx.fillRect(2, -32, 11, 8); ctx.strokeRect(2, -32, 11, 8);
       ctx.beginPath(); ctx.moveTo(-2, -28); ctx.lineTo(2, -28); ctx.stroke();
 
-      // Stern Mustache
       ctx.fillStyle = "#374151";
       ctx.beginPath(); ctx.roundRect(-9, -20, 18, 5, 2); ctx.fill();
 
-      // Giant Gleaming Battle Axe
+      // Animated Battle Axe
+      ctx.save();
+      ctx.translate(42, 0);
+      ctx.rotate(Math.sin(frame * 0.08) * 0.08);
       ctx.strokeStyle = "#78350f"; ctx.lineWidth = 6;
-      ctx.beginPath(); ctx.moveTo(42, -48); ctx.lineTo(42, 48); ctx.stroke();
-      const axeG = ctx.createLinearGradient(26, -46, 58, -22);
+      ctx.beginPath(); ctx.moveTo(0, -48); ctx.lineTo(0, 48); ctx.stroke();
+      const axeG = ctx.createLinearGradient(-16, -46, 16, -22);
       axeG.addColorStop(0, "#f8fafc"); axeG.addColorStop(1, "#64748b");
       ctx.fillStyle = axeG;
-      ctx.beginPath(); ctx.arc(42, -34, 18, -0.4, Math.PI + 0.4); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, -34, 18, -0.4, Math.PI + 0.4); ctx.fill();
+      ctx.restore();
 
       ctx.restore();
 
@@ -1950,21 +1984,26 @@
 
     function drawNPC(npc) {
       if (npc.role === "boss") { drawBossYasui(npc.x, npc.y); return; }
+      const bob = Math.sin(frame * 0.09 + npc.x) * 2.5;
       const c1 = npc.role === "guide" ? "#10b981" : npc.role === "shop" ? "#f59e0b" : "#6366f1";
       const c2 = npc.role === "guide" ? "#065f46" : npc.role === "shop" ? "#92400e" : "#312e81";
 
-      ctx.fillStyle = "rgba(0,0,0,0.42)";
+      ctx.fillStyle = "rgba(0,0,0,0.45)";
       ctx.beginPath(); ctx.ellipse(npc.x, npc.y + 30, 22, 9, 0, 0, Math.PI * 2); ctx.fill();
 
-      const bg = ctx.createLinearGradient(npc.x - 16, npc.y - 6, npc.x + 16, npc.y + 28);
+      ctx.save();
+      ctx.translate(npc.x, npc.y + bob);
+
+      const bg = ctx.createLinearGradient(-16, -6, 16, 28);
       bg.addColorStop(0, c1); bg.addColorStop(1, c2);
       ctx.fillStyle = bg;
-      ctx.beginPath(); ctx.roundRect(npc.x - 16, npc.y - 6, 32, 34, 6); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(-16, -6, 32, 34, 6); ctx.fill();
 
       ctx.fillStyle = "#fde2c4";
-      ctx.beginPath(); ctx.arc(npc.x, npc.y - 18, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, -18, 12, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = npc.role === "shop" ? "#92400e" : "#1e1b4b";
-      ctx.beginPath(); ctx.arc(npc.x, npc.y - 22, 13, Math.PI, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, -22, 13, Math.PI, Math.PI * 2); ctx.fill();
+      ctx.restore();
 
       drawSign(npc.x, npc.y - 46, npc.name, npc.role === "shop" ? "#ffd166" : "#4ecdc4");
     }
@@ -1972,26 +2011,32 @@
     function drawChest(chest) {
       const m = MAPS[state.map];
       const unlocked = (state.gameState.mapProgress[state.map] || 0) >= m.goal || state.role === "Teacher";
+      const bob = unlocked ? Math.sin(frame * 0.12) * 3 : 0;
+
       if (unlocked) {
         const g = ctx.createRadialGradient(chest.x, chest.y, 6, chest.x, chest.y, 58);
-        g.addColorStop(0, "rgba(255, 215, 0, 0.75)");
+        g.addColorStop(0, "rgba(255, 215, 0, 0.78)");
         g.addColorStop(1, "rgba(255, 215, 0, 0)");
         ctx.fillStyle = g;
         ctx.beginPath(); ctx.arc(chest.x, chest.y, 58, 0, Math.PI * 2); ctx.fill();
       }
-      ctx.fillStyle = "rgba(0,0,0,0.45)";
+      ctx.fillStyle = "rgba(0,0,0,0.48)";
       ctx.beginPath(); ctx.ellipse(chest.x, chest.y + 22, 28, 9, 0, 0, Math.PI * 2); ctx.fill();
 
-      const cg = ctx.createLinearGradient(0, chest.y - 18, 0, chest.y + 18);
+      ctx.save();
+      ctx.translate(chest.x, chest.y + bob);
+      const cg = ctx.createLinearGradient(0, -18, 0, 18);
       cg.addColorStop(0, unlocked ? "#f59e0b" : "#6b7280");
       cg.addColorStop(1, unlocked ? "#92400e" : "#374151");
       ctx.fillStyle = cg;
-      ctx.beginPath(); ctx.roundRect(chest.x - 26, chest.y - 18, 52, 36, 6); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(-26, -18, 52, 36, 6); ctx.fill();
       ctx.strokeStyle = unlocked ? "#fde047" : "#9ca3af";
       ctx.lineWidth = 3; ctx.stroke();
 
       ctx.fillStyle = unlocked ? "#fef08a" : "#1f2937";
-      ctx.beginPath(); ctx.roundRect(chest.x - 6, chest.y - 5, 12, 12, 3); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(-6, -5, 12, 12, 3); ctx.fill();
+      ctx.restore();
+
       drawSign(chest.x, chest.y - 34, unlocked ? "OPEN CHEST" : "LOCKED", unlocked ? "#ffd166" : "#9ca3af");
     }
 
@@ -1999,28 +2044,53 @@
       const pc = document.getElementById("previewCanvas");
       const pctx = pc.getContext("2d");
       pctx.clearRect(0, 0, pc.width, pc.height);
-      drawCharacterSprite32(
-        pctx, 65, 72,
+      const dirs = ["down", "right", "up", "left"];
+      const previewDir = dirs[Math.floor(frame / 90) % 4];
+      drawCharacterAnimated(
+        pctx, 75, 86,
         document.getElementById("in-class").value,
         document.getElementById("in-gender").value,
+        previewDir,
         false,
-        createDefaultGameState().equipped, 0, 1.15
+        createDefaultGameState().equipped,
+        true,
+        1.25
+      );
+    }
+
+    function drawBagPreview() {
+      const bc = document.getElementById("bagPreviewCanvas");
+      const bctx = bc.getContext("2d");
+      bctx.clearRect(0, 0, bc.width, bc.height);
+      const dirs = ["down", "right", "up", "left"];
+      const previewDir = dirs[Math.floor(frame / 90) % 4];
+      drawCharacterAnimated(
+        bctx, 75, 80,
+        state.charClass,
+        state.gender,
+        previewDir,
+        state.role === "Teacher",
+        state.gameState.equipped,
+        true,
+        1.15
       );
     }
 
     // =========================================================================
-    // 9. MAIN GAME LOOP & CONTROLS
+    // 10. MAIN GAME LOOP & CONTROLS
     // =========================================================================
     function update() {
       frame++;
+      if (document.getElementById("login-modal").style.display === "flex") drawLoginPreview();
+      if (document.getElementById("bag-modal").style.display === "flex") drawBagPreview();
       if (!state.loggedIn || anyModalOpen()) return;
 
       const speed = 5.0;
       let dx = 0, dy = 0;
-      if (keys["ArrowUp"] || keys["w"] || keys["W"]) dy -= speed;
-      if (keys["ArrowDown"] || keys["s"] || keys["S"]) dy += speed;
-      if (keys["ArrowLeft"] || keys["a"] || keys["A"]) dx -= speed;
-      if (keys["ArrowRight"] || keys["d"] || keys["D"]) dx += speed;
+      if (keys["ArrowUp"] || keys["w"] || keys["W"]) { dy -= speed; state.dir = "up"; }
+      if (keys["ArrowDown"] || keys["s"] || keys["S"]) { dy += speed; state.dir = "down"; }
+      if (keys["ArrowLeft"] || keys["a"] || keys["A"]) { dx -= speed; state.dir = "left"; }
+      if (keys["ArrowRight"] || keys["d"] || keys["D"]) { dx += speed; state.dir = "right"; }
 
       state.moving = dx !== 0 || dy !== 0;
       if (state.moving && frame % 16 === 0) AudioEngine.step();
@@ -2028,7 +2098,8 @@
       state.x = Math.max(54, Math.min(W - 54, state.x + dx));
       state.y = Math.max(60, Math.min(H - 54, state.y + dy));
 
-      if (state.map === "hub" && Math.hypot(state.x - 640, state.y - 355) < 68) {
+      // Keep hero from walking directly inside the blazing hub campfire
+      if (state.map === "hub" && Math.hypot(state.x - 527, state.y - 405) < 58) {
         state.x -= dx; state.y -= dy;
       }
 
@@ -2053,21 +2124,25 @@
 
     function render() {
       ctx.clearRect(0, 0, W, H);
-      if (state.map === "hub") draw32BitHub();
-      else if (state.map === "word") draw32BitWizardHall();
-      else if (state.map === "grammar") draw32BitDungeon();
-      else if (state.map === "boss") draw32BitVolcano();
+      if (state.map === "hub") drawHubAnimations();
+      else if (state.map === "word") drawWordHallAnimations();
+      else if (state.map === "grammar") drawDungeonAnimations();
+      else if (state.map === "boss") drawBossVolcanoAnimations();
 
       const m = MAPS[state.map];
       if (m.chest) drawChest(m.chest);
       m.npcs.forEach(drawNPC);
 
       if (state.loggedIn) {
-        const bob = state.moving ? Math.sin(frame * 0.35) * 4 : 0;
-        drawCharacterSprite32(ctx, state.x, state.y, state.charClass, state.gender, state.role === "Teacher", state.gameState.equipped, bob, 1.0);
+        drawCharacterAnimated(
+          ctx, state.x, state.y,
+          state.charClass, state.gender, state.dir,
+          state.role === "Teacher",
+          state.gameState.equipped,
+          state.moving,
+          1.0
+        );
       }
-
-      if (state.map === "grammar") drawDungeonLightingOverlay();
     }
 
     function loop() {
@@ -2085,7 +2160,7 @@
     });
     window.addEventListener("keyup", (e) => { keys[e.key] = false; });
 
-    drawLoginPreview();
+    initArtAssets();
     loop();
   </script>
 </body>
