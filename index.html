@@ -329,16 +329,17 @@
       </div>
       <div class="grid-2" style="margin-bottom:10px;">
         <div class="hud-box" style="background:#0d1220;">
-          <div class="stat-row">Weapon: <span id="eq-weapon" style="color:#ffd166;">Starter</span></div>
-          <div class="stat-row">Outfit: <span id="eq-armor" style="color:#4ecdc4;">Basic</span></div>
-          <div class="stat-row">Aura / Dye: <span id="eq-hair" style="color:#f472b6;">Classic</span></div>
-          <button class="btn" style="margin-top:8px; padding:6px 8px; font-size:8px;" onclick="AudioEngine.click(); resetStarterGear()">Reset to Starter</button>
+          <div class="stat-row">Weapon: <span id="eq-weapon" style="color:#ffd166;">None</span></div>
+          <div class="stat-row">Shield: <span id="eq-shield" style="color:#60a5fa;">None</span></div>
+          <div class="stat-row">Armor: <span id="eq-armor" style="color:#4ecdc4;">Basic</span></div>
+          <div class="stat-row">Aura: <span id="eq-hair" style="color:#f472b6;">Classic</span></div>
+          <button class="btn" style="margin-top:8px; padding:6px 8px; font-size:8px;" onclick="AudioEngine.click(); resetStarterGear()">Reset to Base Tunic</button>
         </div>
-        <div class="preview-wrap" style="min-height:135px;">
-          <canvas id="bagPreviewCanvas" width="150" height="135"></canvas>
+        <div class="preview-wrap" style="min-height:145px;">
+          <canvas id="bagPreviewCanvas" width="150" height="140"></canvas>
         </div>
       </div>
-      <p style="margin:6px 0;">Your Items (Equip gear for animated visual upgrades or sell for Gold):</p>
+      <p style="margin:6px 0;">Your Items (Equip gear to layer it onto your hero or sell for Gold):</p>
       <div id="bag-list"></div>
       <button class="btn btn-red" style="margin-top:12px;" onclick="AudioEngine.click(); closeModal('bag-modal')">Close</button>
     </div>
@@ -351,7 +352,7 @@
         <h2 style="margin:0;">🏪 DALTON GOODS MERCHANT</h2>
         <span style="color:#ffd166; font-size:12px;" id="shop-gold-display">0 G</span>
       </div>
-      <p style="margin-top:-4px;">"Welcome traveler! Upgrade your animated gear or trade in loot!"</p>
+      <p style="margin-top:-4px;">"Welcome traveler! Upgrade your layered gear or trade in loot!"</p>
       <div style="display:flex; gap:8px; margin-bottom:12px;">
         <button class="btn btn-gold" onclick="AudioEngine.click(); renderShop('buy')">Buy Gear & Style</button>
         <button class="btn btn-green" onclick="AudioEngine.click(); renderShop('sell')">Sell My Items</button>
@@ -375,22 +376,27 @@
   </div>
 
   <script src="saveSystem.js"></script>
+  <script src="items.js"></script>
   <script>
     // =========================================================================
-    // 1. ORGANIZED ASSET REGISTRY (Assets/Maps, Character_Models, Gear, SFX, Music)
+    // 1. PAPER-DOLL ASSET REGISTRY (Assets/Maps, Character_Models, Gear/*, SFX, Music)
     // =========================================================================
     const ASSET_PATHS = {
       maps: "Assets/Maps",
       characters: "Assets/Character_Models",
-      gear: "Assets/Gear",
+      armor: "Assets/Gear/Armor",
+      weapons: "Assets/Gear/Weapons",
+      shields: "Assets/Gear/Shields",
       sfx: "Assets/SFX",
       music: "Assets/Music"
     };
 
     const Assets = {
       maps: {},
-      characters: {}, // key: e.g. "warrior_male_down" -> HTMLImageElement | HTMLCanvasElement
-      gear: {},       // key: e.g. "armor_dalton_down", "weapon_tier2" -> HTMLImageElement | HTMLCanvasElement
+      characters: {}, // key: "warrior_male_down", "warrior_male_walk", etc.
+      armor: {},      // key: "<spriteId>_<dir>"
+      weapons: {},    // key: "<spriteId>_<dir>"
+      shields: {},    // key: "<spriteId>_<dir>"
       bossYasui: null
     };
 
@@ -404,41 +410,47 @@
     }
 
     function mirrorCanvas(img) {
+      const w = img.naturalWidth || img.width;
+      const h = img.naturalHeight || img.height;
+      if (!w || !h) return null;
       const c = document.createElement("canvas");
-      c.width = img.naturalWidth || img.width;
-      c.height = img.naturalHeight || img.height;
+      c.width = w;
+      c.height = h;
       const g = c.getContext("2d");
-      g.translate(c.width, 0);
+      g.translate(w, 0);
       g.scale(-1, 1);
       g.drawImage(img, 0, 0);
       return c;
     }
 
-    async function loadDirectionalAsset(folder, baseName) {
-      const [down, up, right, left] = await Promise.all([
+    async function loadDirectionalAsset(folder, baseName, includeWalk = false) {
+      const requests = [
         loadImage(`${folder}/${baseName}_down.png`),
         loadImage(`${folder}/${baseName}_up.png`),
         loadImage(`${folder}/${baseName}_right.png`),
         loadImage(`${folder}/${baseName}_left.png`)
-      ]);
+      ];
+      if (includeWalk) requests.push(loadImage(`${folder}/${baseName}_walk.png`));
+
+      const [down, up, right, left, walk] = await Promise.all(requests);
       const result = {};
       if (down) result.down = down;
       if (up) result.up = up;
       if (right) result.right = right;
       if (left) result.left = left;
       else if (right) result.left = mirrorCanvas(right);
+      if (walk) result.walk = walk;
       return result;
     }
 
     async function initArtAssets() {
-      // 1. Load Maps from Assets/Maps/ (with fallback to root filenames if not moved yet)
+      // 1. Load Maps
       const mapConfigs = [
-        ["hub", [`${ASSET_PATHS.maps}/hub.jpg`, `${ASSET_PATHS.maps}/hub.png`, "map_hub.jpeg", "Gemini_Generated_Image_f8435f8435f8435f.jpeg"]],
-        ["word", [`${ASSET_PATHS.maps}/word.jpg`, `${ASSET_PATHS.maps}/word.png`, "map_word.jpeg", "Gemini_Generated_Image_ifcof0ifcof0ifco.jpeg"]],
-        ["grammar", [`${ASSET_PATHS.maps}/grammar.jpg`, `${ASSET_PATHS.maps}/grammar.png`, "map_grammar.jpeg", "Gemini_Generated_Image_79qsmt79qsmt79qs.jpeg"]],
-        ["boss", [`${ASSET_PATHS.maps}/boss.jpg`, `${ASSET_PATHS.maps}/boss.png`, "map_boss.jpeg", "Gemini_Generated_Image_hl5calhl5calhl5c.jpeg"]]
+        ["hub", [`${ASSET_PATHS.maps}/hub.jpg`, `${ASSET_PATHS.maps}/hub.png`, "map_hub.jpeg"]],
+        ["word", [`${ASSET_PATHS.maps}/word.jpg`, `${ASSET_PATHS.maps}/word.png`, "map_word.jpeg"]],
+        ["grammar", [`${ASSET_PATHS.maps}/grammar.jpg`, `${ASSET_PATHS.maps}/grammar.png`, "map_grammar.jpeg"]],
+        ["boss", [`${ASSET_PATHS.maps}/boss.jpg`, `${ASSET_PATHS.maps}/boss.png`, "map_boss.jpeg"]]
       ];
-
       for (const [key, candidates] of mapConfigs) {
         for (const url of candidates) {
           const img = await loadImage(url);
@@ -446,37 +458,45 @@
         }
       }
 
-      // 2. Load Individual Character Models from Assets/Character_Models/
+      // 2. Load Base Body Character Models (down, up, right, auto-left, optional walk)
       const classes = ["warrior", "ninja", "fighter", "wizard"];
       const genders = ["male", "female"];
       for (const cls of classes) {
         for (const gen of genders) {
           const base = `${cls}_${gen}`;
-          const dirs = await loadDirectionalAsset(ASSET_PATHS.characters, base);
+          const dirs = await loadDirectionalAsset(ASSET_PATHS.characters, base, true);
           Object.entries(dirs).forEach(([d, img]) => {
-            Assets.characters[`${base}_${d}`] = img;
+            if (img) Assets.characters[`${base}_${d}`] = img;
           });
         }
       }
 
-      // Teacher K & Boss Yasui custom sprites (optional)
-      const teacherDirs = await loadDirectionalAsset(ASSET_PATHS.characters, "teacher_k");
+      const teacherDirs = await loadDirectionalAsset(ASSET_PATHS.characters, "teacher_k", false);
       Object.entries(teacherDirs).forEach(([d, img]) => {
-        Assets.characters[`teacher_k_${d}`] = img;
+        if (img) Assets.characters[`teacher_k_${d}`] = img;
       });
       Assets.bossYasui = await loadImage(`${ASSET_PATHS.characters}/boss_yasui.png`);
 
-      // 3. Load Individual Gear Overlays from Assets/Gear/
-      const armorStyles = ["upgraded", "rare", "legendary", "dalton"];
-      for (const st of armorStyles) {
-        const dirs = await loadDirectionalAsset(ASSET_PATHS.gear, `armor_${st}`);
-        Object.entries(dirs).forEach(([d, img]) => {
-          Assets.gear[`armor_${st}_${d}`] = img;
-        });
-      }
-      for (const t of [1, 2, 3]) {
-        const wImg = await loadImage(`${ASSET_PATHS.gear}/weapon_tier${t}.png`);
-        if (wImg) Assets.gear[`weapon_tier${t}`] = wImg;
+      // 3. Auto-Preload EVERY Armor, Weapon & Shield defined in items.js (including Student Mods!)
+      const itemsToLoad = typeof ALL_ITEMS !== "undefined" ? ALL_ITEMS : [];
+      const seenSprites = new Set();
+
+      for (const item of itemsToLoad) {
+        if (!item.spriteId) continue;
+        const cacheKey = `${item.type}:${item.spriteId}`;
+        if (seenSprites.has(cacheKey)) continue;
+        seenSprites.add(cacheKey);
+
+        if (item.type === "armor") {
+          const dirs = await loadDirectionalAsset(ASSET_PATHS.armor, item.spriteId, true);
+          Object.entries(dirs).forEach(([d, img]) => { if (img) Assets.armor[`${item.spriteId}_${d}`] = img; });
+        } else if (item.type === "weapon") {
+          const dirs = await loadDirectionalAsset(ASSET_PATHS.weapons, item.spriteId, true);
+          Object.entries(dirs).forEach(([d, img]) => { if (img) Assets.weapons[`${item.spriteId}_${d}`] = img; });
+        } else if (item.type === "shield") {
+          const dirs = await loadDirectionalAsset(ASSET_PATHS.shields, item.spriteId, true);
+          Object.entries(dirs).forEach(([d, img]) => { if (img) Assets.shields[`${item.spriteId}_${d}`] = img; });
+        }
       }
     }
 
@@ -493,7 +513,6 @@
       const musicFiles = {};
       const sfxFiles = {};
 
-      // Preload optional MP3 files from Assets/Music & Assets/SFX
       ["hub", "word", "grammar", "boss"].forEach(name => {
         const a = new Audio(`${ASSET_PATHS.music}/${name}.mp3`);
         a.loop = true;
@@ -577,7 +596,6 @@
         stopBGM();
         if (!enabled) return;
 
-        // Use custom MP3 from Assets/Music/ if present, otherwise 32-bit Web Audio BGM
         if (musicFiles[currentTrack]) {
           activeBgmAudio = musicFiles[currentTrack];
           activeBgmAudio.currentTime = 0;
@@ -597,10 +615,7 @@
       }
 
       function stopBGM() {
-        if (activeBgmAudio) {
-          activeBgmAudio.pause();
-          activeBgmAudio = null;
-        }
+        if (activeBgmAudio) { activeBgmAudio.pause(); activeBgmAudio = null; }
         if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
       }
 
@@ -639,51 +654,6 @@
       if (on) AudioEngine.click();
     }
 
-    // =========================================================================
-    // 3. LOOT TABLES, DALTON GOODS CATALOG & FALLBACK QUIZZES
-    // =========================================================================
-    const LOOT_TABLES = {
-      "Common": [
-        { name: "Wooden Pencils", type: "trinket", rarity: "Common", value: 15 },
-        { name: "Hydro Water Bottle", type: "trinket", rarity: "Common", value: 15 },
-        { name: "Canvas Backpack", type: "trinket", rarity: "Common", value: 20 },
-        { name: "Small Pouch of Gold", type: "gold", amount: 30, rarity: "Common" },
-        { name: "Basic Adventurer Gear", type: "armor", style: "basic", rarity: "Common", value: 20 }
-      ],
-      "Uncommon": [
-        { name: "Tempered Steel Weapon", type: "weapon", tier: 1, rarity: "Uncommon", value: 45 },
-        { name: "Silver Frost Aura", type: "hair", color: "#e2e8f0", rarity: "Uncommon", value: 40 },
-        { name: "Crimson Flame Aura", type: "hair", color: "#ef4444", rarity: "Uncommon", value: 40 },
-        { name: "Medium Bag of Gold", type: "gold", amount: 90, rarity: "Uncommon" },
-        { name: "Upgraded Emerald Cape", type: "armor", style: "upgraded", rarity: "Uncommon", value: 50 }
-      ],
-      "Rare": [
-        { name: "Large Chest of Gold", type: "gold", amount: 220, rarity: "Rare" },
-        { name: "Runic Arcane Weapon", type: "weapon", tier: 2, rarity: "Rare", value: 110 },
-        { name: "Royal Sapphire Mantle", type: "armor", style: "rare", rarity: "Rare", value: 120 },
-        { name: "Dazzling Ruby (Worth 440G)", type: "ruby", value: 440, rarity: "Rare" }
-      ],
-      "Extremely Rare": [
-        { name: "Dragon Hoard of Gold", type: "gold", amount: 880, rarity: "Extremely Rare" },
-        { name: "Legendary Mythril Weapon", type: "weapon", tier: 3, rarity: "Extremely Rare", value: 350 },
-        { name: "Legendary Dragonscale Mantle", type: "armor", style: "legendary", rarity: "Extremely Rare", value: 350 },
-        { name: "Legendary Dalton Tokyo Uniform", type: "armor", style: "dalton", rarity: "Extremely Rare", value: 400 }
-      ]
-    };
-
-    const DALTON_GOODS_SHOP = [
-      { name: "Lucky Dalton Pencil Set", type: "trinket", rarity: "Common", price: 30, desc: "Classic classroom charm" },
-      { name: "Emerald Wind Aura", type: "hair", color: "#10b981", rarity: "Uncommon", price: 60, desc: "Animated green spirit motes" },
-      { name: "Solar Gold Aura", type: "hair", color: "#facc15", rarity: "Uncommon", price: 60, desc: "Animated golden spirit motes" },
-      { name: "Azure Starlight Aura", type: "hair", color: "#38bdf8", rarity: "Uncommon", price: 60, desc: "Animated sky-blue spirit motes" },
-      { name: "Tempered Steel Weapon", type: "weapon", tier: 1, rarity: "Uncommon", price: 95, desc: "Gleaming steel weapon enchantment" },
-      { name: "Upgraded Emerald Cape", type: "armor", style: "upgraded", rarity: "Uncommon", price: 110, desc: "Animated emerald battle cape" },
-      { name: "Runic Arcane Weapon", type: "weapon", tier: 2, rarity: "Rare", price: 240, desc: "Orbiting azure arcane weapon" },
-      { name: "Royal Sapphire Mantle", type: "armor", style: "rare", rarity: "Rare", price: 260, desc: "Animated royal sapphire cape" },
-      { name: "Legendary Mythril Weapon", type: "weapon", tier: 3, rarity: "Extremely Rare", price: 650, desc: "Radiant golden mythril weapon" },
-      { name: "Legendary Dalton Tokyo Uniform", type: "armor", style: "dalton", rarity: "Extremely Rare", price: 800, desc: "Dalton Tokyo cape & gold school crest" }
-    ];
-
     function getSellValue(item) {
       if (!item) return 10;
       if (typeof item.value === "number") return item.value;
@@ -707,7 +677,7 @@
     ];
 
     // =========================================================================
-    // 4. GAME STATE & 1280x720 ARTWORK-ALIGNED MAP DEFINITIONS
+    // 3. GAME STATE & 1280x720 MAP DEFINITIONS
     // =========================================================================
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
@@ -723,7 +693,12 @@
       return {
         inventory: [],
         usedCodes: [],
-        equipped: { weapon: "Starter", weaponTier: 0, armor: "Basic", armorStyle: "basic", hair: "Classic", hairColor: "#4a2c2a" },
+        equipped: {
+          weapon: "None", weaponTier: 0, weaponSprite: "",
+          shield: "None", shieldTier: 0, shieldSprite: "",
+          armor: "Basic", armorStyle: "basic", armorSprite: "",
+          hair: "Classic", hairColor: "#4a2c2a"
+        },
         mapProgress: { word: 0, grammar: 0, boss: 0 }
       };
     }
@@ -781,7 +756,7 @@
     };
 
     // =========================================================================
-    // 5. LOGIN, QUIT, NOTICES & CLOUD SYNC
+    // 4. LOGIN, QUIT, NOTICES & CLOUD SYNC
     // =========================================================================
     function getTotalGold() { return Math.max(0, state.gold + state.pendingGold); }
 
@@ -855,7 +830,13 @@
           state.level = state.role === "Teacher" ? 100 : s.level;
           state.xp = s.xp;
           state.gold = s.gold;
-          state.gameState = Object.assign(createDefaultGameState(), s.gameState || {});
+
+          const def = createDefaultGameState();
+          const savedGS = s.gameState || {};
+          state.gameState = Object.assign({}, def, savedGS);
+          state.gameState.equipped = Object.assign({}, def.equipped, savedGS.equipped || {});
+          state.gameState.mapProgress = Object.assign({}, def.mapProgress, savedGS.mapProgress || {});
+
           if (s.teacherNotice) {
             showTeacherNoticePopup(s.teacherNotice);
             syncNow(true);
@@ -991,7 +972,7 @@
     }
 
     // =========================================================================
-    // 6. MULTI-QUESTION QUIZ SESSION, MERCHANT NPC & TREASURE CHESTS
+    // 5. MULTI-QUESTION QUIZ SESSION, MERCHANT NPC & TREASURE CHESTS
     // =========================================================================
     function getNearbyTarget() {
       const m = MAPS[state.map];
@@ -1050,10 +1031,7 @@
         queue.push(shuffled[i % shuffled.length]);
       }
 
-      quizSession = {
-        mapDef, npc, queue, index: 0, earnedXp: 0, earnedGold: 0, locked: false
-      };
-
+      quizSession = { mapDef, npc, queue, index: 0, earnedXp: 0, earnedGold: 0, locked: false };
       document.getElementById("btn-quiz-hint").style.display = "inline-block";
       document.getElementById("quiz-modal").style.display = "flex";
       renderCurrentQuestion();
@@ -1070,8 +1048,7 @@
         ? `⚔️ ${npc.name} — Question ${index + 1} / ${total} (Hard)`
         : `${npc.name} — Question ${index + 1} / ${total} (${mapDef.difficulty})`;
 
-      const pct = Math.round((index / total) * 100);
-      document.getElementById("quiz-progress-fill").style.width = `${pct}%`;
+      document.getElementById("quiz-progress-fill").style.width = `${Math.round((index / total) * 100)}%`;
       document.getElementById("quiz-prompt").textContent = q.prompt;
       document.getElementById("quiz-feedback").textContent = "";
 
@@ -1107,8 +1084,7 @@
 
     function submitTypingAnswer() {
       const inp = document.getElementById("typing-ans");
-      if (!inp) return;
-      gradeAnswer(inp.value.trim());
+      if (inp) gradeAnswer(inp.value.trim());
     }
 
     function showQuizHint() {
@@ -1235,7 +1211,7 @@
     }
 
     // =========================================================================
-    // 7. BAG & DALTON GOODS MERCHANT SHOP
+    // 6. BAG (WEAPON, SHIELD, ARMOR, AURA) & DALTON GOODS SHOP
     // =========================================================================
     function openBagModal() {
       renderBag();
@@ -1245,6 +1221,7 @@
     function isItemEquipped(item) {
       const eq = state.gameState.equipped;
       if (item.type === "weapon") return eq.weapon === item.name;
+      if (item.type === "shield") return eq.shield === item.name;
       if (item.type === "armor") return eq.armor === item.name;
       if (item.type === "hair") return eq.hair === item.name;
       return false;
@@ -1253,9 +1230,10 @@
     function renderBag() {
       const eq = state.gameState.equipped;
       document.getElementById("bag-gold-display").textContent = `${getTotalGold()} G`;
-      document.getElementById("eq-weapon").textContent = eq.weapon;
-      document.getElementById("eq-armor").textContent = eq.armor;
-      document.getElementById("eq-hair").textContent = eq.hair;
+      document.getElementById("eq-weapon").textContent = eq.weapon || "None";
+      document.getElementById("eq-shield").textContent = eq.shield || "None";
+      document.getElementById("eq-armor").textContent = eq.armor || "Basic";
+      document.getElementById("eq-hair").textContent = eq.hair || "Classic";
 
       const list = document.getElementById("bag-list");
       const inv = state.gameState.inventory || [];
@@ -1277,7 +1255,7 @@
         const actions = document.createElement("div");
         actions.className = "item-actions";
 
-        if (item.type === "weapon" || item.type === "armor" || item.type === "hair") {
+        if (["weapon", "shield", "armor", "hair"].includes(item.type)) {
           if (isItemEquipped(item)) {
             const badge = document.createElement("span");
             badge.className = "equipped-badge";
@@ -1309,9 +1287,24 @@
       const item = state.gameState.inventory[idx];
       if (!item) return;
       const eq = state.gameState.equipped;
-      if (item.type === "weapon") { eq.weapon = item.name; eq.weaponTier = item.tier || 1; }
-      if (item.type === "armor") { eq.armor = item.name; eq.armorStyle = item.style || "basic"; }
-      if (item.type === "hair") { eq.hair = item.name; eq.hairColor = item.color || "#4a2c2a"; }
+
+      if (item.type === "weapon") {
+        eq.weapon = item.name;
+        eq.weaponTier = item.tier || 1;
+        eq.weaponSprite = item.spriteId || "";
+      } else if (item.type === "shield") {
+        eq.shield = item.name;
+        eq.shieldTier = item.tier || 1;
+        eq.shieldSprite = item.spriteId || "";
+      } else if (item.type === "armor") {
+        eq.armor = item.name;
+        eq.armorStyle = item.style || "basic";
+        eq.armorSprite = item.spriteId || "";
+      } else if (item.type === "hair") {
+        eq.hair = item.name;
+        eq.hairColor = item.color || "#4a2c2a";
+      }
+
       AudioEngine.equip();
       renderBag();
       showToast(`Equipped ${item.name}!`, 2000);
@@ -1319,14 +1312,10 @@
     }
 
     function resetStarterGear() {
-      state.gameState.equipped = {
-        weapon: "Starter", weaponTier: 0,
-        armor: "Basic", armorStyle: "basic",
-        hair: "Classic", hairColor: "#4a2c2a"
-      };
+      state.gameState.equipped = createDefaultGameState().equipped;
       AudioEngine.equip();
       renderBag();
-      showToast("Switched back to Starter gear.", 2000);
+      showToast("Reset to base tunic & empty hands.", 2000);
       syncNow(false);
     }
 
@@ -1336,8 +1325,9 @@
       const sellVal = getSellValue(item);
 
       const eq = state.gameState.equipped;
-      if (item.type === "weapon" && eq.weapon === item.name) { eq.weapon = "Starter"; eq.weaponTier = 0; }
-      if (item.type === "armor" && eq.armor === item.name) { eq.armor = "Basic"; eq.armorStyle = "basic"; }
+      if (item.type === "weapon" && eq.weapon === item.name) { eq.weapon = "None"; eq.weaponTier = 0; eq.weaponSprite = ""; }
+      if (item.type === "shield" && eq.shield === item.name) { eq.shield = "None"; eq.shieldTier = 0; eq.shieldSprite = ""; }
+      if (item.type === "armor" && eq.armor === item.name) { eq.armor = "Basic"; eq.armorStyle = "basic"; eq.armorSprite = ""; }
       if (item.type === "hair" && eq.hair === item.name) { eq.hair = "Classic"; eq.hairColor = "#4a2c2a"; }
 
       state.gameState.inventory.splice(idx, 1);
@@ -1369,7 +1359,7 @@
           const info = document.createElement("div");
           info.innerHTML = `
             <div><strong class="${tagClass}">[${goods.rarity}]</strong> ${goods.name}</div>
-            <div style="color:#94a3b8; font-size:8px; margin-top:4px;">${goods.desc}</div>
+            <div style="color:#94a3b8; font-size:8px; margin-top:4px;">${goods.desc || ""}</div>
           `;
 
           const buyBtn = document.createElement("button");
@@ -1417,8 +1407,7 @@
         return;
       }
       state.pendingGold -= goods.price;
-      const newItem = Object.assign({}, goods);
-      state.gameState.inventory.push(newItem);
+      state.gameState.inventory.push(Object.assign({}, goods));
       AudioEngine.coin();
       updateHUD();
       renderShop("buy");
@@ -1476,10 +1465,11 @@
     }
 
     // =========================================================================
-    // 8. IMMERSIVE ANIMATED MAPS & ATMOSPHERIC EFFECTS
+    // 7. ANIMATED MAPS & ATMOSPHERIC EFFECTS
     // =========================================================================
     function drawCoverImage(c, img, targetW, targetH) {
       const iw = img.naturalWidth, ih = img.naturalHeight;
+      if (!iw || !ih) return;
       const scale = Math.max(targetW / iw, targetH / ih);
       const nw = iw * scale, nh = ih * scale;
       c.drawImage(img, (targetW - nw) / 2, (targetH - nh) / 2, nw, nh);
@@ -1494,17 +1484,14 @@
         ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       }
 
-      // 1. Distant Volcano Smoke Plume
       for (let i = 0; i < 8; i++) {
         const t = ((frame * 0.4 + i * 22) % 160) / 160;
         const sx = 1072 + Math.sin(frame * 0.02 + i) * 18 + t * 35;
         const sy = 95 - t * 90;
-        const rad = 14 + t * 26;
         ctx.fillStyle = `rgba(55, 58, 66, ${(1 - t) * 0.35})`;
-        ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(sx, sy, 14 + t * 26, 0, Math.PI * 2); ctx.fill();
       }
 
-      // 2. Central Campfire Animated Flames, Warm Glow & Rising Embers
       const fx = 527, fy = 405;
       const flicker = Math.sin(frame * 0.28) * 6;
       const glow = ctx.createRadialGradient(fx, fy, 8, fx, fy, 130 + flicker);
@@ -1515,16 +1502,10 @@
       ctx.beginPath(); ctx.arc(fx, fy, 136, 0, Math.PI * 2); ctx.fill();
 
       ctx.fillStyle = "rgba(255, 90, 0, 0.75)";
-      ctx.beginPath();
-      ctx.moveTo(fx - 16, fy + 4);
-      ctx.quadraticCurveTo(fx, fy - 42 + flicker, fx + 16, fy + 4);
-      ctx.fill();
+      ctx.beginPath(); ctx.moveTo(fx - 16, fy + 4); ctx.quadraticCurveTo(fx, fy - 42 + flicker, fx + 16, fy + 4); ctx.fill();
 
       ctx.fillStyle = "rgba(255, 220, 90, 0.85)";
-      ctx.beginPath();
-      ctx.moveTo(fx - 9, fy + 4);
-      ctx.quadraticCurveTo(fx, fy - 28 - flicker * 0.7, fx + 9, fy + 4);
-      ctx.fill();
+      ctx.beginPath(); ctx.moveTo(fx - 9, fy + 4); ctx.quadraticCurveTo(fx, fy - 28 - flicker * 0.7, fx + 9, fy + 4); ctx.fill();
 
       for (let i = 0; i < 10; i++) {
         const prog = ((frame * 1.4 + i * 19) % 120) / 120;
@@ -1539,7 +1520,6 @@
         }
       }
 
-      // 3. Drifting Meadow Pollen / Sunlit Motes
       for (let i = 0; i < 14; i++) {
         const mx = (i * 97 + frame * 0.45) % W;
         const my = (i * 61 + Math.sin(frame * 0.03 + i) * 28 + H) % H;
@@ -1547,10 +1527,7 @@
         ctx.beginPath(); ctx.arc(mx, my, 2, 0, Math.PI * 2); ctx.fill();
       }
 
-      // 4. Dalton Goods Wooden Stall on SW Road
       drawMerchantStall(255, 535);
-
-      // 5. Animated Trail Exit Portal Circles & Signs
       MAPS.hub.portals.forEach(p => {
         drawPortalVortex(p.x, p.y, p.color);
         drawSign(p.x, p.y - 34, p.label, p.color);
@@ -1561,7 +1538,6 @@
       ctx.save();
       ctx.fillStyle = "rgba(0,0,0,0.42)";
       ctx.beginPath(); ctx.ellipse(x, y + 44, 56, 14, 0, 0, Math.PI * 2); ctx.fill();
-
       ctx.fillStyle = "#4a2810";
       ctx.fillRect(x - 42, y - 30, 7, 70);
       ctx.fillRect(x + 35, y - 30, 7, 70);
@@ -1574,9 +1550,7 @@
 
       for (let i = 0; i < 5; i++) {
         ctx.fillStyle = i % 2 === 0 ? "#b91c1c" : "#f59e0b";
-        ctx.beginPath();
-        ctx.roundRect(x - 50 + i * 20, y - 38, 20.5, 20, [4, 4, 7, 7]);
-        ctx.fill();
+        ctx.beginPath(); ctx.roundRect(x - 50 + i * 20, y - 38, 20.5, 20, [4, 4, 7, 7]); ctx.fill();
       }
       const swing = Math.sin(frame * 0.08) * 3;
       ctx.fillStyle = "#fde047";
@@ -1585,20 +1559,15 @@
     }
 
     function drawWordHallAnimations() {
-      if (Assets.maps.word) {
-        drawCoverImage(ctx, Assets.maps.word, W, H);
-      } else {
-        ctx.fillStyle = "#1e1b4b"; ctx.fillRect(0, 0, W, H);
-      }
+      if (Assets.maps.word) drawCoverImage(ctx, Assets.maps.word, W, H);
+      else { ctx.fillStyle = "#1e1b4b"; ctx.fillRect(0, 0, W, H); }
 
       const pulse = 0.14 + Math.sin(frame * 0.04) * 0.05;
       const beam = ctx.createLinearGradient(250, 90, 560, 420);
       beam.addColorStop(0, `rgba(254, 243, 199, ${pulse + 0.12})`);
       beam.addColorStop(1, "rgba(254, 243, 199, 0)");
       ctx.fillStyle = beam;
-      ctx.beginPath();
-      ctx.moveTo(140, 60); ctx.lineTo(420, 60); ctx.lineTo(680, 460); ctx.lineTo(290, 460);
-      ctx.fill();
+      ctx.beginPath(); ctx.moveTo(140, 60); ctx.lineTo(420, 60); ctx.lineTo(680, 460); ctx.lineTo(290, 460); ctx.fill();
 
       const ringR = 54 + Math.sin(frame * 0.07) * 5;
       ctx.strokeStyle = "rgba(96, 165, 250, 0.55)";
@@ -1613,16 +1582,6 @@
         ctx.beginPath(); ctx.arc(rx, ry, 2.5, 0, Math.PI * 2); ctx.fill();
       }
 
-      [[885, 345, "#38bdf8"], [875, 455, "#fb923c"], [1005, 495, "#fb923c"], [245, 550, "#facc15"]].forEach(([bx, by, col], idx) => {
-        const r = 24 + Math.sin(frame * 0.25 + idx) * 5;
-        const g = ctx.createRadialGradient(bx, by, 2, bx, by, r);
-        g.addColorStop(0, col); g.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.globalAlpha = 0.38;
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2); ctx.fill();
-        ctx.globalAlpha = 1;
-      });
-
       for (let i = 0; i < 18; i++) {
         const dx = (180 + i * 58 + Math.sin(frame * 0.02 + i) * 22) % W;
         const dy = (120 + i * 33 - frame * 0.35 + H) % H;
@@ -1635,20 +1594,15 @@
     }
 
     function drawDungeonAnimations() {
-      if (Assets.maps.grammar) {
-        drawCoverImage(ctx, Assets.maps.grammar, W, H);
-      } else {
-        ctx.fillStyle = "#181b24"; ctx.fillRect(0, 0, W, H);
-      }
+      if (Assets.maps.grammar) drawCoverImage(ctx, Assets.maps.grammar, W, H);
+      else { ctx.fillStyle = "#181b24"; ctx.fillRect(0, 0, W, H); }
 
       const torches = [
         [205, 92], [410, 152], [452, 92], [582, 92], [696, 92], [826, 92], [872, 152], [1072, 92],
-        [305, 275], [975, 275], [508, 345], [772, 345], [305, 475], [975, 475],
-        [92, 345], [1188, 345]
+        [305, 275], [975, 275], [508, 345], [772, 345], [305, 475], [975, 475], [92, 345], [1188, 345]
       ];
       torches.forEach(([tx, ty], i) => {
-        const flick = Math.sin(frame * 0.32 + i * 1.4) * 7;
-        const rad = 44 + flick;
+        const rad = 44 + Math.sin(frame * 0.32 + i * 1.4) * 7;
         const g = ctx.createRadialGradient(tx, ty, 3, tx, ty, rad);
         g.addColorStop(0, "rgba(255, 210, 90, 0.45)");
         g.addColorStop(0.6, "rgba(255, 115, 20, 0.16)");
@@ -1662,8 +1616,7 @@
         ctx.beginPath(); ctx.arc(sx, sy, 1.8, 0, Math.PI * 2); ctx.fill();
       });
 
-      const alpha = 0.25 + Math.sin(frame * 0.08) * 0.15;
-      ctx.strokeStyle = `rgba(245, 158, 11, ${alpha})`;
+      ctx.strokeStyle = `rgba(245, 158, 11, ${0.25 + Math.sin(frame * 0.08) * 0.15})`;
       ctx.lineWidth = 3;
       ctx.strokeRect(556, 294, 168, 108);
 
@@ -1672,11 +1625,8 @@
     }
 
     function drawBossVolcanoAnimations() {
-      if (Assets.maps.boss) {
-        drawCoverImage(ctx, Assets.maps.boss, W, H);
-      } else {
-        ctx.fillStyle = "#7f1d1d"; ctx.fillRect(0, 0, W, H);
-      }
+      if (Assets.maps.boss) drawCoverImage(ctx, Assets.maps.boss, W, H);
+      else { ctx.fillStyle = "#7f1d1d"; ctx.fillRect(0, 0, W, H); }
 
       const pulse = 0.25 + Math.sin(frame * 0.09) * 0.18;
       const magmaGlow = ctx.createRadialGradient(635, 355, 18, 635, 355, 235);
@@ -1685,15 +1635,6 @@
       magmaGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
       ctx.fillStyle = magmaGlow;
       ctx.beginPath(); ctx.ellipse(635, 355, 240, 145, 0, 0, Math.PI * 2); ctx.fill();
-
-      const lavaSpots = [[395, 165], [790, 155], [730, 520], [925, 595], [225, 420], [1120, 435]];
-      lavaSpots.forEach(([lx, ly], i) => {
-        const r = 12 + ((frame * 0.4 + i * 9) % 18);
-        const a = 1 - ((frame * 0.4 + i * 9) % 18) / 18;
-        ctx.strokeStyle = `rgba(254, 240, 138, ${a * 0.65})`;
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.ellipse(lx, ly, r * 1.4, r * 0.7, 0, 0, Math.PI * 2); ctx.stroke();
-      });
 
       for (let i = 0; i < 22; i++) {
         const ey = H - ((frame * 1.6 + i * 47) % H);
@@ -1709,15 +1650,9 @@
     function drawPortalVortex(x, y, color) {
       ctx.save();
       const rot = frame * 0.04;
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2.5;
-      ctx.globalAlpha = 0.75;
-      ctx.beginPath();
-      ctx.ellipse(x, y, 34, 16, 0, rot, rot + Math.PI * 1.4);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(x, y, 22, 10, 0, -rot, -rot + Math.PI * 1.4);
-      ctx.stroke();
+      ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.globalAlpha = 0.75;
+      ctx.beginPath(); ctx.ellipse(x, y, 34, 16, 0, rot, rot + Math.PI * 1.4); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(x, y, 22, 10, 0, -rot, -rot + Math.PI * 1.4); ctx.stroke();
       ctx.restore();
     }
 
@@ -1733,14 +1668,26 @@
     }
 
     // =========================================================================
-    // 9. DIRECTIONAL PNG CHARACTER MODELS & GEAR LAYER RENDERER
+    // 8. OPTION 1: PAPER-DOLL LAYERED CHARACTER & GEAR RENDERER
+    //    Stack Order: base_body -> armor -> shield -> weapon -> aura
     // =========================================================================
+    function drawSpriteLayer(c, img, targetH = 92) {
+      if (!img) return false;
+      const w = img.naturalWidth || img.width;
+      const h = img.naturalHeight || img.height;
+      if (!w || !h) return false;
+      const targetW = Math.round(targetH * (w / h));
+      c.drawImage(img, -targetW / 2, -targetH + 38, targetW, targetH);
+      return true;
+    }
+
     function drawCharacterAnimated(c, cx, cy, charClass, gender, dir, isTeacher, equipped, moving, scaleMult = 1) {
       const walkBob = moving ? Math.abs(Math.sin(frame * 0.28)) * -6 : Math.sin(frame * 0.08) * -1.8;
-      const walkTilt = moving ? Math.sin(frame * 0.28) * 0.065 : 0;
+      const walkTilt = moving ? Math.sin(frame * 0.28) * 0.06 : 0;
       const scaleX = moving ? 1 + Math.cos(frame * 0.28) * 0.03 : 1;
       const scaleY = moving ? 1 - Math.cos(frame * 0.28) * 0.03 : 1 + Math.sin(frame * 0.08) * 0.015;
       const faceDir = dir || "down";
+      const useWalkPose = moving && faceDir === "down" && (Math.floor(frame / 10) % 2 === 0);
 
       c.save();
       c.translate(cx, cy);
@@ -1763,11 +1710,7 @@
         c.beginPath(); c.arc(0, -10, pulse + 18, 0, Math.PI * 2); c.fill();
 
         const kSpr = Assets.characters[`teacher_k_${faceDir}`] || Assets.characters["teacher_k_down"];
-        if (kSpr) {
-          const th = 104;
-          const tw = Math.round(th * (kSpr.width / kSpr.height));
-          c.drawImage(kSpr, -tw / 2, -th + 38, tw, th);
-        } else {
+        if (!drawSpriteLayer(c, kSpr, 104)) {
           c.scale(1.35, 1.35);
           const robeG = c.createLinearGradient(-16, -8, 16, 28);
           robeG.addColorStop(0, "#ffffff"); robeG.addColorStop(1, "#cbd5e1");
@@ -1784,64 +1727,58 @@
       }
 
       const eq = equipped || createDefaultGameState().equipped;
+      const armorSprite = eq.armorSprite || "";
       const armorStyle = eq.armorStyle || "basic";
+      const weaponSprite = eq.weaponSprite || "";
       const wTier = eq.weaponTier || 0;
+      const shieldSprite = eq.shieldSprite || "";
+      const sTier = eq.shieldTier || 0;
       const auraColor = eq.hairColor || "#4a2c2a";
 
-      // 1. Back-layer Cape if no custom PNG armor overlay exists
-      const armorImg = Assets.gear[`armor_${armorStyle}_${faceDir}`];
-      if (!armorImg && armorStyle !== "basic" && faceDir !== "up") {
-        drawAnimatedCape(c, armorStyle, scaleMult, moving);
-      }
-
-      // 2. Character Model PNG (Assets/Character_Models/<class>_<gender>_<dir>.png)
       c.save();
       c.translate(0, walkBob);
       c.rotate(walkTilt);
       c.scale(scaleMult * scaleX, scaleMult * scaleY);
 
-      const baseKey = `${charClass.toLowerCase()}_${gender.toLowerCase()}_${faceDir}`;
-      const spr = Assets.characters[baseKey] || Assets.characters[`${charClass.toLowerCase()}_${gender.toLowerCase()}_down`];
+      // LAYER 1: BASE BODY (Tunic + Empty Hands)
+      const basePrefix = `${charClass.toLowerCase()}_${gender.toLowerCase()}`;
+      const bodySpr = (useWalkPose && Assets.characters[`${basePrefix}_walk`])
+        || Assets.characters[`${basePrefix}_${faceDir}`]
+        || Assets.characters[`${basePrefix}_down`];
 
-      if (spr) {
-        const targetH = 92;
-        const targetW = Math.round(targetH * (spr.width / spr.height));
-        c.drawImage(spr, -targetW / 2, -targetH + 38, targetW, targetH);
-      } else {
+      if (!drawSpriteLayer(c, bodySpr, 92)) {
         drawFallbackHero(c, charClass, gender);
       }
 
-      // 3. Gear Layer: Custom PNG Overlay from Assets/Gear/ (or Procedural Fallback)
-      if (armorImg) {
-        const targetH = 92;
-        const targetW = Math.round(targetH * (armorImg.width / armorImg.height));
-        c.drawImage(armorImg, -targetW / 2, -targetH + 38, targetW, targetH);
-      } else {
-        if (armorStyle === "dalton" && faceDir !== "up") {
-          c.fillStyle = "#1e3a8a";
-          c.beginPath(); c.arc(6, -4, 5, 0, Math.PI * 2); c.fill();
-          c.strokeStyle = "#facc15"; c.lineWidth = 1.5; c.stroke();
-          c.fillStyle = "#facc15";
-          c.beginPath(); c.arc(6, -4, 2, 0, Math.PI * 2); c.fill();
-        }
-        if (armorStyle !== "basic" && faceDir === "up") {
-          drawAnimatedCape(c, armorStyle, 1, moving);
+      // LAYER 2: ARMOR OVERLAY (Assets/Gear/Armor/<spriteId>_<dir>.png)
+      const armorImg = armorSprite
+        ? ((useWalkPose && Assets.armor[`${armorSprite}_walk`]) || Assets.armor[`${armorSprite}_${faceDir}`])
+        : null;
+      if (!drawSpriteLayer(c, armorImg, 92) && armorStyle !== "basic") {
+        drawProceduralArmorFallback(c, armorStyle, faceDir, moving);
+      }
+
+      // LAYER 3: SHIELD OVERLAY (Assets/Gear/Shields/<spriteId>_<dir>.png)
+      if (sTier > 0 || shieldSprite) {
+        const shieldImg = shieldSprite
+          ? ((useWalkPose && Assets.shields[`${shieldSprite}_walk`]) || Assets.shields[`${shieldSprite}_${faceDir}`])
+          : null;
+        if (!drawSpriteLayer(c, shieldImg, 92)) {
+          drawProceduralShieldFallback(c, sTier, faceDir);
         }
       }
 
-      // 4. Weapon Layer: Custom PNG from Assets/Gear/weapon_tierX.png (or Animated Relic)
-      if (wTier > 0) {
-        const wImg = Assets.gear[`weapon_tier${wTier}`];
-        if (wImg) {
-          const floatY = -42 + Math.sin(frame * 0.14) * 4;
-          const sideX = faceDir === "left" ? -34 : 10;
-          c.drawImage(wImg, sideX, floatY, 26, 26);
-        } else {
-          drawAnimatedWeaponGear(c, charClass, wTier, faceDir);
+      // LAYER 4: WEAPON OVERLAY (Assets/Gear/Weapons/<spriteId>_<dir>.png)
+      if (wTier > 0 || weaponSprite) {
+        const weaponImg = weaponSprite
+          ? ((useWalkPose && Assets.weapons[`${weaponSprite}_walk`]) || Assets.weapons[`${weaponSprite}_${faceDir}`])
+          : null;
+        if (!drawSpriteLayer(c, weaponImg, 92)) {
+          drawProceduralWeaponFallback(c, charClass, wTier, faceDir);
         }
       }
 
-      // 5. Spirit Aura / Hair Dye Motes
+      // LAYER 5: SPIRIT AURA PARTICLES
       if (eq.hair && eq.hair !== "Classic") {
         for (let i = 0; i < 4; i++) {
           const ang = frame * 0.07 + (i * Math.PI) / 2;
@@ -1856,71 +1793,56 @@
       c.restore();
     }
 
-    function drawAnimatedCape(c, style, scaleMult, moving) {
-      const wave = Math.sin(frame * (moving ? 0.32 : 0.1)) * (moving ? 6 : 3);
+    function drawProceduralArmorFallback(c, style, faceDir, moving) {
       let c1 = "#10b981", c2 = "#065f46", trim = "#a7f3d0";
       if (style === "rare") { c1 = "#2563eb"; c2 = "#1e3a8a"; trim = "#93c5fd"; }
       if (style === "legendary") { c1 = "#d97706"; c2 = "#78350f"; trim = "#fef08a"; }
       if (style === "dalton") { c1 = "#1e3a8a"; c2 = "#0f172a"; trim = "#facc15"; }
 
       c.save();
-      c.scale(scaleMult, scaleMult);
-      const cg = c.createLinearGradient(0, -18, 0, 28);
-      cg.addColorStop(0, c1); cg.addColorStop(1, c2);
-      c.fillStyle = cg;
-      c.beginPath();
-      c.moveTo(-12, -16);
-      c.lineTo(12, -16);
-      c.lineTo(18 + wave, 26);
-      c.lineTo(-18 + wave, 26);
-      c.closePath();
-      c.fill();
-      c.strokeStyle = trim;
-      c.lineWidth = 2;
-      c.stroke();
-      c.restore();
-    }
-
-    function drawAnimatedWeaponGear(c, charClass, tier, dir) {
-      const c1 = tier === 3 ? "#fef08a" : tier === 2 ? "#7dd3fc" : "#f1f5f9";
-      const c2 = tier === 3 ? "#ca8a04" : tier === 2 ? "#0284c7" : "#64748b";
-      const floatY = -14 + Math.sin(frame * 0.14) * 4;
-      const sideX = dir === "left" ? -24 : 24;
-
-      c.save();
-      c.translate(sideX, floatY);
-
-      const g = c.createRadialGradient(0, 0, 2, 0, 0, 14);
-      g.addColorStop(0, c1); g.addColorStop(1, "rgba(0,0,0,0)");
-      c.fillStyle = g;
-      c.beginPath(); c.arc(0, 0, 14, 0, Math.PI * 2); c.fill();
-
-      c.rotate(Math.sin(frame * 0.08) * 0.25);
-      if (charClass === "Wizard") {
-        c.fillStyle = c1; c.strokeStyle = c2; c.lineWidth = 1.5;
-        c.beginPath(); c.moveTo(0, -10); c.lineTo(6, 0); c.lineTo(0, 10); c.lineTo(-6, 0); c.closePath(); c.fill(); c.stroke();
-      } else if (charClass === "Ninja") {
-        c.rotate(frame * 0.18);
-        c.fillStyle = c1; c.strokeStyle = c2; c.lineWidth = 1.2;
-        c.beginPath();
-        for (let i = 0; i < 4; i++) {
-          const a = (i * Math.PI) / 2;
-          c.lineTo(Math.cos(a) * 9, Math.sin(a) * 9);
-          c.lineTo(Math.cos(a + 0.4) * 3, Math.sin(a + 0.4) * 3);
-        }
-        c.closePath(); c.fill(); c.stroke();
-      } else {
-        c.fillStyle = c1; c.strokeStyle = c2; c.lineWidth = 1.5;
-        c.beginPath(); c.moveTo(0, -14); c.lineTo(4, 4); c.lineTo(-4, 4); c.closePath(); c.fill(); c.stroke();
-        c.fillStyle = "#eab308"; c.fillRect(-6, 4, 12, 2.5);
+      c.globalAlpha = 0.85;
+      c.fillStyle = c1; c.strokeStyle = trim; c.lineWidth = 1.8;
+      c.beginPath(); c.roundRect(-13, -12, 26, 22, 4); c.fill(); c.stroke();
+      if (style === "dalton" && faceDir !== "up") {
+        c.fillStyle = "#facc15";
+        c.beginPath(); c.arc(5, -4, 3, 0, Math.PI * 2); c.fill();
       }
       c.restore();
     }
 
+    function drawProceduralShieldFallback(c, tier, dir) {
+      const c1 = tier === 3 ? "#facc15" : tier === 2 ? "#94a3b8" : "#92400e";
+      const c2 = tier === 3 ? "#1e3a8a" : tier === 2 ? "#334155" : "#451a03";
+      const sideX = dir === "right" ? 16 : -18;
+      c.save();
+      c.translate(sideX, 0);
+      c.fillStyle = c2; c.strokeStyle = c1; c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(-7, -9); c.lineTo(7, -9); c.lineTo(7, 2); c.lineTo(0, 10); c.lineTo(-7, 2);
+      c.closePath(); c.fill(); c.stroke();
+      c.restore();
+    }
+
+    function drawProceduralWeaponFallback(c, charClass, tier, dir) {
+      const c1 = tier === 3 ? "#fef08a" : tier === 2 ? "#7dd3fc" : "#f1f5f9";
+      const c2 = tier === 3 ? "#ca8a04" : tier === 2 ? "#0284c7" : "#64748b";
+      const sideX = dir === "left" ? -20 : 20;
+
+      c.save();
+      c.translate(sideX, -6);
+      c.rotate(dir === "left" ? -0.35 : 0.35);
+      c.fillStyle = c1; c.strokeStyle = c2; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(0, -18); c.lineTo(3.5, 4); c.lineTo(-3.5, 4); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = "#eab308"; c.fillRect(-6, 4, 12, 2.5);
+      c.restore();
+    }
+
     function drawFallbackHero(c, charClass, gender) {
-      const col = charClass === "Warrior" ? "#475569" : charClass === "Ninja" ? "#1e293b" : charClass === "Fighter" ? (gender === "Female" ? "#15803d" : "#f8fafc") : "#4c1d95";
-      c.fillStyle = col;
-      c.beginPath(); c.roundRect(-13, -12, 26, 36, 6); c.fill();
+      c.fillStyle = "#e2dcc8"; // Plain base_body tunic
+      c.beginPath(); c.roundRect(-13, -12, 26, 26, 5); c.fill();
+      c.fillStyle = "#5c4033"; // Basic brown pants/boots
+      c.fillRect(-10, 14, 8, 16);
+      c.fillRect(2, 14, 8, 16);
       c.fillStyle = "#fde2c4";
       c.beginPath(); c.arc(0, -24, 11, 0, Math.PI * 2); c.fill();
       c.fillStyle = "#4a2c2a";
@@ -1941,66 +1863,26 @@
 
       ctx.fillStyle = "rgba(0,0,0,0.55)";
       ctx.beginPath(); ctx.ellipse(0, 56, 46, 15, 0, 0, Math.PI * 2); ctx.fill();
-
       ctx.translate(0, bob);
 
-      if (Assets.bossYasui) {
-        const th = 128;
-        const tw = Math.round(th * (Assets.bossYasui.width / Assets.bossYasui.height));
-        ctx.drawImage(Assets.bossYasui, -tw / 2, -th + 56, tw, th);
-      } else {
+      if (!drawSpriteLayer(ctx, Assets.bossYasui, 128)) {
         const suitG = ctx.createLinearGradient(-28, -10, 28, 48);
         suitG.addColorStop(0, "#1f2937"); suitG.addColorStop(1, "#090d16");
         ctx.fillStyle = suitG;
         ctx.beginPath(); ctx.roundRect(-28, -10, 56, 56, 8); ctx.fill();
-
         ctx.fillStyle = "#ffffff";
         ctx.beginPath(); ctx.moveTo(-10, -10); ctx.lineTo(10, -10); ctx.lineTo(0, 22); ctx.closePath(); ctx.fill();
         ctx.fillStyle = "#dc2626";
         ctx.beginPath(); ctx.moveTo(-3, -6); ctx.lineTo(3, -6); ctx.lineTo(4, 22); ctx.lineTo(0, 28); ctx.lineTo(-4, 22); ctx.closePath(); ctx.fill();
-
-        [[-32, -8, -1], [32, -8, 1]].forEach(([px, py, dir]) => {
-          const pg = ctx.createRadialGradient(px, py, 3, px, py, 18);
-          pg.addColorStop(0, "#b45309"); pg.addColorStop(1, "#451a03");
-          ctx.fillStyle = pg;
-          ctx.beginPath(); ctx.arc(px, py, 16, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = "#e2e8f0";
-          ctx.beginPath(); ctx.moveTo(px + dir * 8, py - 10); ctx.lineTo(px + dir * 22, py - 24); ctx.lineTo(px + dir * 14, py - 2); ctx.fill();
-        });
-
-        const headG = ctx.createRadialGradient(-4, -32, 3, 0, -28, 20);
-        headG.addColorStop(0, "#fde2c4"); headG.addColorStop(1, "#d99b66");
-        ctx.fillStyle = headG;
+        ctx.fillStyle = "#fde2c4";
         ctx.beginPath(); ctx.arc(0, -28, 19, 0, Math.PI * 2); ctx.fill();
-
         ctx.fillStyle = "#6b7280";
         ctx.beginPath(); ctx.arc(0, -33, 19.5, Math.PI, Math.PI * 2); ctx.fill();
-
-        ctx.fillStyle = "#e0f2fe"; ctx.strokeStyle = "#111827"; ctx.lineWidth = 2;
-        ctx.fillRect(-13, -32, 11, 8); ctx.strokeRect(-13, -32, 11, 8);
-        ctx.fillRect(2, -32, 11, 8); ctx.strokeRect(2, -32, 11, 8);
-        ctx.beginPath(); ctx.moveTo(-2, -28); ctx.lineTo(2, -28); ctx.stroke();
-
-        ctx.fillStyle = "#374151";
-        ctx.beginPath(); ctx.roundRect(-9, -20, 18, 5, 2); ctx.fill();
-
-        ctx.save();
-        ctx.translate(42, 0);
-        ctx.rotate(Math.sin(frame * 0.08) * 0.08);
-        ctx.strokeStyle = "#78350f"; ctx.lineWidth = 6;
-        ctx.beginPath(); ctx.moveTo(0, -48); ctx.lineTo(0, 48); ctx.stroke();
-        const axeG = ctx.createLinearGradient(-16, -46, 16, -22);
-        axeG.addColorStop(0, "#f8fafc"); axeG.addColorStop(1, "#64748b");
-        ctx.fillStyle = axeG;
-        ctx.beginPath(); ctx.arc(0, -34, 18, -0.4, Math.PI + 0.4); ctx.fill();
-        ctx.restore();
       }
-
       ctx.restore();
 
       const prog = state.gameState.mapProgress.boss || 0;
-      const hp = Math.max(0, 3 - prog);
-      drawSign(x, y - 68, `BOSS YASUI (HP ${hp}/3)`, "#ef4444");
+      drawSign(x, y - 68, `BOSS YASUI (HP ${Math.max(0, 3 - prog)}/3)`, "#ef4444");
     }
 
     function drawNPC(npc) {
@@ -2014,12 +1896,10 @@
 
       ctx.save();
       ctx.translate(npc.x, npc.y + bob);
-
       const bg = ctx.createLinearGradient(-16, -6, 16, 28);
       bg.addColorStop(0, c1); bg.addColorStop(1, c2);
       ctx.fillStyle = bg;
       ctx.beginPath(); ctx.roundRect(-16, -6, 32, 34, 6); ctx.fill();
-
       ctx.fillStyle = "#fde2c4";
       ctx.beginPath(); ctx.arc(0, -18, 12, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = npc.role === "shop" ? "#92400e" : "#1e1b4b";
@@ -2053,7 +1933,6 @@
       ctx.beginPath(); ctx.roundRect(-26, -18, 52, 36, 6); ctx.fill();
       ctx.strokeStyle = unlocked ? "#fde047" : "#9ca3af";
       ctx.lineWidth = 3; ctx.stroke();
-
       ctx.fillStyle = unlocked ? "#fef08a" : "#1f2937";
       ctx.beginPath(); ctx.roundRect(-6, -5, 12, 12, 3); ctx.fill();
       ctx.restore();
@@ -2071,11 +1950,7 @@
         pctx, 75, 86,
         document.getElementById("in-class").value,
         document.getElementById("in-gender").value,
-        previewDir,
-        false,
-        createDefaultGameState().equipped,
-        true,
-        1.25
+        previewDir, false, createDefaultGameState().equipped, true, 1.25
       );
     }
 
@@ -2086,19 +1961,14 @@
       const dirs = ["down", "right", "up", "left"];
       const previewDir = dirs[Math.floor(frame / 90) % 4];
       drawCharacterAnimated(
-        bctx, 75, 80,
-        state.charClass,
-        state.gender,
-        previewDir,
-        state.role === "Teacher",
-        state.gameState.equipped,
-        true,
-        1.15
+        bctx, 75, 82,
+        state.charClass, state.gender, previewDir,
+        state.role === "Teacher", state.gameState.equipped, true, 1.15
       );
     }
 
     // =========================================================================
-    // 10. MAIN GAME LOOP & CONTROLS
+    // 9. MAIN GAME LOOP & CONTROLS
     // =========================================================================
     function update() {
       frame++;
