@@ -192,7 +192,7 @@
   <div id="hud-top-left" class="hud" style="display:none;">
     <div class="hud-box">
       <div class="stat-title" id="hud-name">Hero</div>
-      <div class="stat-row" id="hud-class">Wizard (Male)</div>
+      <div class="stat-row" id="hud-class">Warrior (Male)</div>
       <div class="stat-row" id="hud-rank">Rank 1 | Period 1</div>
       <div class="xp-bar-bg"><div class="xp-bar-fill" id="hud-xp-fill"></div></div>
       <div class="stat-row" style="display:flex; justify-content:space-between;">
@@ -377,135 +377,111 @@
   <script src="saveSystem.js"></script>
   <script>
     // =========================================================================
-    // 1. ARTWORK & DIRECTIONAL SPRITE SHEET LOADER (WITH FLOOD-FILL KEYING)
+    // 1. ORGANIZED ASSET REGISTRY (Assets/Maps, Character_Models, Gear, SFX, Music)
     // =========================================================================
-    const Assets = {
-      maps: {},
-      sprites: {}, // key: `${Class}_${Gender}_${dir}` -> HTMLCanvasElement
-      sheetLoaded: false
+    const ASSET_PATHS = {
+      maps: "Assets/Maps",
+      characters: "Assets/Character_Models",
+      gear: "Assets/Gear",
+      sfx: "Assets/SFX",
+      music: "Assets/Music"
     };
 
-    function loadFirstAvailableImage(candidates) {
+    const Assets = {
+      maps: {},
+      characters: {}, // key: e.g. "warrior_male_down" -> HTMLImageElement | HTMLCanvasElement
+      gear: {},       // key: e.g. "armor_dalton_down", "weapon_tier2" -> HTMLImageElement | HTMLCanvasElement
+      bossYasui: null
+    };
+
+    function loadImage(src) {
       return new Promise((resolve) => {
-        let idx = 0;
-        function tryNext() {
-          if (idx >= candidates.length) { resolve(null); return; }
-          const img = new Image();
-          img.onload = () => resolve(img);
-          img.onerror = () => { idx++; tryNext(); };
-          img.src = candidates[idx];
-        }
-        tryNext();
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
       });
     }
 
-    // Flood-fill removes the light grey-blue sprite sheet backdrop while keeping white gis & steel armor intact!
-    function extractCleanSprite(sheetImg, sx, sy, sw, sh, flipH = false) {
+    function mirrorCanvas(img) {
       const c = document.createElement("canvas");
-      c.width = sw;
-      c.height = sh;
+      c.width = img.naturalWidth || img.width;
+      c.height = img.naturalHeight || img.height;
       const g = c.getContext("2d");
-      if (flipH) {
-        g.translate(sw, 0);
-        g.scale(-1, 1);
-      }
-      g.drawImage(sheetImg, sx, sy, sw, sh, 0, 0, sw, sh);
-
-      const imgData = g.getImageData(0, 0, sw, sh);
-      const d = imgData.data;
-      const visited = new Uint8Array(sw * sh);
-      const stack = [];
-
-      function isSheetBackdrop(pos) {
-        const i = pos * 4;
-        const r = d[i], gr = d[i + 1], b = d[i + 2];
-        const max = Math.max(r, gr, b);
-        const min = Math.min(r, gr, b);
-        // Sheet background & gridlines are cool neutral light-grey/blue-grey (b >= r - 3, low saturation, bright)
-        return max > 182 && (max - min) < 26 && b >= r - 3;
-      }
-
-      for (let x = 0; x < sw; x++) {
-        stack.push(x, (sh - 1) * sw + x);
-      }
-      for (let y = 0; y < sh; y++) {
-        stack.push(y * sw, y * sw + (sw - 1));
-      }
-
-      while (stack.length > 0) {
-        const pos = stack.pop();
-        if (visited[pos]) continue;
-        visited[pos] = 1;
-        if (!isSheetBackdrop(pos)) continue;
-
-        d[pos * 4 + 3] = 0;
-        const x = pos % sw;
-        const y = (pos / sw) | 0;
-        if (x > 0) stack.push(pos - 1);
-        if (x < sw - 1) stack.push(pos + 1);
-        if (y > 0) stack.push(pos - sw);
-        if (y < sh - 1) stack.push(pos + sw);
-      }
-
-      g.putImageData(imgData, 0, 0);
+      g.translate(c.width, 0);
+      g.scale(-1, 1);
+      g.drawImage(img, 0, 0);
       return c;
     }
 
-    function sliceCharacterSheet(img) {
-      const W = img.naturalWidth;
-      const H = img.naturalHeight;
-
-      const rows = [
-        { cls: "Warrior", y0: 0.048, y1: 0.244 },
-        { cls: "Ninja",   y0: 0.288, y1: 0.484 },
-        { cls: "Fighter", y0: 0.528, y1: 0.724 },
-        { cls: "Wizard",  y0: 0.768, y1: 0.976 }
-      ];
-
-      const cols = [
-        { gender: "Male",   pose: "down",  x0: 0.062, x1: 0.145 },
-        { gender: "Male",   pose: "right", x0: 0.198, x1: 0.278 },
-        { gender: "Male",   pose: "up",    x0: 0.335, x1: 0.418 },
-        { gender: "Female", pose: "down",  x0: 0.538, x1: 0.620 },
-        { gender: "Female", pose: "right", x0: 0.675, x1: 0.755 },
-        { gender: "Female", pose: "up",    x0: 0.812, x1: 0.895 }
-      ];
-
-      rows.forEach(r => {
-        const sy = Math.round(r.y0 * H);
-        const sh = Math.round((r.y1 - r.y0) * H);
-        cols.forEach(col => {
-          const sx = Math.round(col.x0 * W);
-          const sw = Math.round((col.x1 - col.x0) * W);
-          const key = `${r.cls}_${col.gender}_${col.pose}`;
-          Assets.sprites[key] = extractCleanSprite(img, sx, sy, sw, sh, false);
-          if (col.pose === "right") {
-            Assets.sprites[`${r.cls}_${col.gender}_left`] = extractCleanSprite(img, sx, sy, sw, sh, true);
-          }
-        });
-      });
-
-      Assets.sheetLoaded = true;
+    async function loadDirectionalAsset(folder, baseName) {
+      const [down, up, right, left] = await Promise.all([
+        loadImage(`${folder}/${baseName}_down.png`),
+        loadImage(`${folder}/${baseName}_up.png`),
+        loadImage(`${folder}/${baseName}_right.png`),
+        loadImage(`${folder}/${baseName}_left.png`)
+      ]);
+      const result = {};
+      if (down) result.down = down;
+      if (up) result.up = up;
+      if (right) result.right = right;
+      if (left) result.left = left;
+      else if (right) result.left = mirrorCanvas(right);
+      return result;
     }
 
     async function initArtAssets() {
-      const [sheetImg, hubImg, wordImg, grammarImg, bossImg] = await Promise.all([
-        loadFirstAvailableImage(["characters.jpeg", "characters.jpg", "characters.png", "Gemini_Generated_Image_kazocpkazocpkazo.jpeg"]),
-        loadFirstAvailableImage(["map_hub.jpeg", "map_hub.jpg", "map_hub.png", "Gemini_Generated_Image_f8435f8435f8435f.jpeg"]),
-        loadFirstAvailableImage(["map_word.jpeg", "map_word.jpg", "map_word.png", "Gemini_Generated_Image_ifcof0ifcof0ifco.jpeg"]),
-        loadFirstAvailableImage(["map_grammar.jpeg", "map_grammar.jpg", "map_grammar.png", "Gemini_Generated_Image_79qsmt79qsmt79qs.jpeg"]),
-        loadFirstAvailableImage(["map_boss.jpeg", "map_boss.jpg", "map_boss.png", "Gemini_Generated_Image_hl5calhl5calhl5c.jpeg"])
-      ]);
+      // 1. Load Maps from Assets/Maps/ (with fallback to root filenames if not moved yet)
+      const mapConfigs = [
+        ["hub", [`${ASSET_PATHS.maps}/hub.jpg`, `${ASSET_PATHS.maps}/hub.png`, "map_hub.jpeg", "Gemini_Generated_Image_f8435f8435f8435f.jpeg"]],
+        ["word", [`${ASSET_PATHS.maps}/word.jpg`, `${ASSET_PATHS.maps}/word.png`, "map_word.jpeg", "Gemini_Generated_Image_ifcof0ifcof0ifco.jpeg"]],
+        ["grammar", [`${ASSET_PATHS.maps}/grammar.jpg`, `${ASSET_PATHS.maps}/grammar.png`, "map_grammar.jpeg", "Gemini_Generated_Image_79qsmt79qsmt79qs.jpeg"]],
+        ["boss", [`${ASSET_PATHS.maps}/boss.jpg`, `${ASSET_PATHS.maps}/boss.png`, "map_boss.jpeg", "Gemini_Generated_Image_hl5calhl5calhl5c.jpeg"]]
+      ];
 
-      if (sheetImg) sliceCharacterSheet(sheetImg);
-      if (hubImg) Assets.maps.hub = hubImg;
-      if (wordImg) Assets.maps.word = wordImg;
-      if (grammarImg) Assets.maps.grammar = grammarImg;
-      if (bossImg) Assets.maps.boss = bossImg;
+      for (const [key, candidates] of mapConfigs) {
+        for (const url of candidates) {
+          const img = await loadImage(url);
+          if (img) { Assets.maps[key] = img; break; }
+        }
+      }
+
+      // 2. Load Individual Character Models from Assets/Character_Models/
+      const classes = ["warrior", "ninja", "fighter", "wizard"];
+      const genders = ["male", "female"];
+      for (const cls of classes) {
+        for (const gen of genders) {
+          const base = `${cls}_${gen}`;
+          const dirs = await loadDirectionalAsset(ASSET_PATHS.characters, base);
+          Object.entries(dirs).forEach(([d, img]) => {
+            Assets.characters[`${base}_${d}`] = img;
+          });
+        }
+      }
+
+      // Teacher K & Boss Yasui custom sprites (optional)
+      const teacherDirs = await loadDirectionalAsset(ASSET_PATHS.characters, "teacher_k");
+      Object.entries(teacherDirs).forEach(([d, img]) => {
+        Assets.characters[`teacher_k_${d}`] = img;
+      });
+      Assets.bossYasui = await loadImage(`${ASSET_PATHS.characters}/boss_yasui.png`);
+
+      // 3. Load Individual Gear Overlays from Assets/Gear/
+      const armorStyles = ["upgraded", "rare", "legendary", "dalton"];
+      for (const st of armorStyles) {
+        const dirs = await loadDirectionalAsset(ASSET_PATHS.gear, `armor_${st}`);
+        Object.entries(dirs).forEach(([d, img]) => {
+          Assets.gear[`armor_${st}_${d}`] = img;
+        });
+      }
+      for (const t of [1, 2, 3]) {
+        const wImg = await loadImage(`${ASSET_PATHS.gear}/weapon_tier${t}.png`);
+        if (wImg) Assets.gear[`weapon_tier${t}`] = wImg;
+      }
     }
 
     // =========================================================================
-    // 2. 32-BIT WEB AUDIO ENGINE (Dynamic BGM per Map + Retro RPG SFX)
+    // 2. AUDIO ENGINE (Assets/Music/*.mp3 & Assets/SFX/*.mp3 + Synth Fallback)
     // =========================================================================
     const AudioEngine = (() => {
       let ctx = null;
@@ -513,11 +489,28 @@
       let bgmTimer = null;
       let stepIdx = 0;
       let currentTrack = "hub";
+      let activeBgmAudio = null;
+      const musicFiles = {};
+      const sfxFiles = {};
+
+      // Preload optional MP3 files from Assets/Music & Assets/SFX
+      ["hub", "word", "grammar", "boss"].forEach(name => {
+        const a = new Audio(`${ASSET_PATHS.music}/${name}.mp3`);
+        a.loop = true;
+        a.volume = 0.35;
+        a.addEventListener("canplaythrough", () => { musicFiles[name] = a; }, { once: true });
+      });
+
+      ["click", "coin", "correct", "wrong", "chest", "victory", "portal", "equip", "notice"].forEach(name => {
+        const a = new Audio(`${ASSET_PATHS.sfx}/${name}.mp3`);
+        a.volume = 0.55;
+        a.addEventListener("canplaythrough", () => { sfxFiles[name] = a; }, { once: true });
+      });
 
       const N = {
         C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, Bb3: 233.08, B3: 246.94,
-        C4: 261.63, D4: 293.66, Eb4: 311.13, E4: 329.63, F4: 349.23, Fs4: 369.99, G4: 392.00, Ab4: 415.30, A4: 440.00, Bb4: 466.16, B4: 493.88,
-        C5: 523.25, D5: 587.33, Eb5: 622.25, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, _: 0
+        C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, Fs4: 369.99, G4: 392.00, Ab4: 415.30, A4: 440.00, Bb4: 466.16, B4: 493.88,
+        C5: 523.25, D5: 587.33, E5: 659.25, _: 0
       };
 
       const TRACKS = {
@@ -568,10 +561,30 @@
         osc.stop(c.currentTime + delay + dur);
       }
 
+      function playSfxFileOrFallback(name, fallbackFn) {
+        if (!enabled) return;
+        if (sfxFiles[name]) {
+          const clone = sfxFiles[name].cloneNode();
+          clone.volume = 0.55;
+          clone.play().catch(() => fallbackFn());
+        } else {
+          fallbackFn();
+        }
+      }
+
       function startBGM(trackName) {
         if (trackName) currentTrack = trackName;
         stopBGM();
         if (!enabled) return;
+
+        // Use custom MP3 from Assets/Music/ if present, otherwise 32-bit Web Audio BGM
+        if (musicFiles[currentTrack]) {
+          activeBgmAudio = musicFiles[currentTrack];
+          activeBgmAudio.currentTime = 0;
+          activeBgmAudio.play().catch(() => {});
+          return;
+        }
+
         const trk = TRACKS[currentTrack] || TRACKS.hub;
         stepIdx = 0;
         bgmTimer = setInterval(() => {
@@ -584,6 +597,10 @@
       }
 
       function stopBGM() {
+        if (activeBgmAudio) {
+          activeBgmAudio.pause();
+          activeBgmAudio = null;
+        }
         if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
       }
 
@@ -596,23 +613,23 @@
           return enabled;
         },
         setTrack: (trackName) => {
-          if (currentTrack !== trackName || !bgmTimer) startBGM(trackName);
+          if (currentTrack !== trackName || (!bgmTimer && !activeBgmAudio)) startBGM(trackName);
         },
         stopBGM,
-        click: () => playTone(680, 0.05, "square", 0.045),
+        click: () => playSfxFileOrFallback("click", () => playTone(680, 0.05, "square", 0.045)),
         step: () => playTone(140 + Math.random() * 25, 0.035, "sine", 0.035),
-        equip: () => { playTone(523, 0.06, "triangle", 0.07, 0); playTone(784, 0.1, "triangle", 0.07, 0.06); },
-        coin: () => { playTone(987, 0.07, "square", 0.06, 0); playTone(1318, 0.16, "square", 0.06, 0.07); },
-        portal: () => { playTone(330, 0.07, "sine", 0.07, 0); playTone(494, 0.07, "sine", 0.07, 0.06); playTone(659, 0.13, "sine", 0.07, 0.12); },
-        correct: () => { playTone(523, 0.08, "triangle", 0.08, 0); playTone(659, 0.08, "triangle", 0.08, 0.08); playTone(784, 0.15, "triangle", 0.08, 0.16); },
-        wrong: () => { playTone(210, 0.12, "sawtooth", 0.07, 0); playTone(155, 0.22, "sawtooth", 0.07, 0.12); },
-        chest: () => { [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.12, "triangle", 0.08, i * 0.08)); },
-        victory: () => {
+        equip: () => playSfxFileOrFallback("equip", () => { playTone(523, 0.06, "triangle", 0.07, 0); playTone(784, 0.1, "triangle", 0.07, 0.06); }),
+        coin: () => playSfxFileOrFallback("coin", () => { playTone(987, 0.07, "square", 0.06, 0); playTone(1318, 0.16, "square", 0.06, 0.07); }),
+        portal: () => playSfxFileOrFallback("portal", () => { playTone(330, 0.07, "sine", 0.07, 0); playTone(494, 0.07, "sine", 0.07, 0.06); playTone(659, 0.13, "sine", 0.07, 0.12); }),
+        correct: () => playSfxFileOrFallback("correct", () => { playTone(523, 0.08, "triangle", 0.08, 0); playTone(659, 0.08, "triangle", 0.08, 0.08); playTone(784, 0.15, "triangle", 0.08, 0.16); }),
+        wrong: () => playSfxFileOrFallback("wrong", () => { playTone(210, 0.12, "sawtooth", 0.07, 0); playTone(155, 0.22, "sawtooth", 0.07, 0.12); }),
+        chest: () => playSfxFileOrFallback("chest", () => { [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.12, "triangle", 0.08, i * 0.08)); }),
+        victory: () => playSfxFileOrFallback("victory", () => {
           [[523,0],[659,0.1],[784,0.2],[1046,0.3],[784,0.42],[1046,0.52]].forEach(([f, d]) =>
             playTone(f, 0.15, "triangle", 0.09, d)
           );
-        },
-        notice: () => { playTone(587, 0.09, "triangle", 0.09, 0); playTone(880, 0.18, "triangle", 0.09, 0.1); }
+        }),
+        notice: () => playSfxFileOrFallback("notice", () => { playTone(587, 0.09, "triangle", 0.09, 0); playTone(880, 0.18, "triangle", 0.09, 0.1); })
       };
     })();
 
@@ -1477,7 +1494,7 @@
         ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       }
 
-      // 1. Distant Volcano Smoke Plume (top-right peak at ~1070, 95)
+      // 1. Distant Volcano Smoke Plume
       for (let i = 0; i < 8; i++) {
         const t = ((frame * 0.4 + i * 22) % 160) / 160;
         const sx = 1072 + Math.sin(frame * 0.02 + i) * 18 + t * 35;
@@ -1487,7 +1504,7 @@
         ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.fill();
       }
 
-      // 2. Central Campfire Animated Flames, Warm Glow & Rising Embers (~527, 405)
+      // 2. Central Campfire Animated Flames, Warm Glow & Rising Embers
       const fx = 527, fy = 405;
       const flicker = Math.sin(frame * 0.28) * 6;
       const glow = ctx.createRadialGradient(fx, fy, 8, fx, fy, 130 + flicker);
@@ -1497,7 +1514,6 @@
       ctx.fillStyle = glow;
       ctx.beginPath(); ctx.arc(fx, fy, 136, 0, Math.PI * 2); ctx.fill();
 
-      // Flickering tongues of fire
       ctx.fillStyle = "rgba(255, 90, 0, 0.75)";
       ctx.beginPath();
       ctx.moveTo(fx - 16, fy + 4);
@@ -1510,7 +1526,6 @@
       ctx.quadraticCurveTo(fx, fy - 28 - flicker * 0.7, fx + 9, fy + 4);
       ctx.fill();
 
-      // Rising campfire smoke & glowing embers
       for (let i = 0; i < 10; i++) {
         const prog = ((frame * 1.4 + i * 19) % 120) / 120;
         const ex = fx + Math.sin(frame * 0.06 + i * 1.7) * (12 + prog * 24);
@@ -1532,7 +1547,7 @@
         ctx.beginPath(); ctx.arc(mx, my, 2, 0, Math.PI * 2); ctx.fill();
       }
 
-      // 4. Dalton Goods Wooden Stall on SW Road (~255, 540)
+      // 4. Dalton Goods Wooden Stall on SW Road
       drawMerchantStall(255, 535);
 
       // 5. Animated Trail Exit Portal Circles & Signs
@@ -1563,7 +1578,6 @@
         ctx.roundRect(x - 50 + i * 20, y - 38, 20.5, 20, [4, 4, 7, 7]);
         ctx.fill();
       }
-      // Hanging swinging lantern
       const swing = Math.sin(frame * 0.08) * 3;
       ctx.fillStyle = "#fde047";
       ctx.beginPath(); ctx.arc(x + 44 + swing, y - 10, 4.5, 0, Math.PI * 2); ctx.fill();
@@ -1577,7 +1591,6 @@
         ctx.fillStyle = "#1e1b4b"; ctx.fillRect(0, 0, W, H);
       }
 
-      // 1. Shimmering Sunbeams from Stained-Glass Windows
       const pulse = 0.14 + Math.sin(frame * 0.04) * 0.05;
       const beam = ctx.createLinearGradient(250, 90, 560, 420);
       beam.addColorStop(0, `rgba(254, 243, 199, ${pulse + 0.12})`);
@@ -1587,7 +1600,6 @@
       ctx.moveTo(140, 60); ctx.lineTo(420, 60); ctx.lineTo(680, 460); ctx.lineTo(290, 460);
       ctx.fill();
 
-      // 2. Central Open Tome Arcane Pulse & Levitating Glowing Runes (~635, 415)
       const ringR = 54 + Math.sin(frame * 0.07) * 5;
       ctx.strokeStyle = "rgba(96, 165, 250, 0.55)";
       ctx.lineWidth = 2.5;
@@ -1601,7 +1613,6 @@
         ctx.beginPath(); ctx.arc(rx, ry, 2.5, 0, Math.PI * 2); ctx.fill();
       }
 
-      // 3. Flickering Brazier Glows & Potion Bubbles
       [[885, 345, "#38bdf8"], [875, 455, "#fb923c"], [1005, 495, "#fb923c"], [245, 550, "#facc15"]].forEach(([bx, by, col], idx) => {
         const r = 24 + Math.sin(frame * 0.25 + idx) * 5;
         const g = ctx.createRadialGradient(bx, by, 2, bx, by, r);
@@ -1612,7 +1623,6 @@
         ctx.globalAlpha = 1;
       });
 
-      // 4. Floating Golden Dust Motes in Library Air
       for (let i = 0; i < 18; i++) {
         const dx = (180 + i * 58 + Math.sin(frame * 0.02 + i) * 22) % W;
         const dy = (120 + i * 33 - frame * 0.35 + H) % H;
@@ -1631,7 +1641,6 @@
         ctx.fillStyle = "#181b24"; ctx.fillRect(0, 0, W, H);
       }
 
-      // 1. Animated Torch & Brazier Flicker + Rising Sparks at all 16 dungeon light sources
       const torches = [
         [205, 92], [410, 152], [452, 92], [582, 92], [696, 92], [826, 92], [872, 152], [1072, 92],
         [305, 275], [975, 275], [508, 345], [772, 345], [305, 475], [975, 475],
@@ -1653,7 +1662,6 @@
         ctx.beginPath(); ctx.arc(sx, sy, 1.8, 0, Math.PI * 2); ctx.fill();
       });
 
-      // 2. Pulsing Arcane Rune Border on Central Stone Dais (~640, 355)
       const alpha = 0.25 + Math.sin(frame * 0.08) * 0.15;
       ctx.strokeStyle = `rgba(245, 158, 11, ${alpha})`;
       ctx.lineWidth = 3;
@@ -1670,7 +1678,6 @@
         ctx.fillStyle = "#7f1d1d"; ctx.fillRect(0, 0, W, H);
       }
 
-      // 1. Pulsing Glowing Lava Cracks across the Central Rune Arena (~635, 355)
       const pulse = 0.25 + Math.sin(frame * 0.09) * 0.18;
       const magmaGlow = ctx.createRadialGradient(635, 355, 18, 635, 355, 235);
       magmaGlow.addColorStop(0, `rgba(251, 146, 60, ${pulse})`);
@@ -1679,7 +1686,6 @@
       ctx.fillStyle = magmaGlow;
       ctx.beginPath(); ctx.ellipse(635, 355, 240, 145, 0, 0, Math.PI * 2); ctx.fill();
 
-      // 2. Animated Lava Waterfall Ripples & Caldera Bubbles
       const lavaSpots = [[395, 165], [790, 155], [730, 520], [925, 595], [225, 420], [1120, 435]];
       lavaSpots.forEach(([lx, ly], i) => {
         const r = 12 + ((frame * 0.4 + i * 9) % 18);
@@ -1689,7 +1695,6 @@
         ctx.beginPath(); ctx.ellipse(lx, ly, r * 1.4, r * 0.7, 0, 0, Math.PI * 2); ctx.stroke();
       });
 
-      // 3. Rising Volcanic Embers & Ash
       for (let i = 0; i < 22; i++) {
         const ey = H - ((frame * 1.6 + i * 47) % H);
         const ex = (i * 83 + Math.sin(frame * 0.05 + i) * 38) % W;
@@ -1728,49 +1733,52 @@
     }
 
     // =========================================================================
-    // 9. DIRECTIONAL ANIMATED CHARACTERS + GEAR EFFECTS + BOSS YASUI
+    // 9. DIRECTIONAL PNG CHARACTER MODELS & GEAR LAYER RENDERER
     // =========================================================================
     function drawCharacterAnimated(c, cx, cy, charClass, gender, dir, isTeacher, equipped, moving, scaleMult = 1) {
       const walkBob = moving ? Math.abs(Math.sin(frame * 0.28)) * -6 : Math.sin(frame * 0.08) * -1.8;
       const walkTilt = moving ? Math.sin(frame * 0.28) * 0.065 : 0;
       const scaleX = moving ? 1 + Math.cos(frame * 0.28) * 0.03 : 1;
       const scaleY = moving ? 1 - Math.cos(frame * 0.28) * 0.03 : 1 + Math.sin(frame * 0.08) * 0.015;
+      const faceDir = dir || "down";
 
       c.save();
       c.translate(cx, cy);
 
-      // Dynamic Ground Shadow
+      // Ground Contact Shadow
       const shW = (isTeacher ? 34 : 24) * scaleMult * (moving ? 0.92 : 1);
       c.fillStyle = "rgba(0, 0, 0, 0.48)";
       c.beginPath(); c.ellipse(0, 36 * scaleMult, shW, 9 * scaleMult, 0, 0, Math.PI * 2); c.fill();
 
-      // ---------- TEACHER K: GLOWING WHITE MAGE ----------
+      // ---------- TEACHER K ----------
       if (isTeacher) {
         c.translate(0, walkBob);
-        c.scale(scaleMult * 1.35, scaleMult * 1.35);
-        const pulse = 44 + Math.sin(frame * 0.12) * 8;
-        const aura = c.createRadialGradient(0, -4, 6, 0, -4, pulse + 18);
+        c.scale(scaleMult, scaleMult);
+        const pulse = 54 + Math.sin(frame * 0.12) * 10;
+        const aura = c.createRadialGradient(0, -10, 6, 0, -10, pulse + 18);
         aura.addColorStop(0, "rgba(255, 255, 235, 0.92)");
         aura.addColorStop(0.5, "rgba(253, 224, 71, 0.42)");
         aura.addColorStop(1, "rgba(255, 255, 255, 0)");
         c.fillStyle = aura;
-        c.beginPath(); c.arc(0, -4, pulse + 18, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.arc(0, -10, pulse + 18, 0, Math.PI * 2); c.fill();
 
-        const robeG = c.createLinearGradient(-16, -8, 16, 28);
-        robeG.addColorStop(0, "#ffffff"); robeG.addColorStop(1, "#cbd5e1");
-        c.fillStyle = robeG;
-        c.beginPath(); c.moveTo(-13, -6); c.lineTo(13, -6); c.lineTo(18, 28); c.lineTo(-18, 28); c.closePath(); c.fill();
-        c.strokeStyle = "#eab308"; c.lineWidth = 2.5; c.stroke();
-
-        c.fillStyle = "#fde2c4";
-        c.beginPath(); c.arc(0, -15, 10, 0, Math.PI * 2); c.fill();
-        c.fillStyle = "#f8fafc";
-        c.beginPath(); c.arc(0, -17, 12.5, Math.PI * 0.95, Math.PI * 2.05); c.fill();
-        c.strokeStyle = "#eab308"; c.lineWidth = 2; c.stroke();
-
-        c.fillStyle = "#b45309";
-        c.font = "bold 16px monospace"; c.textAlign = "center";
-        c.fillText("K", 0, 15);
+        const kSpr = Assets.characters[`teacher_k_${faceDir}`] || Assets.characters["teacher_k_down"];
+        if (kSpr) {
+          const th = 104;
+          const tw = Math.round(th * (kSpr.width / kSpr.height));
+          c.drawImage(kSpr, -tw / 2, -th + 38, tw, th);
+        } else {
+          c.scale(1.35, 1.35);
+          const robeG = c.createLinearGradient(-16, -8, 16, 28);
+          robeG.addColorStop(0, "#ffffff"); robeG.addColorStop(1, "#cbd5e1");
+          c.fillStyle = robeG;
+          c.beginPath(); c.moveTo(-13, -6); c.lineTo(13, -6); c.lineTo(18, 28); c.lineTo(-18, 28); c.closePath(); c.fill();
+          c.strokeStyle = "#eab308"; c.lineWidth = 2.5; c.stroke();
+          c.fillStyle = "#fde2c4"; c.beginPath(); c.arc(0, -15, 10, 0, Math.PI * 2); c.fill();
+          c.fillStyle = "#f8fafc"; c.beginPath(); c.arc(0, -17, 12.5, Math.PI * 0.95, Math.PI * 2.05); c.fill();
+          c.fillStyle = "#b45309"; c.font = "bold 16px monospace"; c.textAlign = "center";
+          c.fillText("K", 0, 15);
+        }
         c.restore();
         return;
       }
@@ -1780,48 +1788,60 @@
       const wTier = eq.weaponTier || 0;
       const auraColor = eq.hairColor || "#4a2c2a";
 
-      // 1. Equipped Cape / Outfit Mantle Behind Character (when facing down/side)
-      if (armorStyle !== "basic" && dir !== "up") {
+      // 1. Back-layer Cape if no custom PNG armor overlay exists
+      const armorImg = Assets.gear[`armor_${armorStyle}_${faceDir}`];
+      if (!armorImg && armorStyle !== "basic" && faceDir !== "up") {
         drawAnimatedCape(c, armorStyle, scaleMult, moving);
       }
 
-      // 2. Render Sliced Character Sheet Sprite (or Procedural Fallback)
+      // 2. Character Model PNG (Assets/Character_Models/<class>_<gender>_<dir>.png)
       c.save();
       c.translate(0, walkBob);
       c.rotate(walkTilt);
       c.scale(scaleMult * scaleX, scaleMult * scaleY);
 
-      const spriteKey = `${charClass}_${gender}_${dir || "down"}`;
-      const spr = Assets.sprites[spriteKey];
+      const baseKey = `${charClass.toLowerCase()}_${gender.toLowerCase()}_${faceDir}`;
+      const spr = Assets.characters[baseKey] || Assets.characters[`${charClass.toLowerCase()}_${gender.toLowerCase()}_down`];
 
-      if (Assets.sheetLoaded && spr) {
-        const targetH = 88;
+      if (spr) {
+        const targetH = 92;
         const targetW = Math.round(targetH * (spr.width / spr.height));
         c.drawImage(spr, -targetW / 2, -targetH + 38, targetW, targetH);
       } else {
         drawFallbackHero(c, charClass, gender);
       }
 
-      // 3. Dalton Tokyo Uniform School Crest Badge Overlay
-      if (armorStyle === "dalton" && dir !== "up") {
-        c.fillStyle = "#1e3a8a";
-        c.beginPath(); c.arc(6, -4, 5, 0, Math.PI * 2); c.fill();
-        c.strokeStyle = "#facc15"; c.lineWidth = 1.5; c.stroke();
-        c.fillStyle = "#facc15";
-        c.beginPath(); c.arc(6, -4, 2, 0, Math.PI * 2); c.fill();
+      // 3. Gear Layer: Custom PNG Overlay from Assets/Gear/ (or Procedural Fallback)
+      if (armorImg) {
+        const targetH = 92;
+        const targetW = Math.round(targetH * (armorImg.width / armorImg.height));
+        c.drawImage(armorImg, -targetW / 2, -targetH + 38, targetW, targetH);
+      } else {
+        if (armorStyle === "dalton" && faceDir !== "up") {
+          c.fillStyle = "#1e3a8a";
+          c.beginPath(); c.arc(6, -4, 5, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = "#facc15"; c.lineWidth = 1.5; c.stroke();
+          c.fillStyle = "#facc15";
+          c.beginPath(); c.arc(6, -4, 2, 0, Math.PI * 2); c.fill();
+        }
+        if (armorStyle !== "basic" && faceDir === "up") {
+          drawAnimatedCape(c, armorStyle, 1, moving);
+        }
       }
 
-      // 4. Cape in Front if Facing Up (Back View)
-      if (armorStyle !== "basic" && dir === "up") {
-        drawAnimatedCape(c, armorStyle, 1, moving);
-      }
-
-      // 5. Equipped Weapon Enchantment / Orbiting Relic
+      // 4. Weapon Layer: Custom PNG from Assets/Gear/weapon_tierX.png (or Animated Relic)
       if (wTier > 0) {
-        drawAnimatedWeaponGear(c, charClass, wTier, dir);
+        const wImg = Assets.gear[`weapon_tier${wTier}`];
+        if (wImg) {
+          const floatY = -42 + Math.sin(frame * 0.14) * 4;
+          const sideX = faceDir === "left" ? -34 : 10;
+          c.drawImage(wImg, sideX, floatY, 26, 26);
+        } else {
+          drawAnimatedWeaponGear(c, charClass, wTier, faceDir);
+        }
       }
 
-      // 6. Equipped Spirit Aura / Hair Dye Motes
+      // 5. Spirit Aura / Hair Dye Motes
       if (eq.hair && eq.hair !== "Classic") {
         for (let i = 0; i < 4; i++) {
           const ang = frame * 0.07 + (i * Math.PI) / 2;
@@ -1877,11 +1897,9 @@
 
       c.rotate(Math.sin(frame * 0.08) * 0.25);
       if (charClass === "Wizard") {
-        // Floating Arcane Crystal
         c.fillStyle = c1; c.strokeStyle = c2; c.lineWidth = 1.5;
         c.beginPath(); c.moveTo(0, -10); c.lineTo(6, 0); c.lineTo(0, 10); c.lineTo(-6, 0); c.closePath(); c.fill(); c.stroke();
       } else if (charClass === "Ninja") {
-        // Spinning Shuriken Relic
         c.rotate(frame * 0.18);
         c.fillStyle = c1; c.strokeStyle = c2; c.lineWidth = 1.2;
         c.beginPath();
@@ -1892,7 +1910,6 @@
         }
         c.closePath(); c.fill(); c.stroke();
       } else {
-        // Enchanted Blade / Fist Emblem
         c.fillStyle = c1; c.strokeStyle = c2; c.lineWidth = 1.5;
         c.beginPath(); c.moveTo(0, -14); c.lineTo(4, 4); c.lineTo(-4, 4); c.closePath(); c.fill(); c.stroke();
         c.fillStyle = "#eab308"; c.fillRect(-6, 4, 12, 2.5);
@@ -1910,7 +1927,6 @@
       c.beginPath(); c.arc(0, -27, 11.5, Math.PI, Math.PI * 2); c.fill();
     }
 
-    // Animated Boss Yasui on Volcano Summit
     function drawBossYasui(x, y) {
       const bob = Math.sin(frame * 0.1) * 4;
       ctx.save();
@@ -1928,52 +1944,57 @@
 
       ctx.translate(0, bob);
 
-      const suitG = ctx.createLinearGradient(-28, -10, 28, 48);
-      suitG.addColorStop(0, "#1f2937"); suitG.addColorStop(1, "#090d16");
-      ctx.fillStyle = suitG;
-      ctx.beginPath(); ctx.roundRect(-28, -10, 56, 56, 8); ctx.fill();
+      if (Assets.bossYasui) {
+        const th = 128;
+        const tw = Math.round(th * (Assets.bossYasui.width / Assets.bossYasui.height));
+        ctx.drawImage(Assets.bossYasui, -tw / 2, -th + 56, tw, th);
+      } else {
+        const suitG = ctx.createLinearGradient(-28, -10, 28, 48);
+        suitG.addColorStop(0, "#1f2937"); suitG.addColorStop(1, "#090d16");
+        ctx.fillStyle = suitG;
+        ctx.beginPath(); ctx.roundRect(-28, -10, 56, 56, 8); ctx.fill();
 
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath(); ctx.moveTo(-10, -10); ctx.lineTo(10, -10); ctx.lineTo(0, 22); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = "#dc2626";
-      ctx.beginPath(); ctx.moveTo(-3, -6); ctx.lineTo(3, -6); ctx.lineTo(4, 22); ctx.lineTo(0, 28); ctx.lineTo(-4, 22); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.moveTo(-10, -10); ctx.lineTo(10, -10); ctx.lineTo(0, 22); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#dc2626";
+        ctx.beginPath(); ctx.moveTo(-3, -6); ctx.lineTo(3, -6); ctx.lineTo(4, 22); ctx.lineTo(0, 28); ctx.lineTo(-4, 22); ctx.closePath(); ctx.fill();
 
-      [[-32, -8, -1], [32, -8, 1]].forEach(([px, py, dir]) => {
-        const pg = ctx.createRadialGradient(px, py, 3, px, py, 18);
-        pg.addColorStop(0, "#b45309"); pg.addColorStop(1, "#451a03");
-        ctx.fillStyle = pg;
-        ctx.beginPath(); ctx.arc(px, py, 16, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#e2e8f0";
-        ctx.beginPath(); ctx.moveTo(px + dir * 8, py - 10); ctx.lineTo(px + dir * 22, py - 24); ctx.lineTo(px + dir * 14, py - 2); ctx.fill();
-      });
+        [[-32, -8, -1], [32, -8, 1]].forEach(([px, py, dir]) => {
+          const pg = ctx.createRadialGradient(px, py, 3, px, py, 18);
+          pg.addColorStop(0, "#b45309"); pg.addColorStop(1, "#451a03");
+          ctx.fillStyle = pg;
+          ctx.beginPath(); ctx.arc(px, py, 16, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#e2e8f0";
+          ctx.beginPath(); ctx.moveTo(px + dir * 8, py - 10); ctx.lineTo(px + dir * 22, py - 24); ctx.lineTo(px + dir * 14, py - 2); ctx.fill();
+        });
 
-      const headG = ctx.createRadialGradient(-4, -32, 3, 0, -28, 20);
-      headG.addColorStop(0, "#fde2c4"); headG.addColorStop(1, "#d99b66");
-      ctx.fillStyle = headG;
-      ctx.beginPath(); ctx.arc(0, -28, 19, 0, Math.PI * 2); ctx.fill();
+        const headG = ctx.createRadialGradient(-4, -32, 3, 0, -28, 20);
+        headG.addColorStop(0, "#fde2c4"); headG.addColorStop(1, "#d99b66");
+        ctx.fillStyle = headG;
+        ctx.beginPath(); ctx.arc(0, -28, 19, 0, Math.PI * 2); ctx.fill();
 
-      ctx.fillStyle = "#6b7280";
-      ctx.beginPath(); ctx.arc(0, -33, 19.5, Math.PI, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#6b7280";
+        ctx.beginPath(); ctx.arc(0, -33, 19.5, Math.PI, Math.PI * 2); ctx.fill();
 
-      ctx.fillStyle = "#e0f2fe"; ctx.strokeStyle = "#111827"; ctx.lineWidth = 2;
-      ctx.fillRect(-13, -32, 11, 8); ctx.strokeRect(-13, -32, 11, 8);
-      ctx.fillRect(2, -32, 11, 8); ctx.strokeRect(2, -32, 11, 8);
-      ctx.beginPath(); ctx.moveTo(-2, -28); ctx.lineTo(2, -28); ctx.stroke();
+        ctx.fillStyle = "#e0f2fe"; ctx.strokeStyle = "#111827"; ctx.lineWidth = 2;
+        ctx.fillRect(-13, -32, 11, 8); ctx.strokeRect(-13, -32, 11, 8);
+        ctx.fillRect(2, -32, 11, 8); ctx.strokeRect(2, -32, 11, 8);
+        ctx.beginPath(); ctx.moveTo(-2, -28); ctx.lineTo(2, -28); ctx.stroke();
 
-      ctx.fillStyle = "#374151";
-      ctx.beginPath(); ctx.roundRect(-9, -20, 18, 5, 2); ctx.fill();
+        ctx.fillStyle = "#374151";
+        ctx.beginPath(); ctx.roundRect(-9, -20, 18, 5, 2); ctx.fill();
 
-      // Animated Battle Axe
-      ctx.save();
-      ctx.translate(42, 0);
-      ctx.rotate(Math.sin(frame * 0.08) * 0.08);
-      ctx.strokeStyle = "#78350f"; ctx.lineWidth = 6;
-      ctx.beginPath(); ctx.moveTo(0, -48); ctx.lineTo(0, 48); ctx.stroke();
-      const axeG = ctx.createLinearGradient(-16, -46, 16, -22);
-      axeG.addColorStop(0, "#f8fafc"); axeG.addColorStop(1, "#64748b");
-      ctx.fillStyle = axeG;
-      ctx.beginPath(); ctx.arc(0, -34, 18, -0.4, Math.PI + 0.4); ctx.fill();
-      ctx.restore();
+        ctx.save();
+        ctx.translate(42, 0);
+        ctx.rotate(Math.sin(frame * 0.08) * 0.08);
+        ctx.strokeStyle = "#78350f"; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(0, -48); ctx.lineTo(0, 48); ctx.stroke();
+        const axeG = ctx.createLinearGradient(-16, -46, 16, -22);
+        axeG.addColorStop(0, "#f8fafc"); axeG.addColorStop(1, "#64748b");
+        ctx.fillStyle = axeG;
+        ctx.beginPath(); ctx.arc(0, -34, 18, -0.4, Math.PI + 0.4); ctx.fill();
+        ctx.restore();
+      }
 
       ctx.restore();
 
@@ -2098,7 +2119,6 @@
       state.x = Math.max(54, Math.min(W - 54, state.x + dx));
       state.y = Math.max(60, Math.min(H - 54, state.y + dy));
 
-      // Keep hero from walking directly inside the blazing hub campfire
       if (state.map === "hub" && Math.hypot(state.x - 527, state.y - 405) < 58) {
         state.x -= dx; state.y -= dy;
       }
