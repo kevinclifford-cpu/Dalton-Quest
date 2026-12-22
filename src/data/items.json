@@ -1,0 +1,101 @@
+[
+  {
+    "id": "armor_basic",
+    "name": "Initiate's Tunic",
+    "slot": "armor",
+    "rarity": "Common",
+    "price": 0,
+    "color": "#52525b",
+    "atkBonus": 0,
+    "defBonus": 2,
+    "description": "Simple cloth worn by new Dalton Quest travelers."
+  },
+  {
+    "id": "armor_upgraded_chain",
+    "name": "Iron Chainmail",
+    "slot": "armor",
+    "rarity": "Uncommon",
+    "price": 150,
+    "color": "#71717a",
+    "atkBonus": 0,
+    "defBonus": 6,
+    "description": "Interlocking steel rings forged for front-line warriors."
+  },
+  {
+    "id": "armor_sapphire_plate",
+    "name": "Sapphire Robe-Plate",
+    "slot": "armor",
+    "rarity": "Rare",
+    "price": 320,
+    "color": "#1d4ed8",
+    "atkBonus": 2,
+    "defBonus": 10,
+    "description": "Enchanted cobalt plates woven over dark mage cloth."
+  },
+  {
+    "id": "armor_dalton_tokyo",
+    "name": "Dalton Tokyo School Uniform",
+    "slot": "armor",
+    "rarity": "Extremely Rare",
+    "price": 999,
+    "color": "#1e3a5f",
+    "atkBonus": 8,
+    "defBonus": 15,
+    "description": "Legendary Dalton Tokyo School Clothes awarded to true scholars."
+  },
+  {
+    "id": "weapon_iron_blade",
+    "name": "Ashen Iron Blade",
+    "slot": "weapon",
+    "rarity": "Common",
+    "price": 80,
+    "color": "#9ca3af",
+    "atkBonus": 6,
+    "defBonus": 0,
+    "description": "A reliable straight sword tempered in bonfire embers."
+  },
+  {
+    "id": "weapon_oak_staff",
+    "name": "Ancient Oak Staff",
+    "slot": "weapon",
+    "rarity": "Common",
+    "price": 80,
+    "color": "#78350f",
+    "atkBonus": 7,
+    "defBonus": 0,
+    "description": "A gnarled catalyst that channels Eiken arcane grammar."
+  },
+  {
+    "id": "item_backpack",
+    "name": "Scholar's Backpack",
+    "slot": "accessory",
+    "rarity": "Common",
+    "price": 50,
+    "color": "#3f3f46",
+    "atkBonus": 1,
+    "defBonus": 2,
+    "description": "Sturdy satchel packed with flashcards and travel rations."
+  },
+  {
+    "id": "item_water_bottle",
+    "name": "Estus Water Bottle",
+    "slot": "accessory",
+    "rarity": "Uncommon",
+    "price": 75,
+    "color": "#0284c7",
+    "atkBonus": 0,
+    "defBonus": 4,
+    "description": "Keeps adventurers hydrated through long boss encounters."
+  },
+  {
+    "id": "item_pencils",
+    "name": "Bundle of 2B Pencils",
+    "slot": "accessory",
+    "rarity": "Common",
+    "price": 40,
+    "color": "#ca8a04",
+    "atkBonus": 3,
+    "defBonus": 0,
+    "description": "Freshly sharpened for Eiken Grade 3 mark-sheet precision."
+  }
+]
