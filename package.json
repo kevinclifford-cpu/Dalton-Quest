@@ -1,0 +1,26 @@
+{
+  "name": "dalton-quest",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Dalton Quest \u2014 Dark-Fantasy 3D RPG English Learning Game (7th Grade ESL, Eiken Grade 3)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@types/three": "^0.170.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.6.3",
+    "vite": "^6.0.3"
+  }
+}
