@@ -77,7 +77,7 @@
   {
     "id": "Q13",
     "kingdom": "L",
-    "difficulty": "Medium",
+    "difficulty": "Normal",
     "category": "Grammar",
     "questionMode": "mc",
     "prompt": "This famous bridge was (   ) more than a hundred years ago.",
@@ -92,7 +92,7 @@
   {
     "id": "Q14",
     "kingdom": "L",
-    "difficulty": "Medium",
+    "difficulty": "Normal",
     "category": "Vocabulary",
     "questionMode": "mc",
     "prompt": "We should (   ) the museum before it closes at five.",
@@ -107,7 +107,7 @@
   {
     "id": "Q19",
     "kingdom": "T",
-    "difficulty": "Medium",
+    "difficulty": "Normal",
     "category": "Grammar",
     "questionMode": "mc",
     "prompt": "I have (   ) to Hokkaido twice with my family.",
@@ -122,7 +122,7 @@
   {
     "id": "Q20",
     "kingdom": "T",
-    "difficulty": "Medium",
+    "difficulty": "Normal",
     "category": "Grammar",
     "questionMode": "mc",
     "prompt": "She has lived in Tokyo (   ) 2021.",
