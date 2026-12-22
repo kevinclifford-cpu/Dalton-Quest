@@ -1,0 +1,170 @@
+[
+  {
+    "id": "D",
+    "name": "Kingdom D \u2014 Duskwood Ruins",
+    "letter": "D",
+    "path_difficulty": "Easy",
+    "xp_multiplier": 1.0,
+    "unlocked": true,
+    "biome_config": {
+      "skyColor": "#0b1018",
+      "fogColor": "#141c24",
+      "fogDensity": 0.022,
+      "groundTint": "#2b302a",
+      "accentColor": "#7fb069",
+      "torchColor": "#ff9e44",
+      "angleDeg": -135
+    },
+    "description": "Misty moss-choked monoliths where Eiken 3 fundamentals and everyday vocabulary awaken.",
+    "enemyIds": [
+      "hollow_skeleton",
+      "moss_hound"
+    ],
+    "requiredVictories": 2,
+    "mapFile": "kingdom_d.json"
+  },
+  {
+    "id": "A",
+    "name": "Kingdom A \u2014 Ashen Spire",
+    "letter": "A",
+    "path_difficulty": "Easy",
+    "xp_multiplier": 1.25,
+    "unlocked": true,
+    "biome_config": {
+      "skyColor": "#121016",
+      "fogColor": "#1f1b24",
+      "fogDensity": 0.021,
+      "groundTint": "#332e33",
+      "accentColor": "#a8b2c1",
+      "torchColor": "#ffb366",
+      "angleDeg": -85
+    },
+    "description": "Shattered bell towers shrouded in pale ash. Test tenses, prepositions, and core expressions.",
+    "enemyIds": [
+      "hollow_skeleton",
+      "ashen_acolyte"
+    ],
+    "requiredVictories": 2,
+    "mapFile": "kingdom_a.json"
+  },
+  {
+    "id": "L",
+    "name": "Kingdom L \u2014 Labyrinth of Cinders",
+    "letter": "L",
+    "path_difficulty": "Normal",
+    "xp_multiplier": 1.5,
+    "unlocked": true,
+    "biome_config": {
+      "skyColor": "#170e0b",
+      "fogColor": "#261712",
+      "fogDensity": 0.023,
+      "groundTint": "#362721",
+      "accentColor": "#e07a5f",
+      "torchColor": "#ff7b29",
+      "angleDeg": -35
+    },
+    "description": "Charred iron corridors lit by braziers. Master comparatives, infinitives, and modal verbs.",
+    "enemyIds": [
+      "cinder_knight",
+      "ashen_acolyte"
+    ],
+    "requiredVictories": 3,
+    "mapFile": "kingdom_l.json"
+  },
+  {
+    "id": "T",
+    "name": "Kingdom T \u2014 Tarnished Citadel",
+    "letter": "T",
+    "path_difficulty": "Normal",
+    "xp_multiplier": 1.85,
+    "unlocked": true,
+    "biome_config": {
+      "skyColor": "#0d121a",
+      "fogColor": "#18212e",
+      "fogDensity": 0.022,
+      "groundTint": "#2b323d",
+      "accentColor": "#6ea8fe",
+      "torchColor": "#7cc6fe",
+      "angleDeg": 15
+    },
+    "description": "Rain-slicked ramparts guarded by hollow sentinels. Conquer passive voice and present perfect.",
+    "enemyIds": [
+      "cinder_knight",
+      "abyssal_gargoyle"
+    ],
+    "requiredVictories": 3,
+    "mapFile": "kingdom_t.json"
+  },
+  {
+    "id": "O",
+    "name": "Kingdom O \u2014 Obsidian Catacombs",
+    "letter": "O",
+    "path_difficulty": "Hard",
+    "xp_multiplier": 2.4,
+    "unlocked": true,
+    "biome_config": {
+      "skyColor": "#0c0814",
+      "fogColor": "#191126",
+      "fogDensity": 0.025,
+      "groundTint": "#261f33",
+      "accentColor": "#b48ead",
+      "torchColor": "#c084fc",
+      "angleDeg": 68
+    },
+    "description": "Deep basalt vaults echoing with forgotten oaths. Face relative clauses and short reading trials.",
+    "enemyIds": [
+      "shadow_mage",
+      "abyssal_gargoyle"
+    ],
+    "requiredVictories": 3,
+    "mapFile": "kingdom_o.json"
+  },
+  {
+    "id": "N",
+    "name": "Kingdom N \u2014 Nightfall Keep",
+    "letter": "N",
+    "path_difficulty": "Expert",
+    "xp_multiplier": 3.2,
+    "unlocked": true,
+    "biome_config": {
+      "skyColor": "#140709",
+      "fogColor": "#240d11",
+      "fogDensity": 0.024,
+      "groundTint": "#2e1a1d",
+      "accentColor": "#f43f5e",
+      "torchColor": "#fb7185",
+      "angleDeg": 122
+    },
+    "description": "The final obsidian fortress under an eclipse. High-stakes Eiken 3 mastery trials and drakes await.",
+    "enemyIds": [
+      "ash_drake",
+      "dread_warden"
+    ],
+    "requiredVictories": 3,
+    "mapFile": "kingdom_n.json"
+  },
+  {
+    "id": "K7",
+    "name": "Kingdom 7 \u2014 Sealed Frontier (Expansion Slot)",
+    "letter": "7",
+    "path_difficulty": "Expert",
+    "xp_multiplier": 4.0,
+    "unlocked": false,
+    "biome_config": {
+      "skyColor": "#0c1317",
+      "fogColor": "#162228",
+      "fogDensity": 0.025,
+      "groundTint": "#242c30",
+      "accentColor": "#d4af37",
+      "torchColor": "#facc15",
+      "angleDeg": 175
+    },
+    "description": "A weathered ruin gate sealed by ancient runes. High school developers or teachers can unlock and customize this 7th Kingdom via JSON or Google Sheets.",
+    "enemyIds": [
+      "dread_warden",
+      "ash_drake"
+    ],
+    "requiredVictories": 3,
+    "mapFile": "kingdom_7_template.json"
+  }
+]

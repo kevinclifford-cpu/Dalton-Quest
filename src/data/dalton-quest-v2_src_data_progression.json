@@ -1,0 +1,20 @@
+{
+  "maxRank": 100,
+  "mode": "doubling_bigint",
+  "baseRank2Xp": 50,
+  "cappedDoublingMaxStep": 25000,
+  "polynomialBase": 50,
+  "polynomialExponent": 1.65,
+  "baseCorrectXp": 25,
+  "goldTiers": {
+    "small": 50,
+    "medium": 150,
+    "large": 400
+  },
+  "dropWeights": {
+    "Common": 52,
+    "Uncommon": 30,
+    "Rare": 13,
+    "Extremely Rare": 5
+  }
+}

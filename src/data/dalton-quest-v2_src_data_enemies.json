@@ -1,0 +1,144 @@
+[
+  {
+    "id": "hollow_skeleton",
+    "name": "Hollow Footman",
+    "title": "Risen Duskwood Guard",
+    "kingdomIds": [
+      "D",
+      "A"
+    ],
+    "difficulty": "Easy",
+    "maxHp": 60,
+    "attackDamage": 14,
+    "xpBonus": 35,
+    "goldBonus": 20,
+    "primaryColor": "#b8b2a6",
+    "accentColor": "#5c4d3c",
+    "scale": 1.0,
+    "silhouette": "skeleton"
+  },
+  {
+    "id": "moss_hound",
+    "name": "Briar Shade",
+    "title": "Wandering Fog Stalker",
+    "kingdomIds": [
+      "D"
+    ],
+    "difficulty": "Easy",
+    "maxHp": 55,
+    "attackDamage": 12,
+    "xpBonus": 30,
+    "goldBonus": 18,
+    "primaryColor": "#404d3e",
+    "accentColor": "#86efac",
+    "scale": 0.95,
+    "silhouette": "gargoyle"
+  },
+  {
+    "id": "ashen_acolyte",
+    "name": "Ashen Acolyte",
+    "title": "Keeper of Charred Scrolls",
+    "kingdomIds": [
+      "A",
+      "L"
+    ],
+    "difficulty": "Easy",
+    "maxHp": 70,
+    "attackDamage": 16,
+    "xpBonus": 45,
+    "goldBonus": 28,
+    "primaryColor": "#4b4654",
+    "accentColor": "#f59e0b",
+    "scale": 1.05,
+    "silhouette": "mage"
+  },
+  {
+    "id": "cinder_knight",
+    "name": "Cinder Knight",
+    "title": "Oathbound Iron Sentinel",
+    "kingdomIds": [
+      "L",
+      "T"
+    ],
+    "difficulty": "Normal",
+    "maxHp": 90,
+    "attackDamage": 20,
+    "xpBonus": 70,
+    "goldBonus": 45,
+    "primaryColor": "#3c3f46",
+    "accentColor": "#f97316",
+    "scale": 1.18,
+    "silhouette": "knight"
+  },
+  {
+    "id": "abyssal_gargoyle",
+    "name": "Stone Gargoyle",
+    "title": "Rampart Watcher",
+    "kingdomIds": [
+      "T",
+      "O"
+    ],
+    "difficulty": "Hard",
+    "maxHp": 100,
+    "attackDamage": 22,
+    "xpBonus": 85,
+    "goldBonus": 55,
+    "primaryColor": "#4b5563",
+    "accentColor": "#60a5fa",
+    "scale": 1.22,
+    "silhouette": "gargoyle"
+  },
+  {
+    "id": "shadow_mage",
+    "name": "Obsidian Arcanist",
+    "title": "Weaver of Riddles",
+    "kingdomIds": [
+      "O"
+    ],
+    "difficulty": "Hard",
+    "maxHp": 105,
+    "attackDamage": 24,
+    "xpBonus": 100,
+    "goldBonus": 70,
+    "primaryColor": "#271b38",
+    "accentColor": "#c084fc",
+    "scale": 1.15,
+    "silhouette": "mage"
+  },
+  {
+    "id": "ash_drake",
+    "name": "Ember Wyrm",
+    "title": "Crowned Ash Drake",
+    "kingdomIds": [
+      "N",
+      "K7"
+    ],
+    "difficulty": "Expert",
+    "maxHp": 130,
+    "attackDamage": 28,
+    "xpBonus": 150,
+    "goldBonus": 110,
+    "primaryColor": "#3b1518",
+    "accentColor": "#fb7185",
+    "scale": 1.4,
+    "silhouette": "drake"
+  },
+  {
+    "id": "dread_warden",
+    "name": "Dread Warden",
+    "title": "Lord of the Eclipse Gate",
+    "kingdomIds": [
+      "N",
+      "K7"
+    ],
+    "difficulty": "Expert",
+    "maxHp": 140,
+    "attackDamage": 30,
+    "xpBonus": 180,
+    "goldBonus": 130,
+    "primaryColor": "#1c1917",
+    "accentColor": "#eab308",
+    "scale": 1.32,
+    "silhouette": "warden"
+  }
+]
