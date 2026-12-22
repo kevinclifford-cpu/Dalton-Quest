@@ -1,155 +1,192 @@
-[
-  {
-    "id": "armor_basic",
-    "name": "Initiate's Tunic",
-    "rarity": "Common",
-    "slot": "armor",
-    "class_restriction": "Any",
-    "gold_value": 0,
-    "stats": {
-      "attack": 0,
-      "defense": 2,
-      "xpBonusPct": 0
-    },
-    "model_or_style_key": "tunic_basic",
-    "colorHex": "#52525b",
-    "accentHex": "#a1a1aa",
-    "description": "Simple cloth worn by new Dalton Quest travelers."
-  },
-  {
-    "id": "armor_upgraded_chain",
-    "name": "Iron Chainmail",
-    "rarity": "Uncommon",
-    "slot": "armor",
-    "class_restriction": "Warrior",
-    "gold_value": 150,
-    "stats": {
-      "attack": 0,
-      "defense": 6,
-      "xpBonusPct": 0
-    },
-    "model_or_style_key": "armor_chainmail",
-    "colorHex": "#71717a",
-    "accentHex": "#d4d4d8",
-    "description": "Interlocking steel rings forged for front-line warriors."
-  },
-  {
-    "id": "armor_sapphire_plate",
-    "name": "Sapphire Robe-Plate",
-    "rarity": "Rare",
-    "slot": "armor",
-    "class_restriction": "Wizard",
-    "gold_value": 320,
-    "stats": {
-      "attack": 2,
-      "defense": 10,
-      "xpBonusPct": 5
-    },
-    "model_or_style_key": "armor_sapphire",
-    "colorHex": "#1d4ed8",
-    "accentHex": "#93c5fd",
-    "description": "Enchanted cobalt plates woven over dark mage cloth."
-  },
-  {
-    "id": "armor_dalton_tokyo",
-    "name": "Dalton Tokyo School Uniform",
-    "rarity": "Extremely Rare",
-    "slot": "armor",
-    "class_restriction": "Any",
-    "gold_value": 999,
-    "stats": {
-      "attack": 8,
-      "defense": 15,
-      "xpBonusPct": 15
-    },
-    "model_or_style_key": "armor_dalton_uniform",
-    "colorHex": "#1e3a5f",
-    "accentHex": "#facc15",
-    "description": "Legendary Dalton Tokyo School Clothes awarded to true scholars."
-  },
-  {
-    "id": "weapon_iron_blade",
-    "name": "Ashen Iron Blade",
-    "rarity": "Common",
-    "slot": "weapon",
-    "class_restriction": "Warrior",
-    "gold_value": 80,
-    "stats": {
-      "attack": 6,
-      "defense": 0,
-      "xpBonusPct": 0
-    },
-    "model_or_style_key": "sword_iron",
-    "colorHex": "#9ca3af",
-    "accentHex": "#e5e7eb",
-    "description": "A reliable straight sword tempered in bonfire embers."
-  },
-  {
-    "id": "weapon_oak_staff",
-    "name": "Ancient Oak Staff",
-    "rarity": "Common",
-    "slot": "weapon",
-    "class_restriction": "Wizard",
-    "gold_value": 80,
-    "stats": {
-      "attack": 7,
-      "defense": 0,
-      "xpBonusPct": 0
-    },
-    "model_or_style_key": "staff_oak",
-    "colorHex": "#78350f",
-    "accentHex": "#38bdf8",
-    "description": "A gnarled catalyst that channels Eiken arcane grammar."
-  },
-  {
-    "id": "item_backpack",
-    "name": "Scholar's Backpack",
-    "rarity": "Common",
-    "slot": "accessory",
-    "class_restriction": "Any",
-    "gold_value": 50,
-    "stats": {
-      "attack": 1,
-      "defense": 2,
-      "xpBonusPct": 5
-    },
-    "model_or_style_key": "acc_backpack",
-    "colorHex": "#3f3f46",
-    "accentHex": "#a1a1aa",
-    "description": "Sturdy satchel packed with flashcards and travel rations."
-  },
-  {
-    "id": "item_water_bottle",
-    "name": "Estus Water Bottle",
-    "rarity": "Uncommon",
-    "slot": "accessory",
-    "class_restriction": "Any",
-    "gold_value": 75,
-    "stats": {
-      "attack": 0,
-      "defense": 4,
-      "xpBonusPct": 5
-    },
-    "model_or_style_key": "acc_water_bottle",
-    "colorHex": "#0284c7",
-    "accentHex": "#bae6fd",
-    "description": "Keeps adventurers hydrated through long boss encounters."
-  },
-  {
-    "id": "item_pencils",
-    "name": "Bundle of 2B Pencils",
-    "rarity": "Common",
-    "slot": "accessory",
-    "class_restriction": "Any",
-    "gold_value": 40,
-    "stats": {
-      "attack": 3,
-      "defense": 0,
-      "xpBonusPct": 5
-    },
-    "model_or_style_key": "acc_pencils",
-    "colorHex": "#ca8a04",
-    "accentHex": "#fde047",
-    "description": "Freshly sharpened for Eiken Grade 3 mark-sheet precision."
-  }
-]
+export type CharacterClass = 'Warrior' | 'Wizard';
+export type GenderVariant = 'Male' | 'Female';
+export type Rarity = 'Common' | 'Uncommon' | 'Rare' | 'Extremely Rare';
+export type ItemSlot = 'weapon' | 'armor' | 'hair' | 'accessory' | 'currency' | 'gem';
+export type DifficultyTier = 'Easy' | 'Normal' | 'Hard' | 'Expert';
+export type GraphicsQuality = 'low' | 'medium' | 'high';
+export type FontScale = 'normal' | 'large' | 'xlarge';
+export type ProgressionMode = 'doubling_bigint' | 'capped_doubling' | 'polynomial';
+
+export interface BiomeConfig {
+  skyColor: string;
+  fogColor: string;
+  fogDensity: number;
+  groundTint: string;
+  accentColor: string;
+  torchColor: string;
+  angleDeg: number;
+}
+
+export interface KingdomDefinition {
+  id: string;
+  name: string;
+  letter: string;
+  path_difficulty: DifficultyTier;
+  xp_multiplier: number;
+  unlocked: boolean;
+  biome_config: BiomeConfig;
+  description: string;
+  enemyIds: string[];
+  requiredVictories: number;
+  mapFile?: string;
+}
+
+export interface SubMapDefinition {
+  id: string;
+  kingdomId: string;
+  title: string;
+  subtitle: string;
+  arenaRadius: number;
+  encounters: number;
+  landmarks: Array<{
+    type: 'arch' | 'pillar' | 'obelisk' | 'brazier' | 'ruin_wall';
+    x: number;
+    z: number;
+    scale?: number;
+    rotationY?: number;
+  }>;
+  chestPosition: { x: number; z: number };
+}
+
+export interface EnemyDefinition {
+  id: string;
+  name: string;
+  title: string;
+  kingdomIds: string[];
+  difficulty: DifficultyTier;
+  maxHp: number;
+  attackDamage: number;
+  xpBonus: number;
+  goldBonus: number;
+  primaryColor: string;
+  accentColor: string;
+  scale: number;
+  silhouette: 'skeleton' | 'knight' | 'mage' | 'gargoyle' | 'drake' | 'warden';
+  modelPath?: string;
+}
+
+export interface ItemDefinition {
+  id: string;
+  name: string;
+  rarity: Rarity;
+  slot: ItemSlot;
+  class_restriction: 'Any' | CharacterClass;
+  gold_value: number;
+  stats: {
+    attack?: number;
+    defense?: number;
+    xpBonusPct?: number;
+  };
+  model_or_style_key: string;
+  colorHex?: string;
+  accentHex?: string;
+  description: string;
+  modelPath?: string;
+}
+
+export interface QuestionItem {
+  id: string;
+  kingdom: string;
+  difficulty: DifficultyTier;
+  category: 'Vocabulary' | 'Grammar' | 'Reading' | 'Listening';
+  questionMode?: 'mc' | 'short_input';
+  prompt: string;
+  choice_a: string;
+  choice_b: string;
+  choice_c: string;
+  choice_d: string;
+  correct_answer: string;
+  explanation: string;
+  audio_url?: string;
+  isSample?: boolean;
+}
+
+export interface EquippedLoadout {
+  hairStyle: string;
+  hairColor: string;
+  armorId: string;
+  weaponId: string;
+  accessoryId: string;
+}
+
+export interface StudentProfile {
+  student_id: string;
+  display_name: string;
+  class_group: string;
+  char_class: CharacterClass;
+  gender: GenderVariant;
+  rank: number;
+  xp: string; // BigInt stored as decimal string for JSON safety
+  gold: number;
+  english_level: string;
+  inventory: string[]; // Array of ItemDefinition.id
+  equipped: EquippedLoadout;
+  redeemed_codes: string[];
+  kingdom_progress: Record<string, { victories: number; completed: boolean }>;
+  last_saved: string;
+}
+
+export interface AttemptRecord {
+  timestamp: string;
+  student_id: string;
+  question_id: string;
+  kingdom: string;
+  is_correct: boolean;
+  selected_answer: string;
+  prompt_snapshot?: string;
+}
+
+export interface TreasureCodeRecord {
+  code: string;
+  active: boolean;
+  allowed_kingdom: string; // 'ANY' or kingdom id e.g. 'D'
+  min_rarity: Rarity;
+  guaranteed_item_id?: string;
+  notes?: string;
+}
+
+export interface AnnouncementRewardRecord {
+  id: string;
+  target_type: 'all' | 'group' | 'students';
+  target_ids: string[];
+  gold_delta: number;
+  xp_delta: number;
+  item_id?: string;
+  reason: string;
+  applied_to_ids: string[];
+  timestamp: string;
+  kind: 'reward' | 'reprimand';
+}
+
+export interface GameOptions {
+  graphicsQuality: GraphicsQuality;
+  masterVolume: number;
+  ambienceVolume: number;
+  sfxVolume: number;
+  muted: boolean;
+  fontScale: FontScale;
+  teacherPin: string;
+  appsScriptUrl: string;
+  csvUrls: {
+    questions: string;
+    treasureCodes: string;
+    items: string;
+    kingdoms: string;
+  };
+}
+
+export interface ProgressionConfig {
+  maxRank: number;
+  mode: ProgressionMode;
+  baseRank2Xp: number;
+  cappedDoublingMaxStep: number;
+  polynomialBase: number;
+  polynomialExponent: number;
+  baseCorrectXp: number;
+  goldTiers: {
+    small: number;
+    medium: number;
+    large: number;
+  };
+  dropWeights: Record<Rarity, number>;
+}
